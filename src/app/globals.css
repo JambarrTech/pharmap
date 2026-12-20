@@ -290,3 +290,12 @@ h3.h3r{display:flex;align-items:center;justify-content:space-between}
 .avl{width:56px;height:56px}
 .avl svg{filter:none}
 .av svg{filter:none}
+
+/* ===== Mobile : app plein écran, barre ancrée au bas de la fenêtre ===== */
+@media(max-width:440px){
+  html,body{height:100%;overflow:hidden}
+  .phone{height:100vh;height:100dvh}
+  .nav{position:fixed}
+  .navbg{position:fixed}
+  #toast{position:fixed;bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+}
