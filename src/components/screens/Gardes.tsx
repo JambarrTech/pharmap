@@ -28,7 +28,7 @@ export default function Gardes() {
           if (!i) return null;
           const d = D(i);
           return (
-            <button key={i} className="day" onClick={() => openF(id, "gardes")}>
+            <div key={i} className="day">
               <span className="dt">
                 <b>{d.getDate()}</b>
                 <span>{d.toLocaleDateString("fr-FR", { weekday: "short" })}</span>
@@ -37,10 +37,14 @@ export default function Gardes() {
                 <b>{P[id].n}</b>
                 <span className="mu s13">{P[id].q}</span>
               </span>
-              <span className="chev" aria-hidden="true">
+              <button
+                className="chev"
+                onClick={() => openF(id, "gardes")}
+                aria-label={"Voir la fiche : " + P[id].n}
+              >
                 ›
-              </span>
-            </button>
+              </button>
+            </div>
           );
         })}
       </div>
