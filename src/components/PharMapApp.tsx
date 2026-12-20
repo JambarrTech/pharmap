@@ -164,6 +164,7 @@ function Shell({ now }: { now: Date }) {
         <div id="toast" role="status" className={toastOn ? "on" : ""}>
           {toastText}
         </div>
+        <div className="navbg" aria-hidden="true" />
         <NavBar tab={tab} onSelect={(s) => go(s)} />
       </div>
     </AppContext.Provider>
