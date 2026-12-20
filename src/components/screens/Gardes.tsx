@@ -1,23 +1,25 @@
-"use client";
+﻿"use client";
 
 import { useApp } from "../AppContext";
 import ActionButtons from "../ui/ActionButtons";
-import { P } from "@/lib/data";
 
 export default function Gardes() {
-  const { G, D, dt, go, openF } = useApp();
-  const p = P[G[0]];
+  const { places, G, D, dt, go, openF } = useApp();
+  const p = places.find((x) => x.i === G[0]) ?? places[0];
   const txt =
-    "PharMap – Pharmacies de garde de la semaine\n" + G.map((id, i) => dt(i) + " : " + P[id].n).join("\n");
+    "PharMap - Pharmacies de garde de la semaine\n" +
+    G.map((id, i) => dt(i) + " : " + (places.find((x) => x.i === id)?.n ?? "—")).join("\n");
+
+  if (!p) return null;
 
   return (
     <>
       <h1>Gardes</h1>
       <div className="mu s14" style={{ margin: "4px 0 0" }}>
-        Les 7 prochains jours à Tivaouane
+        Les 7 prochains jours · Tivaouane
       </div>
       <div className="hero" style={{ marginTop: 20 }}>
-        <span className="lab">De garde aujourd’hui</span>
+        <span className="lab">De garde aujourd'hui</span>
         <h2>{p.n}</h2>
         <p>{`${p.q} · Ouverte 24h/24`}</p>
         <ActionButtons p={p} />
@@ -27,6 +29,8 @@ export default function Gardes() {
         {G.map((id, i) => {
           if (!i) return null;
           const d = D(i);
+          const pl = places.find((x) => x.i === id);
+          if (!pl) return null;
           return (
             <div key={i} className="day">
               <span className="dt">
@@ -34,14 +38,10 @@ export default function Gardes() {
                 <span>{d.toLocaleDateString("fr-FR", { weekday: "short" })}</span>
               </span>
               <span className="t">
-                <b>{P[id].n}</b>
-                <span className="mu s13">{P[id].q}</span>
+                <b>{pl.n}</b>
+                <span className="mu s13">{pl.q}</span>
               </span>
-              <button
-                className="chev"
-                onClick={() => openF(id, "gardes")}
-                aria-label={"Voir la fiche : " + P[id].n}
-              >
+              <button className="chev" onClick={() => openF(pl.i, "gardes")} aria-label={"Voir la fiche : " + pl.n}>
                 ›
               </button>
             </div>
@@ -49,12 +49,7 @@ export default function Gardes() {
         })}
       </div>
       <div className="btns" style={{ marginTop: 8 }}>
-        <a
-          className="btn p"
-          target="_blank"
-          rel="noopener"
-          href={"https://wa.me/?text=" + encodeURIComponent(txt)}
-        >
+        <a className="btn p" target="_blank" rel="noopener" href={"https://wa.me/?text=" + encodeURIComponent(txt)}>
           Partager sur WhatsApp
         </a>
       </div>

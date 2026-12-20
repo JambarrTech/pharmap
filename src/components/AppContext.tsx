@@ -1,36 +1,33 @@
-"use client";
+﻿"use client";
 
 import { createContext, useContext } from "react";
-import type { ChatMessage, Filter, ScreenId } from "@/lib/types";
+import type { Announcement, ChatMessage, Filter, IndexedPlace, ScreenId } from "@/lib/types";
 
 export interface AppContextValue {
-  /** pharmacie de garde pour chacun des 7 prochains jours (G[0] = aujourd’hui) */
+  places: IndexedPlace[];
+  announcements: Announcement[];
+  /** ids des pharmacies de garde pour les 7 prochains jours (G[0] = aujourd'hui) */
   G: number[];
-  /** heure courante (0–23), sert aux statuts Ouvert / Fermé */
+  /** heure courante (0-23) */
   H: number;
-  /** date du i-ème jour à partir d’aujourd’hui */
+  loading: boolean;
+
   D: (i: number) => Date;
-  /** « samedi 19 décembre » pour le i-ème jour */
   dt: (i: number) => string;
 
-  /** filtre de la carte */
   F: Filter;
   setF: (f: Filter) => void;
-  /** recherche (déjà en minuscules et sans espaces autour) */
   Q: string;
   setQ: (q: string) => void;
-  /** lieu sélectionné sur la carte */
   S: number;
   setS: (i: number) => void;
 
-  /** écran précédent la fiche (pour le bouton Retour) */
   prev: ScreenId;
-  /** lieu affiché dans la fiche */
   ficheId: number;
 
   go: (s: ScreenId, from?: ScreenId) => void;
   openF: (i: number, from: ScreenId) => void;
-  saveGarde: (day: number, pharmacy: number) => void;
+  saveGarde: (day: number, pharmacy: number) => Promise<void>;
 
   messages: ChatMessage[];
   send: (q: string) => void;
