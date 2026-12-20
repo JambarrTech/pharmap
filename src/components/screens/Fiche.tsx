@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import type { ReactNode } from "react";
 import { useApp } from "../AppContext";
 import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
 import { Icon, KIND_PATHS, PATH_CLOCK, PATH_PHONE, PATH_PIN } from "../ui/icons";
-import { HR, KL, P } from "@/lib/data";
+import { HR, KL } from "@/lib/data";
 
 const g = "#0B7A53";
 
@@ -26,8 +26,9 @@ function Row({ icon, label, value }: { icon: ReactNode; label: string; value: st
 }
 
 export default function Fiche() {
-  const { ficheId: i, prev, go } = useApp();
-  const p = P[i];
+  const { places, ficheId: i, prev, go } = useApp();
+  const p = places.find((x) => x.i === i) ?? places[0];
+  if (!p) return null;
 
   return (
     <>
@@ -38,7 +39,7 @@ export default function Fiche() {
       <div className="mu s14" style={{ marginTop: 4 }}>
         {`${KL[p.k]} · ${p.d}`}
       </div>
-      <Chip i={i} />
+      <Chip place={p} />
       <ActionButtons p={p} />
       <div className="group" style={{ marginTop: 20 }}>
         <Row icon={PATH_PIN} label="Adresse" value={p.q + ", Tivaouane"} />

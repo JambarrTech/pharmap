@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppContext, type AppContextValue } from "./AppContext";
@@ -10,15 +10,10 @@ import Home from "./screens/Home";
 import MapScreen from "./screens/MapScreen";
 import Urgences from "./screens/Urgences";
 import NavBar from "./NavBar";
-import { INITIAL_GARDES, INITIAL_MESSAGES, P } from "@/lib/data";
-import type { ChatMessage, Filter, ScreenId } from "@/lib/types";
-import { addDays, dayLabel, reply, tabOf } from "@/lib/utils";
+import { INITIAL_MESSAGES } from "@/lib/data";
+import type { Announcement, ChatAction, ChatMessage, Filter, IndexedPlace, ScreenId } from "@/lib/types";
+import { addDays, dayLabel, tabOf } from "@/lib/utils";
 
-/**
- * L’heure ne peut être connue que côté navigateur : on attend le montage pour
- * afficher l’app (évite tout écart entre le rendu serveur et le client).
- * On rafraîchit chaque minute pour que les statuts Ouvert / Fermé restent justes.
- */
 function useNow() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -29,40 +24,45 @@ function useNow() {
   return now;
 }
 
+type Bootstrap = { places: IndexedPlace[]; announcements: Announcement[]; gardes: (number | null)[]; serverHour: number };
+
 export default function PharMapApp() {
   const now = useNow();
-  if (!now) return <div className="phone" />;
-  return <Shell now={now} />;
+  const [boot, setBoot] = useState<Bootstrap | null>(null);
+
+  useEffect(() => {
+    fetch("/api/bootstrap")
+      .then((r) => r.json())
+      .then((d: Bootstrap) => setBoot(d))
+      .catch(() => setBoot({ places: [], announcements: [], gardes: [null, null, null, null, null, null, null], serverHour: new Date().getHours() }));
+  }, []);
+
+  if (!now || !boot) return <div className="phone" />;
+  return <Shell now={now} boot={boot} />;
 }
 
-function Shell({ now }: { now: Date }) {
+function Shell({ now, boot }: { now: Date; boot: Bootstrap }) {
   const H = now.getHours();
+  const [places] = useState<IndexedPlace[]>(boot.places);
+  const [announcements] = useState<Announcement[]>(boot.announcements);
+  const fallbackPh = places.find((p) => p.k === "ph")?.i ?? 0;
+  const [G, setG] = useState<number[]>(boot.gardes.map((id) => id ?? fallbackPh));
 
   const [screen, setScreen] = useState<ScreenId>("home");
   const [prev, setPrev] = useState<ScreenId>("home");
-  /** change à chaque navigation : remonte l’écran (remise à zéro du défilement, du carrousel…) */
   const [navKey, setNavKey] = useState(0);
 
   const [F, setF] = useState<Filter>("all");
   const [Q, setQ] = useState("");
-  const [S, setS] = useState(0);
-  const [ficheId, setFicheId] = useState(0);
-  const [G, setG] = useState<number[]>(INITIAL_GARDES);
+  const [S, setS] = useState<number>(places[0]?.i ?? 0);
+  const [ficheId, setFicheId] = useState<number>(places[0]?.i ?? 0);
 
-  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
+  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES as ChatMessage[]);
   const nextId = useRef(1);
 
   const [toastText, setToastText] = useState("");
   const [toastOn, setToastOn] = useState(false);
   const toastTimer = useRef<number | undefined>(undefined);
-
-  // Valeurs les plus récentes pour la réponse différée d’Awa.
-  const gRef = useRef(G);
-  const hRef = useRef(H);
-  useEffect(() => {
-    gRef.current = G;
-    hRef.current = H;
-  }, [G, H]);
 
   const go = useCallback((s: ScreenId, from?: ScreenId) => {
     if (from) setPrev(from);
@@ -87,14 +87,25 @@ function Shell({ now }: { now: Date }) {
   }, []);
 
   const saveGarde = useCallback(
-    (day: number, pharmacy: number) => {
+    async (day: number, pharmacy: number) => {
+      const res = await fetch("/api/gardes", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dayIndex: day, placeId: pharmacy, adminPassword: localStorage.getItem("pharmap_admin_pw") || "" }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        toast(err.error === "unauthorized" ? "Mot de passe admin incorrect" : "Erreur lors de l'enregistrement");
+        return;
+      }
       setG((g) => g.map((v, i) => (i === day ? pharmacy : v)));
-      toast("Garde enregistrée : " + P[pharmacy].n);
+      const name = places.find((p) => p.i === pharmacy)?.n ?? "Pharmacie";
+      toast("Garde enregistrée : " + name);
     },
-    [toast],
+    [toast, places],
   );
 
-  const send = useCallback((raw: string) => {
+  const send = useCallback(async (raw: string) => {
     const q = raw.trim();
     if (!q) return;
     nextId.current += 1;
@@ -102,15 +113,16 @@ function Shell({ now }: { now: Date }) {
     nextId.current += 1;
     const typingId = nextId.current;
     setMessages((m) => [...m, { id: userId, kind: "user", text: q }, { id: typingId, kind: "typing" }]);
-    window.setTimeout(() => {
-      const r = reply(q, gRef.current, hRef.current);
-      setMessages((m) =>
-        m.map((x) => (x.id === typingId ? { id: typingId, kind: "bot", text: r.h, actions: r.b } : x)),
-      );
-    }, 600);
+    try {
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: q }) });
+      const data = await res.json();
+      const r = data.reply as { h: string; b?: ChatAction[] };
+      setMessages((m) => m.map((x) => (x.id === typingId ? ({ id: typingId, kind: "bot" as const, text: r?.h || "Désolé, une erreur est survenue.", actions: r?.b } as ChatMessage) : x)));
+    } catch {
+      setMessages((m) => m.map((x) => (x.id === typingId ? ({ id: typingId, kind: "bot" as const, text: "Désolé, une erreur est survenue." } as ChatMessage) : x)));
+    }
   }, []);
 
-  // Remise du défilement en haut à chaque navigation (comme go() dans la maquette).
   const sections = useRef<Partial<Record<ScreenId, HTMLElement | null>>>({});
   useEffect(() => {
     const el = sections.current[screen];
@@ -119,8 +131,11 @@ function Shell({ now }: { now: Date }) {
 
   const ctx = useMemo<AppContextValue>(
     () => ({
+      places,
+      announcements,
       G,
       H,
+      loading: false,
       D: (i) => addDays(now, i),
       dt: (i) => dayLabel(now, i),
       F,
@@ -137,7 +152,7 @@ function Shell({ now }: { now: Date }) {
       messages,
       send,
     }),
-    [G, H, now, F, Q, S, prev, ficheId, go, openF, saveGarde, messages, send],
+    [places, announcements, G, H, now, F, Q, S, prev, ficheId, go, openF, saveGarde, messages, send],
   );
 
   const tab = tabOf(screen === "fiche" ? prev : screen);

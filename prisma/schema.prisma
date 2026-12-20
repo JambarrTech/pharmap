@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PlaceKind {
+  PHARMACY
+  HEALTH_CENTER
+  HOSPITAL
+}
+
+enum AnnouncementIcon {
+  SHIELD
+  FLASK
+  DROP
+}
+
+model Place {
+  id          Int            @id @default(autoincrement())
+  name        String
+  kind        PlaceKind
+  district    String
+  phone       String
+  lat         Float?
+  lng         Float?
+  mapX        Float
+  mapY        Float
+  distanceM   Int
+  services    String
+  openHour    Int?
+  closeHour   Int?
+  alwaysOpen  Boolean        @default(false)
+  active      Boolean        @default(true)
+  gardes      Garde[]
+  announcements Announcement[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model Garde {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @unique @db.Date
+  place     Place    @relation(fields: [placeId], references: [id])
+  placeId   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Announcement {
+  id        Int              @id @default(autoincrement())
+  place     Place            @relation(fields: [placeId], references: [id])
+  placeId   Int
+  tag       String
+  title     String
+  detail    String
+  color1    String
+  color2    String
+  icon      AnnouncementIcon
+  active    Boolean          @default(true)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+}

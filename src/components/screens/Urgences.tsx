@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useApp } from "../AppContext";
 import { Icon, KIND_PATHS, URGENCE_PATHS } from "../ui/icons";
-import { KL, P, URGENCE_NUMBERS } from "@/lib/data";
+import { KL, URGENCE_NUMBERS } from "@/lib/data";
 
 export default function Urgences() {
-  const { go, openF } = useApp();
+  const { places, go, openF } = useApp();
 
   return (
     <>
@@ -14,7 +14,7 @@ export default function Urgences() {
       </button>
       <h1>Urgences</h1>
       <div className="mu s14" style={{ margin: "4px 0 18px" }}>
-        Appelle d’abord, puis rends-toi sur place.
+        Appelle d'abord, puis rends-toi sur place.
       </div>
       <div className="days">
         {URGENCE_NUMBERS.map((n) => (
@@ -34,9 +34,9 @@ export default function Urgences() {
       </div>
       <h3>Structures de santé</h3>
       <div className="days">
-        {P.map((p, i) =>
+        {places.map((p) =>
           p.k === "ph" ? null : (
-            <div key={i} className="day">
+            <div key={p.i} className="day">
               <span className="ico3">
                 <Icon color="#0B7A53">{KIND_PATHS[p.k]}</Icon>
               </span>
@@ -44,11 +44,7 @@ export default function Urgences() {
                 <b>{p.n}</b>
                 <span className="mu s13">{`${KL[p.k]} · ${p.q}`}</span>
               </span>
-              <button
-                className="chev"
-                onClick={() => openF(i, "urgences")}
-                aria-label={"Voir la fiche : " + p.n}
-              >
+              <button className="chev" onClick={() => openF(p.i, "urgences")} aria-label={"Voir la fiche : " + p.n}>
                 ›
               </button>
             </div>
