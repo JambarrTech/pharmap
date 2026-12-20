@@ -1,0 +1,51 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { useApp } from "../AppContext";
+import ActionButtons from "../ui/ActionButtons";
+import Chip from "../ui/Chip";
+import { Icon, KIND_PATHS, PATH_CLOCK, PATH_PHONE, PATH_PIN } from "../ui/icons";
+import { HR, KL, P } from "@/lib/data";
+
+const g = "#0B7A53";
+
+function Row({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+  return (
+    <div className="kv">
+      <span className="ico">
+        <Icon color={g} size={20}>
+          {icon}
+        </Icon>
+      </span>
+      <div>
+        <span>{label}</span>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+export default function Fiche() {
+  const { ficheId: i, prev, go } = useApp();
+  const p = P[i];
+
+  return (
+    <>
+      <button className="back" onClick={() => go(prev)}>
+        ‹ Retour
+      </button>
+      <h1>{p.n}</h1>
+      <div className="mu s14" style={{ marginTop: 4 }}>
+        {`${KL[p.k]} · ${p.d}`}
+      </div>
+      <Chip i={i} />
+      <ActionButtons p={p} />
+      <div className="group" style={{ marginTop: 20 }}>
+        <Row icon={PATH_PIN} label="Adresse" value={p.q + ", Tivaouane"} />
+        <Row icon={PATH_CLOCK} label="Horaires" value={HR[p.k]} />
+        <Row icon={PATH_PHONE} label="Téléphone" value={p.t} />
+        <Row icon={KIND_PATHS.ph} label="Services" value={p.s} />
+      </div>
+    </>
+  );
+}
