@@ -18,7 +18,7 @@ export default function Urgences() {
       </div>
       <div className="days">
         {URGENCE_NUMBERS.map((n) => (
-          <a key={n.num} className="day" href={"tel:" + n.num}>
+          <div key={n.num} className="day">
             <span className="ico3 red">
               <Icon color="#B82E1B">{URGENCE_PATHS[n.name]}</Icon>
             </span>
@@ -26,15 +26,17 @@ export default function Urgences() {
               <b>{n.name}</b>
               <span className="mu s13">Appel gratuit</span>
             </span>
-            <span className="num">{n.num}</span>
-          </a>
+            <a className="num" href={"tel:" + n.num} aria-label={"Appeler " + n.name}>
+              {n.num}
+            </a>
+          </div>
         ))}
       </div>
       <h3>Structures de santé</h3>
       <div className="days">
         {P.map((p, i) =>
           p.k === "ph" ? null : (
-            <button key={i} className="day" onClick={() => openF(i, "urgences")}>
+            <div key={i} className="day">
               <span className="ico3">
                 <Icon color="#0B7A53">{KIND_PATHS[p.k]}</Icon>
               </span>
@@ -42,10 +44,14 @@ export default function Urgences() {
                 <b>{p.n}</b>
                 <span className="mu s13">{`${KL[p.k]} · ${p.q}`}</span>
               </span>
-              <span className="chev" aria-hidden="true">
+              <button
+                className="chev"
+                onClick={() => openF(i, "urgences")}
+                aria-label={"Voir la fiche : " + p.n}
+              >
                 ›
-              </span>
-            </button>
+              </button>
+            </div>
           ),
         )}
       </div>

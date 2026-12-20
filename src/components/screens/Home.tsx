@@ -159,24 +159,30 @@ export default function Home() {
         </button>
       </h3>
       <div className="urgs">
-        <a className="urg" href="tel:1515">
+        <div className="urg">
           <span>SAMU</span>
-          <b>1515</b>
-        </a>
-        <a className="urg" href="tel:18">
+          <a href="tel:1515" aria-label="Appeler le SAMU">
+            <b>1515</b>
+          </a>
+        </div>
+        <div className="urg">
           <span>Pompiers</span>
-          <b>18</b>
-        </a>
-        <a className="urg" href="tel:17">
+          <a href="tel:18" aria-label="Appeler les pompiers">
+            <b>18</b>
+          </a>
+        </div>
+        <div className="urg">
           <span>Police</span>
-          <b>17</b>
-        </a>
+          <a href="tel:17" aria-label="Appeler la police">
+            <b>17</b>
+          </a>
+        </div>
       </div>
 
       <h3>Autour de toi</h3>
       <div className="group">
         {[0, 2, 4].map((i) => (
-          <button key={i} className="it" onClick={() => openF(i, "home")}>
+          <div key={i} className="it">
             <span className="ico">
               <Icon color={g}>{KIND_PATHS[P[i].k]}</Icon>
             </span>
@@ -185,10 +191,14 @@ export default function Home() {
               <span className="mu s13">{`${P[i].d} · ${P[i].q}`}</span>
               <Chip i={i} />
             </span>
-            <span className="chev" aria-hidden="true">
+            <button
+              className="chev"
+              onClick={() => openF(i, "home")}
+              aria-label={"Voir la fiche : " + P[i].n}
+            >
               ›
-            </span>
-          </button>
+            </button>
+          </div>
         ))}
       </div>
       <p className="note">Maquette : noms, distances et numéros d’exemple.</p>
