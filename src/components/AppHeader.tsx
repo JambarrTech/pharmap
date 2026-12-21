@@ -115,7 +115,7 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
           <button
             type="submit"
             aria-label="Rechercher"
-            className="tw-inline-flex tw-shrink-0 tw-items-center tw-justify-center focus-visible:tw-outline focus-visible:tw-outline-[3px] focus-visible:tw-outline-offset-2"
+            className="tw-inline-flex tw-shrink-0 tw-items-center tw-justify-center"
             style={{
               width: 40,
               height: 40,
@@ -124,7 +124,7 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
               background: "linear-gradient(180deg, #12A06B 0%, #0A6B49 100%)",
               cursor: "pointer",
               padding: 0,
-              outlineColor: "#0A4D3A",
+              outline: "none",
             }}
           >
             <Search size={20} strokeWidth={2} color="#FFFFFF" aria-hidden="true" />
@@ -139,7 +139,7 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Pharmacie, centre de santé, quartier"
-            className="tw-min-w-0 tw-flex-1 tw-bg-transparent tw-font-sans focus-visible:tw-outline focus-visible:tw-outline-[3px] focus-visible:tw-outline-offset-2"
+            className="tw-min-w-0 tw-flex-1 tw-bg-transparent tw-font-sans"
             style={{
               border: "none",
               background: "transparent",
@@ -150,7 +150,7 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
               minWidth: 0,
               width: "100%",
               textOverflow: "ellipsis",
-              outlineColor: "#0A4D3A",
+              outline: "none",
             }}
           />
         </form>
