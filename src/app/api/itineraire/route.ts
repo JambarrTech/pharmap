@@ -2,6 +2,15 @@
 
 export const runtime = "nodejs";
 
+function haversineM(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371000;
+  const rad = (x: number) => (x * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
 const OSRM = { foot: "routed-foot", car: "routed-car" } as const;
 type Mode = keyof typeof OSRM;
 
@@ -43,17 +52,25 @@ export async function GET(req: NextRequest) {
   }
 
   if (!res.ok) {
+    if (res.status === 429) return NextResponse.json({ error: "Quota dépassé" }, { status: 429 });
     if (res.status === 400 || res.status === 404) {
+      const body = await res.json().catch(() => null) as { code?: string } | null;
+      if (body?.code === "NoRoute") return NextResponse.json({ error: "Aucun trajet routier trouvé entre votre position et ce lieu." }, { status: 404 });
       return NextResponse.json({ error: "Aucun trajet trouvé" }, { status: 404 });
-    }
-    if (res.status === 429) {
-      return NextResponse.json({ error: "Quota dépassé" }, { status: 429 });
     }
     return NextResponse.json({ error: "Trajet indisponible", upstream: res.status }, { status: 502 });
   }
 
   const json = await res.json();
   if (json?.code && json.code !== "Ok") {
+    if (json.code === "NoRoute") {
+      const far = haversineM(from, to) > 50000;
+      return NextResponse.json({
+        error: far
+          ? "Votre position est trop loin de Tivaouane pour calculer un trajet routier."
+          : "Aucun trajet routier trouvé entre votre position et ce lieu.",
+      }, { status: 404 });
+    }
     return NextResponse.json({ error: "Aucun trajet trouvé" }, { status: 404 });
   }
   const route = json?.routes?.[0];
