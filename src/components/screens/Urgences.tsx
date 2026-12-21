@@ -9,7 +9,7 @@ export default function Urgences() {
 
   return (
     <>
-      <button className="back" onClick={() => go("home")}>
+      <button type="button" className="back" onClick={() => go("home")}>
         ‹ Retour
       </button>
       <h1>Urgences</h1>
@@ -44,7 +44,7 @@ export default function Urgences() {
                 <b>{p.n}</b>
                 <span className="mu s13">{`${KL[p.k]} · ${p.q}`}</span>
               </span>
-              <button className="chev" onClick={() => openF(p.i, "urgences")} aria-label={"Voir la fiche : " + p.n}>
+              <button type="button" className="chev" onClick={() => openF(p.i, "urgences")} aria-label={"Voir la fiche : " + p.n}>
                 ›
               </button>
             </div>
@@ -54,3 +54,4 @@ export default function Urgences() {
     </>
   );
 }
+

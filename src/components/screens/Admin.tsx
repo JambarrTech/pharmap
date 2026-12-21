@@ -104,7 +104,7 @@ export default function Admin() {
 
   return (
     <>
-      <button className="back" onClick={() => go("gardes")}>‹ Retour</button>
+      <button type="button" className="back" onClick={() => go("gardes")}>‹ Retour</button>
       <h1>Admin</h1>
       <div className="mu s14" style={{ margin: "4px 0 14px" }}>Gestion en direct (Neon). Données mises à jour en temps réel.</div>
 
@@ -118,7 +118,7 @@ export default function Admin() {
 
       <div className="chips" style={{ marginBottom: 14 }}>
         {(["gardes", "lieux", "annonces"] as Tab[]).map((t) => (
-          <button key={t} className={"chipf" + (tab === t ? " on" : "")} onClick={() => setTab(t)}>{t[0].toUpperCase() + t.slice(1)}</button>
+          <button key={t} type="button" className={"chipf" + (tab === t ? " on" : "")} aria-pressed={tab===t} onClick={() => setTab(t)}>{t[0].toUpperCase() + t.slice(1)}</button>
         ))}
       </div>
 
@@ -133,7 +133,7 @@ export default function Admin() {
             {G.map((_, i) => <option key={i} value={i}>{dt(i)}</option>)}
           </select>
           <div className="btns" style={{ marginTop: 14 }}>
-            <button className="btn p" onClick={onSaveGarde} disabled={busy || !pharmacy}>{busy ? "Enregistrement…" : "Enregistrer la garde"}</button>
+            <button type="button" className="btn p" onClick={onSaveGarde} disabled={busy || !pharmacy}>{busy ? "Enregistrement…" : "Enregistrer la garde"}</button>
           </div>
         </div>
       )}
@@ -172,7 +172,7 @@ export default function Admin() {
               </div>
             )}
             <div className="btns" style={{ marginTop: 14 }}>
-              <button className="btn p" onClick={savePlace} disabled={busy}>{busy ? "..." : (editingId ? "Mettre à jour" : "Ajouter le lieu")}</button>
+              <button type="button" className="btn p" onClick={savePlace} disabled={busy}>{busy ? "..." : (editingId ? "Mettre à jour" : "Ajouter le lieu")}</button>
               {editingId && <button className="btn s" onClick={resetPlace} type="button">Annuler</button>}
             </div>
           </div>
@@ -185,8 +185,8 @@ export default function Admin() {
                   <span className="mu s13">{KL[p.k]} · {p.q}</span>
                 </span>
                 <div style={{ display: "flex", gap: 6 }}>
-                  <button className="btn s small" onClick={() => startEdit(p)}>Éditer</button>
-                  <button className="btn s small" onClick={() => deletePlace(p.i)}>Off</button>
+                  <button type="button" className="btn s small" onClick={() => startEdit(p)}>Éditer</button>
+                  <button type="button" className="btn s small" onClick={() => deletePlace(p.i)}>Off</button>
                 </div>
               </div>
             ))}
@@ -209,7 +209,7 @@ export default function Admin() {
             <label className="lb">Détail</label>
             <input style={input} value={aForm.detail} onChange={(e) => setAForm({ ...aForm, detail: e.target.value })} />
             <div className="btns" style={{ marginTop: 14 }}>
-              <button className="btn p" onClick={addAnnouncement} disabled={busy}>{busy ? "..." : "Publier l'annonce"}</button>
+              <button type="button" className="btn p" onClick={addAnnouncement} disabled={busy}>{busy ? "..." : "Publier l'annonce"}</button>
             </div>
           </div>
           <h3>Annonces actives ({announcements.length})</h3>
@@ -222,7 +222,7 @@ export default function Admin() {
                     <b>{a.t}</b>
                     <span className="mu s13">{a.tag} · {pl?.n ?? ""}</span>
                   </span>
-                  <button className="btn s small" onClick={() => deleteAnnouncement(a.id)}>Suppr.</button>
+                  <button type="button" className="btn s small" onClick={() => deleteAnnouncement(a.id)}>Suppr.</button>
                 </div>
               );
             })}
@@ -233,3 +233,5 @@ export default function Admin() {
     </>
   );
 }
+
+
