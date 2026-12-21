@@ -5,9 +5,11 @@ import dynamic from "next/dynamic";
 import { useApp } from "../AppContext";
 import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
+import ItineraryPanel from "../ItineraryPanel";
 import { Icon, PATH_SEARCH } from "../ui/icons";
 import { FILTER_CHIPS, KL } from "@/lib/data";
 import { distanceMeters, filterPlaces } from "@/lib/utils";
+import { useItineraire } from "@/lib/useItineraire";
 
 function fmtDist(m: number): string {
   if (m < 1000) return Math.round(m) + " m";
@@ -16,7 +18,14 @@ function fmtDist(m: number): string {
 
 const RealMap = dynamic(() => import("../map/RealMap"), { ssr: false });
 
-function Sheet({ p, pos, openF }: { p: any; pos: any; openF: (id: number, from: any) => void }) {
+type SheetProps = {
+  p: any;
+  pos: any;
+  openF: (id: number, from: any) => void;
+  onDirections: () => void;
+};
+
+function Sheet({ p, pos, openF, onDirections }: SheetProps) {
   const m = pos && p.lat != null && p.lng != null ? distanceMeters(pos, { lat: p.lat, lng: p.lng }) : null;
   const dist = m != null && m <= 30000 ? fmtDist(m) : "";
   const kind = KL[p.k as keyof typeof KL];
@@ -31,7 +40,7 @@ function Sheet({ p, pos, openF }: { p: any; pos: any; openF: (id: number, from: 
       </div>
       <div className="meta" title={meta}>{meta}</div>
       <Chip place={p} />
-      <ActionButtons p={p} />
+      <ActionButtons p={p} onDirections={onDirections} />
     </div>
   );
 }
@@ -41,9 +50,14 @@ export default function MapScreen() {
   const [text, setText] = useState(Q);
   const L = filterPlaces(places, F, Q, G);
   const sel = L.some((p) => p.i === S) ? S : L.length ? L[0].i : S;
+  const it = useItineraire();
+  const { fermer } = it;
   useEffect(() => {
     if (sel !== S) setS(sel);
   }, [sel, S, setS]);
+  useEffect(() => {
+    fermer();
+  }, [S, fermer]);
 
   const onSearch = (e: ChangeEvent<HTMLInputElement>) => {
     setText(e.target.value);
@@ -52,9 +66,16 @@ export default function MapScreen() {
 
   const p = places.find((x) => x.i === sel) ?? L[0];
 
+  const selectPlace = (id: number) => {
+    if (id !== sel) it.fermer();
+    setS(id);
+  };
+
+  const canRoute = p?.lat != null && p?.lng != null;
+
   return (
     <>
-      <RealMap places={L} selected={sel} onSelect={setS} userPos={pos} />
+      <RealMap places={L} selected={sel} onSelect={selectPlace} userPos={pos} itin={it.itin} depart={it.depart} />
 
       <div id="mtop">
         <label className="search">
@@ -80,8 +101,30 @@ export default function MapScreen() {
         </div>
       </div>
 
-      {p && <Sheet p={p} pos={pos} openF={openF} />}
+      {p && it.etat === "repos" && (
+        <Sheet
+          p={p}
+          pos={pos}
+          openF={openF}
+          onDirections={() => {
+            if (p.lat != null && p.lng != null) it.lancer([p.lat, p.lng]);
+          }}
+        />
+      )}
+
+      {p && it.etat !== "repos" && (
+        <ItineraryPanel
+          nom={p.n}
+          etat={it.etat}
+          mode={it.mode}
+          itin={it.itin}
+          erreur={it.erreur}
+          destination={it.destination}
+          onMode={it.changerMode}
+          onRetry={it.reessayer}
+          onClose={it.fermer}
+        />
+      )}
     </>
   );
 }
-
