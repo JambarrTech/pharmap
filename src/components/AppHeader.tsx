@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { MapPin, Search } from "lucide-react";

@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { placeToUi } from "@/lib/format";
 import { tel, maps, isOpen, placeDistance, sortByProximity, type LatLng } from "@/lib/utils";

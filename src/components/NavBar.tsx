@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Awa, Icon, PATH_CALENDAR, PATH_HOME, PATH_PIN } from "./ui/icons";
 import { NAV_LABELS } from "@/lib/data";
 import type { ScreenId, TabId } from "@/lib/types";
@@ -9,7 +9,7 @@ const TAB_ICONS: Record<Exclude<TabId, "agent">, ReactNode> = {
   gardes: PATH_CALENDAR,
 };
 
-/** Barre de navigation Â« verre Â» en bas de lâ€™Ã©cran. */
+/** Barre de navigation « verre » en bas de l’écran. */
 export default function NavBar({ tab, onSelect }: { tab: TabId; onSelect: (s: ScreenId) => void }) {
   return (
     <nav className="nav" id="nav" aria-label="Navigation principale">
