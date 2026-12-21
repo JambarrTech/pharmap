@@ -55,16 +55,21 @@ export async function GET(req: NextRequest) {
   }
 
   if (!res.ok) {
+    const errBody = await res.json().catch(() => null) as { error?: { message?: string; code?: number } | string } | null;
+    const orsMsg = typeof errBody?.error === "string" ? errBody.error : errBody?.error?.message;
     if (res.status === 429) {
       return NextResponse.json({ error: "Quota dépassé" }, { status: 429 });
     }
-    if (res.status === 404 || res.status === 400) {
+    if (res.status === 404) {
       return NextResponse.json({ error: "Aucun trajet trouvé" }, { status: 404 });
     }
-    if (res.status === 401 || res.status === 403) {
-      return NextResponse.json({ error: "Service non configuré" }, { status: 500 });
+    if (res.status === 400) {
+      return NextResponse.json({ error: orsMsg || "Aucun trajet trouvé" }, { status: 400 });
     }
-    return NextResponse.json({ error: "Trajet indisponible" }, { status: 502 });
+    if (res.status === 401 || res.status === 403) {
+      return NextResponse.json({ error: "Clé itinéraire invalide ou absente" }, { status: 500 });
+    }
+    return NextResponse.json({ error: orsMsg || "Trajet indisponible" }, { status: 502 });
   }
 
   const json = await res.json();
