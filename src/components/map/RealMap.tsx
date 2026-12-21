@@ -4,8 +4,10 @@ import { useEffect } from "react";
 import { MapContainer, TileLayer, Marker, CircleMarker, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import ItineraireLayer from "./ItineraireLayer";
 import type { IndexedPlace } from "@/lib/types";
 import type { LatLng } from "@/lib/utils";
+import type { Itineraire, LatLng as RoutePoint } from "@/lib/itineraire";
 import { KC, KD } from "@/lib/data";
 
 type Props = {
@@ -13,6 +15,8 @@ type Props = {
   selected: number;
   onSelect: (id: number) => void;
   userPos: LatLng | null;
+  itin: Itineraire | null;
+  depart: RoutePoint | null;
 };
 
 const CENTER: [number, number] = [14.9507, -16.8187];
@@ -33,14 +37,15 @@ function pinIcon(color: string, edge: string, selected: boolean) {
   });
 }
 
-function Recenter({ selected, places }: { selected: number; places: IndexedPlace[] }) {
+function Recenter({ selected, places, locked }: { selected: number; places: IndexedPlace[]; locked: boolean }) {
   const map = useMap();
   useEffect(() => {
+    if (locked) return;
     const p = places.find((x) => x.i === selected);
     if (p?.lat != null && p?.lng != null) {
       map.panTo([p.lat, p.lng], { animate: true });
     }
-  }, [selected, places, map]);
+  }, [selected, places, map, locked]);
   return null;
 }
 
@@ -53,7 +58,7 @@ function InvalidateSize() {
   return null;
 }
 
-export default function RealMap({ places, selected, onSelect, userPos }: Props) {
+export default function RealMap({ places, selected, onSelect, userPos, itin, depart }: Props) {
   const visible = places.filter((p) => p.lat != null && p.lng != null) as (IndexedPlace & { lat: number; lng: number })[];
 
   return (
@@ -69,7 +74,8 @@ export default function RealMap({ places, selected, onSelect, userPos }: Props) 
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <InvalidateSize />
-      <Recenter selected={selected} places={places} />
+      <Recenter selected={selected} places={places} locked={!!itin} />
+      <ItineraireLayer itin={itin} depart={depart} />
       {userPos && (
         <>
           <CircleMarker center={[userPos.lat, userPos.lng]} radius={9} pathOptions={{ color: "#fff", weight: 3, fillColor: "#2F80ED", fillOpacity: 1 }} />
