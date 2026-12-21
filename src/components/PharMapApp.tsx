@@ -68,11 +68,12 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
+    const id = navigator.geolocation.watchPosition(
       (p) => setPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
       () => undefined,
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 },
     );
+    return () => navigator.geolocation.clearWatch(id);
   }, []);
 
   return <Shell now={now} boot={boot} pos={pos} refresh={load} />;
