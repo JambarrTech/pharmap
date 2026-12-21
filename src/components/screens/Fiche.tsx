@@ -33,7 +33,7 @@ export default function Fiche() {
 
   return (
     <>
-      <button className="back" onClick={() => go(prev)}>
+      <button type="button" className="back" onClick={() => go(prev)}>
         ‹ Retour
       </button>
       <h1>{p.n}</h1>
@@ -51,3 +51,4 @@ export default function Fiche() {
     </>
   );
 }
+

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useApp } from "../AppContext";
 import ActionButtons from "../ui/ActionButtons";
@@ -8,7 +8,7 @@ export default function Gardes() {
   const p = places.find((x) => x.i === G[0]) ?? places[0];
   const txt =
     "PharMap - Pharmacies de garde de la semaine\n" +
-    G.map((id, i) => dt(i) + " : " + (places.find((x) => x.i === id)?.n ?? "—")).join("\n");
+    G.map((id, i) => dt(i) + " : " + (places.find((x) => x.i === id)?.n ?? "â€”")).join("\n");
 
   if (!p) return null;
 
@@ -16,12 +16,12 @@ export default function Gardes() {
     <>
       <h1>Gardes</h1>
       <div className="mu s14" style={{ margin: "4px 0 0" }}>
-        Les 7 prochains jours · Tivaouane
+        Les 7 prochains jours Â· Tivaouane
       </div>
       <div className="hero" style={{ marginTop: 20 }}>
         <span className="lab">De garde aujourd'hui</span>
         <h2>{p.n}</h2>
-        <p>{`${p.q} · Ouverte 24h/24`}</p>
+        <p>{`${p.q} Â· Ouverte 24h/24`}</p>
         <ActionButtons p={p} />
       </div>
       <h3>Les jours suivants</h3>
@@ -41,8 +41,8 @@ export default function Gardes() {
                 <b>{pl.n}</b>
                 <span className="mu s13">{pl.q}</span>
               </span>
-              <button className="chev" onClick={() => openF(pl.i, "gardes")} aria-label={"Voir la fiche : " + pl.n}>
-                ›
+              <button type="button" className="chev" onClick={() => openF(pl.i, "gardes")} aria-label={"Voir la fiche : " + pl.n}>
+                â€º
               </button>
             </div>
           );
@@ -53,9 +53,10 @@ export default function Gardes() {
           Partager sur WhatsApp
         </a>
       </div>
-      <button className="link" onClick={() => go("admin")}>
+      <button type="button" className="link" onClick={() => go("admin")}>
         Espace pharmacien
       </button>
     </>
   );
 }
+

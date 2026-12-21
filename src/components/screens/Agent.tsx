@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../AppContext";
@@ -6,9 +6,9 @@ import { Awa } from "../ui/icons";
 import { SUG } from "@/lib/data";
 
 /**
- * Reste monté en permanence (comme dans la maquette, où le champ de saisie
- * garde son texte quand on change d’onglet). `visit` change à chaque fois
- * qu’on (re)clique sur l’onglet Awa, pour re-descendre en bas de la conversation.
+ * Reste montÃ© en permanence (comme dans la maquette, oÃ¹ le champ de saisie
+ * garde son texte quand on change dâ€™onglet). `visit` change Ã  chaque fois
+ * quâ€™on (re)clique sur lâ€™onglet Awa, pour re-descendre en bas de la conversation.
  */
 export default function Agent({ visit }: { visit: number }) {
   const { messages, send, openF } = useApp();
@@ -37,12 +37,12 @@ export default function Agent({ visit }: { visit: number }) {
             <div>
               <h1>Awa</h1>
               <div className="mu s14" style={{ marginTop: 2 }}>
-                Assistante IA de PharMap à Tivaouane
+                Assistante IA de PharMap Ã  Tivaouane
               </div>
             </div>
           </div>
           <div className="mu s13" style={{ marginTop: 12 }}>
-            Démonstration : réponses d’exemple.
+            DÃ©monstration : rÃ©ponses dâ€™exemple.
           </div>
         </div>
         <div id="msgs" aria-live="polite">
@@ -79,7 +79,7 @@ export default function Agent({ visit }: { visit: number }) {
                                 {a.l}
                               </a>
                             ) : (
-                              <button key={a.l} className="mb" onClick={() => openF(a.f, "agent")}>
+                              <button type="button" key={a.l} className="mb" onClick={() => openF(a.f, "agent")}>
                                 {a.l}
                               </button>
                             ),
@@ -97,7 +97,7 @@ export default function Agent({ visit }: { visit: number }) {
 
       <div className="sgs" id="sgs">
         {SUG.map((x) => (
-          <button key={x} onClick={() => send(x)}>
+          <button type="button" key={x} onClick={() => send(x)}>
             {x}
           </button>
         ))}
@@ -107,13 +107,13 @@ export default function Agent({ visit }: { visit: number }) {
         <input
           id="aq"
           type="text"
-          placeholder="Demande à Awa"
+          placeholder="Demande Ã  Awa"
           aria-label="Ta question pour Awa"
           autoComplete="off"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button className="send" aria-label="Envoyer">
+        <button type="button" className="send" aria-label="Envoyer">
           <svg
             width="18"
             height="18"
@@ -132,3 +132,4 @@ export default function Agent({ visit }: { visit: number }) {
     </>
   );
 }
+

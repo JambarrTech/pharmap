@@ -10,7 +10,7 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
 .scr{display:none;flex:1;overflow-y:auto;padding:26px 20px 24px}
 .scr.on{display:block}
 #carte.on{padding:0;position:relative;overflow:hidden}
-button{font-family:inherit;font-weight:inherit;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--fo);outline-offset:2px}
 h1{font-size:28px;font-weight:800;margin:0;letter-spacing:-.8px}
 h3{font-size:13px;font-weight:700;color:var(--mu);letter-spacing:.2px;margin:26px 4px 10px}
@@ -74,11 +74,14 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 #map{position:absolute;inset:0;width:100%;height:100%}
 .pin{position:absolute;transform:translate(-50%,-100%);border:0;background:transparent;padding:0;line-height:0;filter:drop-shadow(0 3px 3px rgba(10,77,58,.25))}
 .pin.sel{transform:translate(-50%,-100%) scale(1.35);z-index:2}
-#mtop{position:absolute;left:16px;right:16px;top:24px}
-#mtop .search{margin:0;border:0;box-shadow:0 6px 20px rgba(13,31,24,.14)}
-#chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding:2px 2px 8px}
-#chips button{flex:none;height:44px;padding:0 18px;border:0;border-radius:14px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 3px 10px rgba(13,31,24,.1)}
-#chips button.on{background:var(--fo);color:#fff}
+#mtop{position:absolute;left:16px;right:16px;top:24px;z-index:10}
+#mtop .search{margin:0;height:52px;border:0;border-radius:16px;box-shadow:0 6px 20px rgba(13,31,24,.14);background:#fff}
+#mtop .search input::placeholder{color:#5B6B63;opacity:1}
+#mtop .chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding:2px 2px 8px;background:transparent;border:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#mtop .chips::-webkit-scrollbar{display:none}
+#mtop .chips .chipf,#mtop .chips button{flex:none;height:44px;padding:0 18px;border:0;border-radius:14px;background:#fff;color:#0D1F18;font:inherit;font-size:14px;font-weight:700;box-shadow:0 3px 10px rgba(13,31,24,.10);appearance:none;-webkit-appearance:none;cursor:pointer}
+#mtop .chips .chipf.on,#mtop .chips button.on,#mtop .chips button[aria-pressed="true"]{background:#0A4D3A;color:#fff}
+#mtop .chips .chipf:focus-visible,#mtop .chips button:focus-visible{outline:3px solid #0A4D3A;outline-offset:2px}
 #sheet{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border-radius:26px;box-shadow:0 14px 40px rgba(13,31,24,.22);padding:20px}
 #sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 #sheet .hd b{font-size:18px;font-weight:800;letter-spacing:-.3px}
@@ -100,9 +103,11 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 .hero .btn.p{box-shadow:0 3px 0 #B4D4C4}
 .hero .btn.s{box-shadow:0 3px 0 rgba(3,40,28,.35)}
 .btn:active{transform:translateY(3px);box-shadow:0 0 0 transparent}
-#chips{padding:2px 4px 8px}
-#chips button{box-shadow:0 2px 0 #D3E0D9,0 4px 8px -4px rgba(13,31,24,.15)}
-#chips button.on{box-shadow:0 2px 0 #06382A}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips .chipf,.chips button{flex:none;height:44px;padding:0 18px;border:0;border-radius:14px;background:#fff;color:#0D1F18;font:inherit;font-size:14px;font-weight:700;box-shadow:0 2px 0 #D3E0D9,0 4px 8px -4px rgba(13,31,24,.15);appearance:none;-webkit-appearance:none;cursor:pointer}
+.chips .chipf.on,.chips button.on,.chips button[aria-pressed="true"]{background:#0A4D3A;color:#fff;box-shadow:0 2px 0 #06382A}
+.chips .chipf:focus-visible,.chips button:focus-visible{outline:3px solid #0A4D3A;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.btn,.cat i{transition:none}}
 
 /* ===== Barre de navigation 3D, fixe, dÃ©tachÃ©e des cartes ===== */
@@ -204,7 +209,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 @media(prefers-reduced-motion:reduce){.ad .cta{transition:none}}
 
 /* ===== Ã‰cran Carte en relief ===== */
-#mtop .search{height:54px;padding:0 16px 0 7px;border:0;border-radius:20px;box-shadow:0 3px 0 #C6DDD1,0 12px 18px -8px rgba(13,31,24,.28)}
+#mtop .search{height:52px;padding:0 16px 0 8px;border:0;border-radius:16px;box-shadow:0 6px 20px rgba(13,31,24,.14)}
 .pin{filter:none}
 #sheet{padding:18px;border:1px solid #fff}
 #sheet .hd{align-items:center;gap:12px}
@@ -311,10 +316,22 @@ h3.h3r{display:flex;align-items:center;justify-content:space-between}
 }
 
 /* real map (Leaflet) */
-#carte .leaflet-container{position:absolute;inset:0;width:100%;height:100%;z-index:0;background:#eaf2ec}
+#carte .leaflet-container{position:absolute;inset:0;width:100%;height:100%;z-index:0 !important;background:#eaf2ec}
+#carte .leaflet-pane,#carte .leaflet-top,#carte .leaflet-bottom{z-index:1 !important}
 #carte .leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.75);margin:0 8px 8px 0;border-radius:8px;padding:2px 6px}
-#mtop,#sheet{z-index:5}
+#sheet{z-index:5}
 #pharmap-search::placeholder{color:#4A5A52;opacity:1}
 
 
+
+
+
+
+
+
+
+
+/* map overlay stacking */
+#mtop{z-index:10}
+#sheet{z-index:10}
 

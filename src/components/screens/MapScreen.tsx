@@ -38,11 +38,17 @@ export default function MapScreen() {
               {PATH_SEARCH}
             </Icon>
           </span>
-          <input id="mq" type="text" aria-label="Rechercher sur la carte" placeholder="Pharmacie, quartier…" value={text} onChange={onSearch} />
+          <input id="mq" type="text" aria-label="Rechercher sur la carte" placeholder="Rechercher sur la carte" value={text} onChange={onSearch} />
         </label>
         <div className="chips">
           {FILTER_CHIPS.map(([val, label]) => (
-            <button key={val} className={"chipf" + (F === val ? " on" : "")} onClick={() => setF(val)}>
+            <button
+              key={val}
+              type="button"
+              className={"chipf" + (F === val ? " on" : "")}
+              aria-pressed={F === val}
+              onClick={() => setF(val)}
+            >
               {label}
             </button>
           ))}
@@ -56,7 +62,7 @@ export default function MapScreen() {
               <h2>{p.n}</h2>
               <div className="meta">{`${KL[p.k]} · ${p.q} · ${placeDistance(p, pos).text}`}</div>
             </div>
-            <button className="btn s small" onClick={() => openF(p.i, "carte")}>
+            <button type="button" className="btn s small" onClick={() => openF(p.i, "carte")}>
               Fiche ›
             </button>
           </div>
@@ -67,3 +73,4 @@ export default function MapScreen() {
     </>
   );
 }
+
