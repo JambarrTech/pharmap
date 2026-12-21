@@ -25,7 +25,20 @@ function useNow() {
 
 type Bootstrap = { places: IndexedPlace[]; announcements: Announcement[]; gardes: (number | null)[]; serverHour?: number };
 
-const EMPTY: Bootstrap = { places: [], announcements: [], gardes: [null, null, null, null, null, null, null] };
+const FALLBACK_PLACES: IndexedPlace[] = [
+  { i: 1, n: "Pharmacie du Centre", k: "ph", q: "Centre-ville", t: "77 000 00 00", x: 49, y: 42, d: "350 m", s: "Médicaments, conseils, tests rapides", o: 8, c: 22, a: false, lat: 14.9498, lng: -16.8175 },
+  { i: 2, n: "Pharmacie de la Gare", k: "ph", q: "Quartier de la Gare", t: "77 000 00 01", x: 22, y: 34, d: "1,2 km", s: "Médicaments, matériel médical", o: 8, c: 22, a: false, lat: 14.9525, lng: -16.824 },
+  { i: 3, n: "Pharmacie du Marché", k: "ph", q: "Marché central", t: "77 000 00 02", x: 74, y: 32, d: "900 m", s: "Médicaments, produits de soin", o: 8, c: 22, a: false, lat: 14.9482, lng: -16.8125 },
+  { i: 4, n: "Pharmacie des Baobabs", k: "ph", q: "Quartier Nord", t: "77 000 00 03", x: 62, y: 64, d: "2,1 km", s: "Médicaments, conseils", o: 8, c: 22, a: false, lat: 14.9565, lng: -16.815 },
+  { i: 5, n: "Centre de santé [Nom]", k: "cs", q: "Quartier [Nom]", t: "77 000 00 04", x: 20, y: 62, d: "1,6 km", s: "Consultations, vaccination, soins de base", o: 8, c: 17, a: false, lat: 14.954, lng: -16.828 },
+  { i: 6, n: "Hôpital de Tivaouane", k: "ho", q: "Route de Thiès", t: "77 000 00 05", x: 82, y: 68, d: "2,8 km", s: "Urgences, hospitalisation, maternité", o: null, c: null, a: true, lat: 14.9445, lng: -16.8095 },
+];
+const FALLBACK_ANNOUNCEMENTS: Announcement[] = [
+  { id: 1, i: 5, tag: "Vaccination", t: "Vaccination gratuite des enfants", x: "Chaque mercredi, de 8h à 12h.", c1: "#18B07A", c2: "#0B7A53", icon: "shield" },
+  { id: 2, i: 1, tag: "Dépistage", t: "Test de glycémie gratuit", x: "Ce samedi, de 9h à 13h, sans rendez-vous.", c1: "#27AFC4", c2: "#10667F", icon: "flask" },
+  { id: 3, i: 6, tag: "Don du sang", t: "Collecte de sang à l'hôpital", x: "Jeudi prochain, de 9h à 15h.", c1: "#EE6049", c2: "#B82E1B", icon: "drop" },
+];
+const EMPTY: Bootstrap = { places: FALLBACK_PLACES, announcements: FALLBACK_ANNOUNCEMENTS, gardes: [1, 2, 3, 4, 1, 2, 3] };
 
 export default function PharMapApp({ initialBoot = null }: { initialBoot?: Bootstrap | null }) {
   const now = useNow();
