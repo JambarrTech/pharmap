@@ -1,14 +1,13 @@
-﻿"use client";
+"use client";
 
 import { useState, type CSSProperties, type UIEvent } from "react";
 import { useApp } from "../AppContext";
 import AppHeader from "../AppHeader";
 import ActionButtons from "../ui/ActionButtons";
-import Chip from "../ui/Chip";
 import { ANNOUNCEMENT_PATHS, HeroCross, Icon, KIND_PATHS, PATH_CALENDAR } from "../ui/icons";
 import { placeDistance, sortByProximity } from "@/lib/utils";
 
-const g = "#0B7A53";
+const GREEN = "#0B7A53";
 
 export default function Home() {
   const { places, announcements, G, go, openF, setF, setQ, pos } = useApp();
@@ -30,6 +29,14 @@ export default function Home() {
 
   if (!p) return <div className="mu s14">Chargement…</div>;
 
+  const sectionTitle: CSSProperties = {
+    fontSize: 13,
+    fontWeight: 700,
+    color: "#5B6B63",
+    margin: "26px 0 10px",
+    fontFamily: "Manrope, sans-serif",
+  };
+
   return (
     <>
       <div style={{ margin: "-26px -20px 0" }}>
@@ -39,10 +46,12 @@ export default function Home() {
       <div className="ann" id="car" onScroll={onCarouselScroll}>
         <div className="hero">
           <HeroCross />
-          <span className="lab">Pharmacie de garde aujourd'hui</span>
-          <h2>{p.n}</h2>
-          <p>{p.q + " · Ouverte 24h/24"}</p>
-          <ActionButtons p={p} />
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <span className="lab">De garde aujourd’hui</span>
+            <h2>{p.n}</h2>
+            <p>{p.q + " · Ouverte 24h/24"}</p>
+            <ActionButtons p={p} />
+          </div>
         </div>
         {announcements.map((a) => {
           const place = places.find((x) => x.i === a.i);
@@ -56,7 +65,7 @@ export default function Home() {
               <span className="lab">{a.tag}</span>
               <span className="t2">{a.t}</span>
               <span className="p2">{a.x}</span>
-              <button className="cta" onClick={() => openF(a.i, "home")} aria-label={"Voir la fiche : " + (place?.n ?? "")}> 
+              <button className="cta" onClick={() => openF(a.i, "home")} aria-label={"Voir la fiche : " + (place?.n ?? "")}>
                 <span>{place?.n ?? "Voir le lieu"}</span>
                 <i aria-hidden="true">›</i>
               </button>
@@ -70,78 +79,157 @@ export default function Home() {
         ))}
       </div>
 
-      <h3>Numéros d'urgence</h3>
-      <div className="urgs">
-        {[
-          ["SAMU", "1515"],
-          ["Pompiers", "18"],
-          ["Police", "17"],
-        ].map(([name, num]) => (
-          <div key={num} className="urg">
-            <b>{name}</b>
-            <a href={"tel:" + num}>{num}</a>
-          </div>
-        ))}
-      </div>
-
-      <h3>Autour de toi</h3>
-      <div className="cats">
-        {(
-          [
-            { icon: KIND_PATHS.ph, label: "Pharmacies", filter: "ph" as const },
-            { icon: PATH_CALENDAR, label: "Gardes", screen: "gardes" as const },
-            { icon: KIND_PATHS.cs, label: "Santé", filter: "cs" as const },
-            { icon: KIND_PATHS.ho, label: "Urgences", screen: "urgences" as const },
-          ] as const
-        ).map((c) => (
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, marginTop: 20 }}>
+        {([
+          { icon: KIND_PATHS.ph, label: "Pharmacies", action: () => { setF("ph"); go("carte"); } },
+          { icon: KIND_PATHS.cs, label: "Santé", action: () => { setF("cs"); go("carte"); } },
+          { icon: KIND_PATHS.ho, label: "Hôpital", action: () => { setF("ho"); go("carte"); } },
+          { icon: PATH_CALENDAR, label: "Gardes", action: () => go("gardes") },
+        ] as const).map((c) => (
           <button
             key={c.label}
-            className="cat"
-            onClick={() => {
-              if ("screen" in c) go(c.screen);
-              else {
-                setF(c.filter);
-                go("carte");
-              }
+            type="button"
+            onClick={c.action}
+            style={{
+              background: "transparent",
+              border: "none",
+              padding: 0,
+              margin: 0,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 8,
+              cursor: "pointer",
+              fontFamily: "Manrope, sans-serif",
+              color: "inherit",
+              WebkitAppearance: "none",
+              appearance: "none",
+              minWidth: 0,
             }}
           >
-            <span className="ico">
-              <Icon color={g} size={26}>
+            <span
+              style={{
+                width: "100%",
+                maxWidth: 76,
+                height: 64,
+                background: "#FFFFFF",
+                border: "1px solid #E4ECE8",
+                borderRadius: 20,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxSizing: "border-box",
+              }}
+            >
+              <Icon color={GREEN} size={26} strokeWidth={1.9}>
                 {c.icon}
               </Icon>
             </span>
-            <span>{c.label}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#0D1F18", lineHeight: 1.2 }}>{c.label}</span>
           </button>
         ))}
       </div>
 
-      <div className="sec">
-        <h3>Autour de toi</h3>
-        <button
-          className="more"
-          onClick={() => {
-            setF("all");
-            go("carte");
-          }}
-        >
-          Voir tout ›
-        </button>
+      <h3 style={sectionTitle}>Numéros d'urgence</h3>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          background: "#FFFFFF",
+          border: "1px solid #E4ECE8",
+          borderRadius: 20,
+          overflow: "hidden",
+        }}
+      >
+        {([
+          { name: "SAMU", num: "1515" },
+          { name: "Pompiers", num: "18" },
+          { name: "Police", num: "17" },
+        ] as const).map((item, idx) => (
+          <a
+            key={item.num}
+            href={"tel:" + item.num}
+            style={{
+              color: "inherit",
+              textDecoration: "none",
+              padding: "14px 0",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 2,
+              borderLeft: idx > 0 ? "1px solid #E4ECE8" : "none",
+              fontFamily: "Manrope, sans-serif",
+              WebkitTapHighlightColor: "transparent",
+              background: "transparent",
+              minWidth: 0,
+            }}
+          >
+            <span style={{ fontSize: 12, fontWeight: 600, color: "#5B6B63", lineHeight: 1.2 }}>{item.name}</span>
+            <span style={{ fontSize: 24, fontWeight: 800, color: "#B82E1B", letterSpacing: "-0.5px", lineHeight: 1.1 }}>{item.num}</span>
+          </a>
+        ))}
       </div>
-      <div className="list">
+
+      <h3 style={sectionTitle}>Autour de toi</h3>
+      <div style={{ background: "#FFFFFF", border: "1px solid #E4ECE8", borderRadius: 22, overflow: "hidden" }}>
         {sortByProximity(places, pos)
-          .slice(0, 4)
-          .map((pl) => (
-            <div key={pl.i} className="it">
-              <span className="ico">
-                <Icon color={g}>{KIND_PATHS[pl.k]}</Icon>
+          .slice(0, 3)
+          .map((pl, idx, arr) => (
+            <div
+              key={pl.i}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                padding: "14px 14px",
+                borderBottom: idx < arr.length - 1 ? "1px solid #E4ECE8" : "none",
+                fontFamily: "Manrope, sans-serif",
+              }}
+            >
+              <span
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 14,
+                  background: "#FFFFFF",
+                  border: "1px solid #E4ECE8",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flex: "0 0 auto",
+                  boxSizing: "border-box",
+                }}
+              >
+                <Icon color={GREEN} size={22} strokeWidth={1.9}>
+                  {KIND_PATHS[pl.k]}
+                </Icon>
               </span>
-              <span className="t">
-                <b>{pl.n}</b>
-                <span className="mu s13">{`${pl.q} · ${placeDistance(pl, pos).text}`}</span>
+              <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+                <span style={{ fontSize: 14, fontWeight: 700, color: "#0D1F18", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.n}</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "#5B6B63", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.q + " · " + placeDistance(pl, pos).text}</span>
               </span>
-              <Chip place={pl} />
-              <button className="chev" onClick={() => openF(pl.i, "home")} aria-label={"Voir la fiche : " + pl.n}>
-                ›
+              <button
+                type="button"
+                onClick={() => openF(pl.i, "home")}
+                aria-label={"Voir la fiche : " + pl.n}
+                style={{
+                  background: "#FFFFFF",
+                  border: "1px solid #E4ECE8",
+                  borderRadius: 12,
+                  padding: "8px 12px",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: "#0A4D3A",
+                  cursor: "pointer",
+                  fontFamily: "Manrope, sans-serif",
+                  flex: "0 0 auto",
+                  WebkitAppearance: "none",
+                  appearance: "none",
+                  lineHeight: 1.2,
+                }}
+              >
+                Fiche
               </button>
             </div>
           ))}
