@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import dynamic from "next/dynamic";
 import { useApp } from "../AppContext";
 import ActionButtons from "../ui/ActionButtons";
@@ -65,6 +65,25 @@ export default function MapScreen() {
   };
 
   const p = places.find((x) => x.i === sel) ?? L[0];
+
+  const lastRouteFrom = useRef<import("@/lib/itineraire").LatLng | null>(null);
+  useEffect(() => {
+    if (it.etat !== "ok" || !pos || !it.destination) return;
+    const from: [number, number] = [pos.lat, pos.lng];
+    const prev = lastRouteFrom.current;
+    if (!prev) {
+      lastRouteFrom.current = from;
+      return;
+    }
+    const moved = distanceMeters({ lat: prev[0], lng: prev[1] }, { lat: from[0], lng: from[1] });
+    if (moved >= 60) {
+      lastRouteFrom.current = from;
+      void it.actualiser(from);
+    }
+  }, [pos, it.etat, it.destination, it.actualiser]);
+  useEffect(() => {
+    if (it.etat === "repos") lastRouteFrom.current = null;
+  }, [it.etat]);
 
   const selectPlace = (id: number) => {
     if (id !== sel) it.fermer();

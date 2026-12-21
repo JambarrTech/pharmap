@@ -34,7 +34,8 @@ export function useItineraire() {
   const lancer = useCallback((d: LatLng) => { dest.current = d; return calculer(d, mode); }, [calculer, mode]);
   const changerMode = useCallback((m: Mode) => { setMode(m); if (dest.current) calculer(dest.current, m, depart); }, [calculer, depart]);
   const reessayer = useCallback(() => { if (dest.current) calculer(dest.current, mode); }, [calculer, mode]);
+  const actualiser = useCallback((from: LatLng) => { if (dest.current) return calculer(dest.current, mode, from); }, [calculer, mode]);
   const fermer = useCallback(() => { reqId.current++; dest.current = null; setItin(null); setDepart(null); setErreur(null); setEtat("repos"); }, []);
 
-  return { etat, mode, itin, depart, erreur, destination: dest.current, lancer, changerMode, reessayer, fermer };
+  return { etat, mode, itin, depart, erreur, destination: dest.current, lancer, changerMode, reessayer, actualiser, fermer };
 }
