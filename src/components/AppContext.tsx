@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { createContext, useContext } from "react";
+import type { LatLng } from "@/lib/utils";
 import type { Announcement, ChatMessage, Filter, IndexedPlace, ScreenId } from "@/lib/types";
 
 export interface AppContextValue {
@@ -10,7 +11,13 @@ export interface AppContextValue {
   G: number[];
   /** heure courante (0-23) */
   H: number;
+  /** position de l'utilisateur (géolocalisation), si autorisée */
+  pos: LatLng | null;
   loading: boolean;
+  /** recharge les données depuis l'API */
+  refresh: () => Promise<void>;
+  /** message éphémère en bas de l'écran */
+  notify: (m: string) => void;
 
   D: (i: number) => Date;
   dt: (i: number) => string;

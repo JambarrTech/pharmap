@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { announcementToUi, placeToUi } from "@/lib/format";
 
+export const dynamic = "force-dynamic";
+
 function startOfTodayUtc() {
   const now = new Date();
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));

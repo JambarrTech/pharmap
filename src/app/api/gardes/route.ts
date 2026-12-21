@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 function startOfTodayUtc() {
   const now = new Date();
@@ -22,13 +25,17 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
+  const auth = requireAdmin(req);
+  if (auth) return auth;
   const body = await req.json().catch(() => null) as { dayIndex?: number; placeId?: number; adminPassword?: string } | null;
   if (!body || typeof body.dayIndex !== "number" || typeof body.placeId !== "number") {
     return NextResponse.json({ error: "dayIndex and placeId required" }, { status: 400 });
   }
+  // Compat: ancien client envoyait le mot de passe dans le body.
   const expected = process.env.ADMIN_PASSWORD;
-  if (expected && body.adminPassword !== expected) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (expected) {
+    const given = req.headers.get("x-admin-password") || body.adminPassword || "";
+    if (given !== expected) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const base = startOfTodayUtc();
   const date = new Date(base.getTime() + body.dayIndex * 86400000);

@@ -12,7 +12,7 @@ import Urgences from "./screens/Urgences";
 import NavBar from "./NavBar";
 import { INITIAL_MESSAGES } from "@/lib/data";
 import type { Announcement, ChatAction, ChatMessage, Filter, IndexedPlace, ScreenId } from "@/lib/types";
-import { addDays, dayLabel, tabOf } from "@/lib/utils";
+import { addDays, dayLabel, tabOf, type LatLng } from "@/lib/utils";
 
 function useNow() {
   const [now, setNow] = useState<Date | null>(null);
@@ -26,27 +26,53 @@ function useNow() {
 
 type Bootstrap = { places: IndexedPlace[]; announcements: Announcement[]; gardes: (number | null)[]; serverHour: number };
 
+const EMPTY: Bootstrap = { places: [], announcements: [], gardes: [null, null, null, null, null, null, null], serverHour: 0 };
+
 export default function PharMapApp() {
   const now = useNow();
   const [boot, setBoot] = useState<Bootstrap | null>(null);
+  const [pos, setPos] = useState<LatLng | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch("/api/bootstrap", { cache: "no-store" });
+      if (!r.ok) throw new Error("bootstrap " + r.status);
+      setBoot((await r.json()) as Bootstrap);
+    } catch {
+      setBoot((b) => b ?? EMPTY);
+    }
+  }, []);
 
   useEffect(() => {
-    fetch("/api/bootstrap")
-      .then((r) => r.json())
-      .then((d: Bootstrap) => setBoot(d))
-      .catch(() => setBoot({ places: [], announcements: [], gardes: [null, null, null, null, null, null, null], serverHour: new Date().getHours() }));
+    load();
+    const id = window.setInterval(load, 60_000);
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [load]);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (p) => setPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => setPos(null),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
+    );
   }, []);
 
   if (!now || !boot) return <div className="phone" />;
-  return <Shell now={now} boot={boot} />;
+  return <Shell now={now} boot={boot} pos={pos} refresh={load} />;
 }
 
-function Shell({ now, boot }: { now: Date; boot: Bootstrap }) {
+function Shell({ now, boot, pos, refresh }: { now: Date; boot: Bootstrap; pos: LatLng | null; refresh: () => Promise<void> }) {
   const H = now.getHours();
-  const [places] = useState<IndexedPlace[]>(boot.places);
-  const [announcements] = useState<Announcement[]>(boot.announcements);
+  const places = boot.places;
+  const announcements = boot.announcements;
   const fallbackPh = places.find((p) => p.k === "ph")?.i ?? 0;
-  const [G, setG] = useState<number[]>(boot.gardes.map((id) => id ?? fallbackPh));
+  const G = boot.gardes.map((id) => id ?? fallbackPh);
 
   const [screen, setScreen] = useState<ScreenId>("home");
   const [prev, setPrev] = useState<ScreenId>("home");
@@ -90,19 +116,19 @@ function Shell({ now, boot }: { now: Date; boot: Bootstrap }) {
     async (day: number, pharmacy: number) => {
       const res = await fetch("/api/gardes", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dayIndex: day, placeId: pharmacy, adminPassword: localStorage.getItem("pharmap_admin_pw") || "" }),
+        headers: { "Content-Type": "application/json", "x-admin-password": localStorage.getItem("pharmap_admin_pw") || "" },
+        body: JSON.stringify({ dayIndex: day, placeId: pharmacy }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         toast(err.error === "unauthorized" ? "Mot de passe admin incorrect" : "Erreur lors de l'enregistrement");
         return;
       }
-      setG((g) => g.map((v, i) => (i === day ? pharmacy : v)));
+      await refresh();
       const name = places.find((p) => p.i === pharmacy)?.n ?? "Pharmacie";
       toast("Garde enregistrée : " + name);
     },
-    [toast, places],
+    [toast, places, refresh],
   );
 
   const send = useCallback(async (raw: string) => {
@@ -114,14 +140,20 @@ function Shell({ now, boot }: { now: Date; boot: Bootstrap }) {
     const typingId = nextId.current;
     setMessages((m) => [...m, { id: userId, kind: "user", text: q }, { id: typingId, kind: "typing" }]);
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: q }) });
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: q, pos }) });
       const data = await res.json();
       const r = data.reply as { h: string; b?: ChatAction[] };
       setMessages((m) => m.map((x) => (x.id === typingId ? ({ id: typingId, kind: "bot" as const, text: r?.h || "Désolé, une erreur est survenue.", actions: r?.b } as ChatMessage) : x)));
     } catch {
       setMessages((m) => m.map((x) => (x.id === typingId ? ({ id: typingId, kind: "bot" as const, text: "Désolé, une erreur est survenue." } as ChatMessage) : x)));
     }
-  }, []);
+  }, [pos]);
+
+  // Si la fiche ouverte n'existe plus (lieu désactivé), on retombe sur le premier lieu.
+  useEffect(() => {
+    if (places.length && !places.some((p) => p.i === S)) setS(places[0].i);
+    if (places.length && !places.some((p) => p.i === ficheId)) setFicheId(places[0].i);
+  }, [places, S, ficheId]);
 
   const sections = useRef<Partial<Record<ScreenId, HTMLElement | null>>>({});
   useEffect(() => {
@@ -135,7 +167,10 @@ function Shell({ now, boot }: { now: Date; boot: Bootstrap }) {
       announcements,
       G,
       H,
+      pos,
       loading: false,
+      refresh,
+      notify: toast,
       D: (i) => addDays(now, i),
       dt: (i) => dayLabel(now, i),
       F,
@@ -152,7 +187,7 @@ function Shell({ now, boot }: { now: Date; boot: Bootstrap }) {
       messages,
       send,
     }),
-    [places, announcements, G, H, now, F, Q, S, prev, ficheId, go, openF, saveGarde, messages, send],
+    [places, announcements, G, H, pos, refresh, toast, now, F, Q, S, prev, ficheId, go, openF, saveGarde, messages, send],
   );
 
   const tab = tabOf(screen === "fiche" ? prev : screen);

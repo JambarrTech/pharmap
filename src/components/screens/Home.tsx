@@ -1,24 +1,24 @@
 ﻿"use client";
 
-import { useState, type CSSProperties, type KeyboardEvent, type UIEvent } from "react";
+import { useState, type CSSProperties, type UIEvent } from "react";
 import { useApp } from "../AppContext";
+import AppHeader from "../AppHeader";
 import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
-import { ANNOUNCEMENT_PATHS, HeroCross, Icon, KIND_PATHS, LogoMark, PATH_CALENDAR, PATH_PIN, PATH_SEARCH } from "../ui/icons";
+import { ANNOUNCEMENT_PATHS, HeroCross, Icon, KIND_PATHS, PATH_CALENDAR } from "../ui/icons";
+import { placeDistance, sortByProximity } from "@/lib/utils";
 
 const g = "#0B7A53";
 
 export default function Home() {
-  const { places, announcements, G, go, openF, setF, setQ } = useApp();
+  const { places, announcements, G, go, openF, setF, setQ, pos } = useApp();
   const p = places.find((x) => x.i === G[0]) ?? places[0];
   const [dot, setDot] = useState(0);
 
-  const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      setQ(e.currentTarget.value.trim().toLowerCase());
-      setF("all");
-      go("carte");
-    }
+  const handleSearch = (q: string) => {
+    setQ(q.trim().toLowerCase());
+    setF("all");
+    go("carte");
   };
 
   const onCarouselScroll = (e: UIEvent<HTMLDivElement>) => {
@@ -32,31 +32,11 @@ export default function Home() {
 
   return (
     <>
-      <div className="top">
-        <div className="logo">
-          <LogoMark />
-          <span>
-            <b>Phar</b>
-            <em>Map</em>
-          </span>
-        </div>
-        <span className="city">Tivaouane</span>
-      </div>
-      <div className="headline">
-        <h1>Trouve une pharmacie près de toi.</h1>
-        <p>De garde, ouverte ou la plus proche.</p>
+      <div style={{ margin: "-26px -20px 0" }}>
+        <AppHeader onSearch={handleSearch} />
       </div>
 
-      <label className="search">
-        <span className="sbtn">
-          <Icon color="#fff" size={18} strokeWidth={2} roundJoin={false}>
-            {PATH_SEARCH}
-          </Icon>
-        </span>
-        <input id="hs" type="text" aria-label="Rechercher une pharmacie, un quartier" placeholder="Pharmacie, quartier…" onKeyDown={onSearchKey} />
-      </label>
-
-      <div className="car" id="car" onScroll={onCarouselScroll}>
+      <div className="ann" id="car" onScroll={onCarouselScroll}>
         <div className="hero">
           <HeroCross />
           <span className="lab">Pharmacie de garde aujourd'hui</span>
@@ -76,7 +56,7 @@ export default function Home() {
               <span className="lab">{a.tag}</span>
               <span className="t2">{a.t}</span>
               <span className="p2">{a.x}</span>
-              <button className="cta" onClick={() => openF(a.i, "home")} aria-label={"Voir la fiche : " + (place?.n ?? "")}>
+              <button className="cta" onClick={() => openF(a.i, "home")} aria-label={"Voir la fiche : " + (place?.n ?? "")}> 
                 <span>{place?.n ?? "Voir le lieu"}</span>
                 <i aria-hidden="true">›</i>
               </button>
@@ -90,7 +70,7 @@ export default function Home() {
         ))}
       </div>
 
-      <h3>Annonces</h3>
+      <h3>Numéros d'urgence</h3>
       <div className="urgs">
         {[
           ["SAMU", "1515"],
@@ -148,21 +128,23 @@ export default function Home() {
         </button>
       </div>
       <div className="list">
-        {places.slice(0, 4).map((pl) => (
-          <div key={pl.i} className="it">
-            <span className="ico">
-              <Icon color={g}>{KIND_PATHS[pl.k]}</Icon>
-            </span>
-            <span className="t">
-              <b>{pl.n}</b>
-              <span className="mu s13">{`${pl.q} · ${pl.d}`}</span>
-            </span>
-            <Chip place={pl} />
-            <button className="chev" onClick={() => openF(pl.i, "home")} aria-label={"Voir la fiche : " + pl.n}>
-              ›
-            </button>
-          </div>
-        ))}
+        {sortByProximity(places, pos)
+          .slice(0, 4)
+          .map((pl) => (
+            <div key={pl.i} className="it">
+              <span className="ico">
+                <Icon color={g}>{KIND_PATHS[pl.k]}</Icon>
+              </span>
+              <span className="t">
+                <b>{pl.n}</b>
+                <span className="mu s13">{`${pl.q} · ${placeDistance(pl, pos).text}`}</span>
+              </span>
+              <Chip place={pl} />
+              <button className="chev" onClick={() => openF(pl.i, "home")} aria-label={"Voir la fiche : " + pl.n}>
+                ›
+              </button>
+            </div>
+          ))}
       </div>
     </>
   );
