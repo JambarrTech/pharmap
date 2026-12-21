@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, type ChangeEvent } from "react";
 import dynamic from "next/dynamic";
@@ -7,9 +7,34 @@ import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
 import { Icon, PATH_SEARCH } from "../ui/icons";
 import { FILTER_CHIPS, KL } from "@/lib/data";
-import { filterPlaces, placeDistance } from "@/lib/utils";
+import { distanceMeters, filterPlaces } from "@/lib/utils";
+
+function fmtDist(m: number): string {
+  if (m < 1000) return Math.round(m) + " m";
+  return (m / 1000).toFixed(1).replace(".", ",") + " km";
+}
 
 const RealMap = dynamic(() => import("../map/RealMap"), { ssr: false });
+
+function Sheet({ p, pos, openF }: { p: any; pos: any; openF: (id: number, from: any) => void }) {
+  const m = pos && p.lat != null && p.lng != null ? distanceMeters(pos, { lat: p.lat, lng: p.lng }) : null;
+  const dist = m != null && m <= 30000 ? fmtDist(m) : "";
+  const kind = KL[p.k as keyof typeof KL];
+  const meta = dist ? `${kind} · ${p.q} · ${dist}` : `${kind} · ${p.q}`;
+  return (
+    <div id="sheet">
+      <div className="hd">
+        <h2>{p.n}</h2>
+        <button type="button" className="linkfiche" onClick={() => openF(p.i, "carte")}>
+          Fiche &rsaquo;
+        </button>
+      </div>
+      <div className="meta" title={meta}>{meta}</div>
+      <Chip place={p} />
+      <ActionButtons p={p} />
+    </div>
+  );
+}
 
 export default function MapScreen() {
   const { places, F, Q, S, G, pos, setF, setQ, setS, openF } = useApp();
@@ -55,21 +80,7 @@ export default function MapScreen() {
         </div>
       </div>
 
-      {p && (
-        <div id="sheet">
-          <div className="sh">
-            <div>
-              <h2>{p.n}</h2>
-              <div className="meta">{`${KL[p.k]} · ${p.q} · ${placeDistance(p, pos).text}`}</div>
-            </div>
-            <button type="button" className="btn s small" onClick={() => openF(p.i, "carte")}>
-              Fiche ›
-            </button>
-          </div>
-          <Chip place={p} />
-          <ActionButtons p={p} />
-        </div>
-      )}
+      {p && <Sheet p={p} pos={pos} openF={openF} />}
     </>
   );
 }

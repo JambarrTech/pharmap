@@ -84,16 +84,27 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 #mtop .chips .chipf:focus-visible,#mtop .chips button:focus-visible{outline:3px solid #0A4D3A;outline-offset:2px}
 #sheet{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border-radius:26px;box-shadow:0 14px 40px rgba(13,31,24,.22);padding:20px}
 #sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-#sheet .hd b{font-size:18px;font-weight:800;letter-spacing:-.3px}
-#sheet .hd button{border:0;background:transparent;color:var(--g);font-size:14px;font-weight:700;height:44px;margin:-10px -6px 0 0;padding:0 6px;flex:none}
-#sheet .btns{margin-top:14px}
+#sheet .hd h2{font-size:18px;font-weight:800;letter-spacing:-.3px;line-height:1.25;margin:0;color:#0D1F18}
+#sheet .linkfiche{flex:none;display:inline-flex;align-items:center;height:44px;margin:-10px -6px 0 0;padding:0 6px;background:transparent;border:0;box-shadow:none;outline:none;appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;font-weight:700;color:#0B7A53;cursor:pointer;text-decoration:none}
+#sheet .linkfiche:focus-visible{outline:3px solid #0A4D3A;outline-offset:2px;border-radius:8px}
+#sheet .meta{margin-top:4px;font-size:14px;font-weight:500;color:#5B6B63;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet .chip{margin-top:8px;display:inline-flex;align-items:center;width:auto;max-width:100%;height:auto;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700;line-height:1.4}
+#sheet .chip.ok{background:#DDF3E8;color:#0A5A3D}
+#sheet .chip.no{background:#FDEBE7;color:#A02614}
+#sheet .chip.gd{background:#0A4D3A;color:#fff}
+#sheet .btns{margin-top:14px;display:flex;gap:10px}
+#sheet .btn{flex:1;height:50px;border-radius:14px;border:0;box-shadow:none;outline:none;appearance:none;-webkit-appearance:none;font:inherit;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;cursor:pointer;text-decoration:none}
+#sheet .btn:active{transform:none}
+#sheet .btn:focus-visible{outline:3px solid #0A4D3A;outline-offset:2px}
+#sheet .btn.p{background:#0B7A53;color:#fff;box-shadow:none}
+#sheet .btn.s{background:#EAF6F0;color:#0B7A53;box-shadow:none}
 #toast{position:absolute;left:20px;right:20px;bottom:92px;background:var(--fo);color:#fff;border-radius:14px;padding:14px 18px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 
 /* ===== Relief lÃ©ger des cartes ===== */
 .group,.urgs{border-color:#DCE7E1;box-shadow:0 2px 0 #D3E0D9,0 8px 14px -6px rgba(10,77,58,.16)}
-#sheet{box-shadow:0 2px 0 #D3E0D9,0 14px 26px -8px rgba(13,31,24,.26)}
+#sheet{box-shadow:0 14px 40px rgba(13,31,24,.22)}
 .hero{box-shadow:0 3px 0 #08573F,0 14px 22px -8px rgba(6,56,42,.4)}
 .cat i{box-shadow:0 2px 0 #D3E0D9,0 6px 10px -5px rgba(10,77,58,.16);transition:transform .1s,box-shadow .1s}
 .cat:active i{transform:translateY(2px);box-shadow:0 0 0 #D3E0D9}
@@ -139,7 +150,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 .navbg{position:absolute;left:0;right:0;bottom:0;height:calc(96px + env(safe-area-inset-bottom,0px));z-index:5;pointer-events:none;
   background:linear-gradient(180deg,rgba(245,248,246,0),rgba(245,248,246,.85) 55%,var(--bg))}
 .scr{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
-#sheet{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+#sheet{bottom:12px}
 .ann{margin:16px -20px 0}
 
 /* ===== EntÃªte de l'accueil ===== */
@@ -211,14 +222,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 /* ===== Ã‰cran Carte en relief ===== */
 #mtop .search{height:52px;padding:0 16px 0 8px;border:0;border-radius:16px;box-shadow:0 6px 20px rgba(13,31,24,.14)}
 .pin{filter:none}
-#sheet{padding:18px;border:1px solid #fff}
-#sheet .hd{align-items:center;gap:12px}
-#sheet .ico3{width:44px;height:44px;border-radius:14px;background:var(--mint);display:flex;align-items:center;justify-content:center;flex:none;
-  box-shadow:inset 0 1px 0 #fff,0 3px 0 #B9DCC9}
-#sheet .ht{flex:1;min-width:0}
-#sheet .ht b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;line-height:1.2}
-#sheet .hd button{margin:0 -6px 0 0}
-#sheet .chip{margin-top:12px}
+#sheet{padding:20px;border:0}
 
 /* ===== Ã‰crans Gardes et Urgences ===== */
 #gardes,#urgences{background-repeat:no-repeat;background-size:100% 240px;background-attachment:local}
