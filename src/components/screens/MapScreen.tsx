@@ -1,16 +1,18 @@
 ﻿"use client";
 
 import { useEffect, useState, type ChangeEvent } from "react";
+import dynamic from "next/dynamic";
 import { useApp } from "../AppContext";
 import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
-import { Icon, KIND_PATHS, PATH_SEARCH, PinSvg } from "../ui/icons";
-import MapBackground from "../ui/MapBackground";
-import { FILTER_CHIPS, KC, KD, KL } from "@/lib/data";
-import { filterPlaces } from "@/lib/utils";
+import { Icon, PATH_SEARCH } from "../ui/icons";
+import { FILTER_CHIPS, KL } from "@/lib/data";
+import { filterPlaces, placeDistance } from "@/lib/utils";
+
+const RealMap = dynamic(() => import("../map/RealMap"), { ssr: false });
 
 export default function MapScreen() {
-  const { places, F, Q, S, G, setF, setQ, setS, openF } = useApp();
+  const { places, F, Q, S, G, pos, setF, setQ, setS, openF } = useApp();
   const [text, setText] = useState(Q);
   const L = filterPlaces(places, F, Q, G);
   const sel = L.some((p) => p.i === S) ? S : L.length ? L[0].i : S;
@@ -27,20 +29,7 @@ export default function MapScreen() {
 
   return (
     <>
-      <MapBackground />
-      <div id="pins">
-        {L.map((pl) => (
-          <button
-            key={pl.i}
-            className={"pin" + (pl.i === sel ? " sel" : "")}
-            style={{ left: pl.x + "%", top: pl.y + "%" }}
-            aria-label={pl.n}
-            onClick={() => setS(pl.i)}
-          >
-            <PinSvg selected={pl.i === sel} face={KC[pl.k]} edge={KD[pl.k]} />
-          </button>
-        ))}
-      </div>
+      <RealMap places={L} selected={sel} onSelect={setS} userPos={pos} />
 
       <div id="mtop">
         <label className="search">
@@ -65,7 +54,7 @@ export default function MapScreen() {
           <div className="sh">
             <div>
               <h2>{p.n}</h2>
-              <div className="meta">{`${KL[p.k]} · ${p.q} · ${p.d}`}</div>
+              <div className="meta">{`${KL[p.k]} · ${p.q} · ${placeDistance(p, pos).text}`}</div>
             </div>
             <button className="btn s small" onClick={() => openF(p.i, "carte")}>
               Fiche ›

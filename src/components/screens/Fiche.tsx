@@ -5,7 +5,8 @@ import { useApp } from "../AppContext";
 import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
 import { Icon, KIND_PATHS, PATH_CLOCK, PATH_PHONE, PATH_PIN } from "../ui/icons";
-import { HR, KL } from "@/lib/data";
+import { KL } from "@/lib/data";
+import { hoursLabel, placeDistance } from "@/lib/utils";
 
 const g = "#0B7A53";
 
@@ -26,7 +27,7 @@ function Row({ icon, label, value }: { icon: ReactNode; label: string; value: st
 }
 
 export default function Fiche() {
-  const { places, ficheId: i, prev, go } = useApp();
+  const { places, ficheId: i, prev, go, pos } = useApp();
   const p = places.find((x) => x.i === i) ?? places[0];
   if (!p) return null;
 
@@ -37,13 +38,13 @@ export default function Fiche() {
       </button>
       <h1>{p.n}</h1>
       <div className="mu s14" style={{ marginTop: 4 }}>
-        {`${KL[p.k]} · ${p.d}`}
+        {`${KL[p.k]} · ${placeDistance(p, pos).text}`}
       </div>
       <Chip place={p} />
       <ActionButtons p={p} />
       <div className="group" style={{ marginTop: 20 }}>
         <Row icon={PATH_PIN} label="Adresse" value={p.q + ", Tivaouane"} />
-        <Row icon={PATH_CLOCK} label="Horaires" value={HR[p.k]} />
+        <Row icon={PATH_CLOCK} label="Horaires" value={hoursLabel(p)} />
         <Row icon={PATH_PHONE} label="Téléphone" value={p.t} />
         <Row icon={KIND_PATHS.ph} label="Services" value={p.s} />
       </div>

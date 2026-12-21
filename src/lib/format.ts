@@ -1,5 +1,6 @@
 import type { AnnouncementIcon, PlaceKind } from "@prisma/client";
-import type { Announcement, IndexedPlace, Kind, Place } from "./types";
+import type { Announcement, IndexedPlace, Kind } from "./types";
+import { formatDistance } from "./utils";
 
 export function kindToCode(kind: PlaceKind): Kind {
   if (kind === "PHARMACY") return "ph";
@@ -19,12 +20,10 @@ export function iconToCode(icon: AnnouncementIcon): Announcement["icon"] {
   return "drop";
 }
 
-export function formatDistance(distanceM: number): string {
-  if (distanceM >= 1000) {
-    const km = distanceM / 1000;
-    return (Number.isInteger(km) ? String(km) : km.toFixed(1).replace(".", ",")) + " km";
-  }
-  return distanceM + " m";
+export function codeToIcon(code: Announcement["icon"]): AnnouncementIcon {
+  if (code === "shield") return "SHIELD";
+  if (code === "flask") return "FLASK";
+  return "DROP";
 }
 
 export function placeToUi(p: {
@@ -37,6 +36,11 @@ export function placeToUi(p: {
   mapY: number;
   distanceM: number;
   services: string;
+  openHour: number | null;
+  closeHour: number | null;
+  alwaysOpen: boolean;
+  lat: number | null;
+  lng: number | null;
 }): IndexedPlace {
   return {
     i: p.id,
@@ -48,10 +52,16 @@ export function placeToUi(p: {
     y: p.mapY,
     d: formatDistance(p.distanceM),
     s: p.services,
+    o: p.alwaysOpen ? null : p.openHour,
+    c: p.alwaysOpen ? null : p.closeHour,
+    a: p.alwaysOpen,
+    lat: p.lat,
+    lng: p.lng,
   };
 }
 
 export function announcementToUi(a: {
+  id: number;
   placeId: number;
   tag: string;
   title: string;
@@ -61,6 +71,7 @@ export function announcementToUi(a: {
   icon: AnnouncementIcon;
 }): Announcement {
   return {
+    id: a.id,
     i: a.placeId,
     tag: a.tag,
     t: a.title,

@@ -1,0 +1,93 @@
+﻿"use client";
+
+import { useEffect } from "react";
+import { MapContainer, TileLayer, Marker, CircleMarker, useMap } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import type { IndexedPlace } from "@/lib/types";
+import type { LatLng } from "@/lib/utils";
+import { KC, KD } from "@/lib/data";
+
+type Props = {
+  places: IndexedPlace[];
+  selected: number;
+  onSelect: (id: number) => void;
+  userPos: LatLng | null;
+};
+
+const CENTER: [number, number] = [14.9507, -16.8187];
+
+function pinIcon(color: string, edge: string, selected: boolean) {
+  const w = selected ? 34 : 26;
+  const h = selected ? 46 : 36;
+  return L.divIcon({
+    className: "",
+    iconSize: [w, h],
+    iconAnchor: [w / 2, h],
+    popupAnchor: [0, -h + 4],
+    html: `<svg width="${w}" height="${h}" viewBox="0 0 40 54" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))">
+      <path d="M20 54C20 54 38 36 38 20C38 9 30 0 20 0C10 0 2 9 2 20C2 36 20 54 20 54Z" fill="${edge}"/>
+      <path d="M20 50C20 50 36 34 36 20C36 10.6 28.8 3 20 3C11.2 3 4 10.6 4 20C4 34 20 50 20 50Z" fill="${color}"/>
+      <circle cx="20" cy="19" r="8" fill="rgba(255,255,255,.92)"/>
+    </svg>`,
+  });
+}
+
+function Recenter({ selected, places }: { selected: number; places: IndexedPlace[] }) {
+  const map = useMap();
+  useEffect(() => {
+    const p = places.find((x) => x.i === selected);
+    if (p?.lat != null && p?.lng != null) {
+      map.panTo([p.lat, p.lng], { animate: true });
+    }
+  }, [selected, places, map]);
+  return null;
+}
+
+function InvalidateSize() {
+  const map = useMap();
+  useEffect(() => {
+    const t = window.setTimeout(() => map.invalidateSize(), 50);
+    return () => window.clearTimeout(t);
+  }, [map]);
+  return null;
+}
+
+export default function RealMap({ places, selected, onSelect, userPos }: Props) {
+  const visible = places.filter((p) => p.lat != null && p.lng != null) as (IndexedPlace & { lat: number; lng: number })[];
+
+  return (
+    <MapContainer
+      center={CENTER}
+      zoom={15}
+      scrollWheelZoom={true}
+      zoomControl={false}
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}
+    >
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+      <InvalidateSize />
+      <Recenter selected={selected} places={places} />
+      {userPos && (
+        <>
+          <CircleMarker center={[userPos.lat, userPos.lng]} radius={9} pathOptions={{ color: "#fff", weight: 3, fillColor: "#2F80ED", fillOpacity: 1 }} />
+          <CircleMarker center={[userPos.lat, userPos.lng]} radius={28} pathOptions={{ color: "#2F80ED", weight: 1, fillColor: "#2F80ED", fillOpacity: 0.12 }} />
+        </>
+      )}
+      {visible.map((p) => {
+        const sel = p.i === selected;
+        return (
+          <Marker
+            key={p.i}
+            position={[p.lat, p.lng]}
+            icon={pinIcon(KC[p.k], KD[p.k], sel)}
+            zIndexOffset={sel ? 1000 : 0}
+            eventHandlers={{ click: () => onSelect(p.i) }}
+          />
+        );
+      })}
+    </MapContainer>
+  );
+}

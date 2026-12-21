@@ -16,6 +16,15 @@ export interface Place {
   d: string;
   /** services */
   s: string;
+  /** heure d'ouverture (null si 24h/24) */
+  o: number | null;
+  /** heure de fermeture (null si 24h/24) */
+  c: number | null;
+  /** ouvert 24h/24 */
+  a: boolean;
+  /** coordonnées réelles (si connues) */
+  lat: number | null;
+  lng: number | null;
 }
 
 export type IndexedPlace = Place & { i: number };
@@ -29,6 +38,8 @@ export type TabId = "home" | "carte" | "gardes" | "agent";
 export type AnnouncementIcon = "shield" | "flask" | "drop";
 
 export interface Announcement {
+  /** id annonce */
+  id: number;
   /** index du lieu lié */
   i: number;
   tag: string;
