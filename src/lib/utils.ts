@@ -1,4 +1,4 @@
-﻿import type { ChipTone, Filter, IndexedPlace, ScreenId, TabId } from "./types";
+import type { ChipTone, Filter, IndexedPlace, ScreenId, TabId } from "./types";
 
 export const tel = (t: string) => "tel:+221" + t.replace(/\D/g, "");
 

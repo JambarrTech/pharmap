@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useApp } from "../AppContext";
 import { Icon, KIND_PATHS, URGENCE_PATHS } from "../ui/icons";

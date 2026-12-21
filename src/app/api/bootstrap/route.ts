@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getBootstrap } from "@/lib/bootstrap";
 
 export const dynamic = "force-dynamic";

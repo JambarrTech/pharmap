@@ -1,4 +1,4 @@
-﻿import { prisma } from "@/lib/db";
+import { prisma } from "@/lib/db";
 import { announcementToUi, placeToUi } from "@/lib/format";
 import type { Announcement, IndexedPlace } from "@/lib/types";
 

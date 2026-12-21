@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, type CSSProperties, type UIEvent } from "react";
 import { useApp } from "../AppContext";
@@ -27,7 +27,7 @@ export default function Home() {
     setDot(Math.round(el.scrollLeft / (first.offsetWidth + 12)));
   };
 
-  if (!p) return <div className="mu s14">Chargementâ€¦</div>;
+  if (!p) return <div className="mu s14">Chargement…</div>;
 
   const sectionTitle: CSSProperties = {
     fontSize: 13,
@@ -47,9 +47,9 @@ export default function Home() {
         <div className="hero">
           <HeroCross />
           <div style={{ position: "relative", zIndex: 1 }}>
-            <span className="lab">De garde aujourdâ€™hui</span>
+            <span className="lab">De garde aujourd’hui</span>
             <h2>{p.n}</h2>
-            <p>{p.q + " Â· Ouverte 24h/24"}</p>
+            <p>{p.q + " · Ouverte 24h/24"}</p>
             <ActionButtons p={p} />
           </div>
         </div>
@@ -67,7 +67,7 @@ export default function Home() {
               <span className="p2">{a.x}</span>
               <button type="button" className="cta" onClick={() => openF(a.i, "home")} aria-label={"Voir la fiche : " + (place?.n ?? "")}>
                 <span>{place?.n ?? "Voir le lieu"}</span>
-                <i aria-hidden="true">â€º</i>
+                <i aria-hidden="true">›</i>
               </button>
             </div>
           );
@@ -82,8 +82,8 @@ export default function Home() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, marginTop: 20 }}>
         {([
           { icon: KIND_PATHS.ph, label: "Pharmacies", action: () => { setF("ph"); go("carte"); } },
-          { icon: KIND_PATHS.cs, label: "SantÃ©", action: () => { setF("cs"); go("carte"); } },
-          { icon: KIND_PATHS.ho, label: "HÃ´pital", action: () => { setF("ho"); go("carte"); } },
+          { icon: KIND_PATHS.cs, label: "Santé", action: () => { setF("cs"); go("carte"); } },
+          { icon: KIND_PATHS.ho, label: "Hôpital", action: () => { setF("ho"); go("carte"); } },
           { icon: PATH_CALENDAR, label: "Gardes", action: () => go("gardes") },
         ] as const).map((c) => (
           <button
@@ -130,7 +130,7 @@ export default function Home() {
         ))}
       </div>
 
-      <h3 style={sectionTitle}>NumÃ©ros d'urgence</h3>
+      <h3 style={sectionTitle}>Numéros d'urgence</h3>
       <div
         style={{
           display: "grid",
@@ -207,7 +207,7 @@ export default function Home() {
               </span>
               <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                 <span style={{ fontSize: 14, fontWeight: 700, color: "#0D1F18", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.n}</span>
-                <span style={{ fontSize: 12, fontWeight: 500, color: "#5B6B63", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.q + " Â· " + placeDistance(pl, pos).text}</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: "#5B6B63", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.q + " · " + placeDistance(pl, pos).text}</span>
               </span>
               <button
                 type="button"

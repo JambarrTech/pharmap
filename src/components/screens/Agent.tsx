@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../AppContext";
@@ -6,9 +6,9 @@ import { Awa } from "../ui/icons";
 import { SUG } from "@/lib/data";
 
 /**
- * Reste montÃ© en permanence (comme dans la maquette, oÃ¹ le champ de saisie
- * garde son texte quand on change dâ€™onglet). `visit` change Ã  chaque fois
- * quâ€™on (re)clique sur lâ€™onglet Awa, pour re-descendre en bas de la conversation.
+ * Reste monté en permanence (comme dans la maquette, où le champ de saisie
+ * garde son texte quand on change d’onglet). `visit` change à chaque fois
+ * qu’on (re)clique sur l’onglet Awa, pour re-descendre en bas de la conversation.
  */
 export default function Agent({ visit }: { visit: number }) {
   const { messages, send, openF } = useApp();
@@ -37,12 +37,12 @@ export default function Agent({ visit }: { visit: number }) {
             <div>
               <h1>Awa</h1>
               <div className="mu s14" style={{ marginTop: 2 }}>
-                Assistante IA de PharMap Ã  Tivaouane
+                Assistante IA de PharMap à Tivaouane
               </div>
             </div>
           </div>
           <div className="mu s13" style={{ marginTop: 12 }}>
-            DÃ©monstration : rÃ©ponses dâ€™exemple.
+            Démonstration : réponses d’exemple.
           </div>
         </div>
         <div id="msgs" aria-live="polite">
@@ -107,7 +107,7 @@ export default function Agent({ visit }: { visit: number }) {
         <input
           id="aq"
           type="text"
-          placeholder="Demande Ã  Awa"
+          placeholder="Demande à Awa"
           aria-label="Ta question pour Awa"
           autoComplete="off"
           value={draft}

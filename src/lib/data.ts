@@ -1,4 +1,4 @@
-﻿import type { Kind } from "./types";
+import type { Kind } from "./types";
 
 export const KL: Record<Kind, string> = { ph: "Pharmacie", cs: "Centre de santé", ho: "Hôpital" };
 

@@ -1,4 +1,4 @@
-﻿import PharMapApp from "@/components/PharMapApp";
+import PharMapApp from "@/components/PharMapApp";
 import { getBootstrap } from "@/lib/bootstrap";
 
 export const dynamic = "force-dynamic";
