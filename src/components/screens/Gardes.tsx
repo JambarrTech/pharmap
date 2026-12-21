@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useApp } from "../AppContext";
 import ActionButtons from "../ui/ActionButtons";

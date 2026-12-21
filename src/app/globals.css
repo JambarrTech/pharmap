@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -23,10 +23,16 @@ h3{font-size:13px;font-weight:700;color:var(--mu);letter-spacing:.2px;margin:26p
 .search input{border:0;outline:0;flex:1;font:inherit;font-size:15px;background:transparent;color:var(--ink);min-width:0}
 .hero{position:relative;overflow:hidden;margin-top:16px;background:linear-gradient(150deg,#0F8F63,#0A4D3A);border-radius:26px;padding:22px;color:#fff;box-shadow:0 12px 28px rgba(10,77,58,.25)}
 .hero .x{position:absolute;right:12px;top:10px}
+#home .hero .x{width:104px;height:104px;z-index:0;pointer-events:none}
+#home .hero>:not(.x){position:relative;z-index:1}
 .lab{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:14px}
+#home .hero .lab{max-width:calc(100% - 112px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lab:before{content:"";width:7px;height:7px;border-radius:4px;background:#7BEFB5}
 .hero h2{font-size:22px;font-weight:800;letter-spacing:-.5px;margin:16px 0 4px;max-width:200px;line-height:1.2}
+#home .hero h2{max-width:62%}
 .hero p{margin:0;font-size:13px;color:#CFEFDF}
+#home .hero p{max-width:100%}
+@media(max-width:360px){#home .hero .x{width:84px;height:84px}#home .hero .lab{max-width:calc(100% - 92px)}}
 .btns{display:flex;gap:10px;margin-top:20px}
 .btn{flex:1;height:50px;border-radius:14px;border:0;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .p{background:var(--g);color:#fff}.s{background:var(--mint);color:var(--g)}
@@ -82,7 +88,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 
-/* ===== Relief léger des cartes ===== */
+/* ===== Relief lÃ©ger des cartes ===== */
 .group,.urgs{border-color:#DCE7E1;box-shadow:0 2px 0 #D3E0D9,0 8px 14px -6px rgba(10,77,58,.16)}
 #sheet{box-shadow:0 2px 0 #D3E0D9,0 14px 26px -8px rgba(13,31,24,.26)}
 .hero{box-shadow:0 3px 0 #08573F,0 14px 22px -8px rgba(6,56,42,.4)}
@@ -99,7 +105,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 #chips button.on{box-shadow:0 2px 0 #06382A}
 @media(prefers-reduced-motion:reduce){.btn,.cat i{transition:none}}
 
-/* ===== Barre de navigation 3D, fixe, détachée des cartes ===== */
+/* ===== Barre de navigation 3D, fixe, dÃ©tachÃ©e des cartes ===== */
 .nav{height:68px;margin:10px 12px calc(12px + env(safe-area-inset-bottom,0px));padding:0 6px;border:0;border-radius:26px;background:#fff;
   box-shadow:inset 0 1px 0 #fff,0 3px 0 #D3E0D9,0 12px 20px -6px rgba(13,31,24,.30)}
 .nav button{width:80px;transition:transform .1s}
@@ -131,7 +137,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 #sheet{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .ann{margin:16px -20px 0}
 
-/* ===== Entête de l'accueil ===== */
+/* ===== EntÃªte de l'accueil ===== */
 #home{background:linear-gradient(180deg,#D8F0E4 0,#F5F8F6 280px) no-repeat;background-size:100% 280px;background-attachment:local}
 .logo{gap:12px}
 .logo .mark{width:46px;height:46px;border-radius:15px;background:#fff;border:1px solid #fff;display:flex;align-items:center;justify-content:center;
@@ -147,7 +153,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 #075C3F}
 #home .hero{margin-top:20px}
 
-/* ===== Annonces : cartes illustrées ===== */
+/* ===== Annonces : cartes illustrÃ©es ===== */
 .ann{gap:14px;padding:2px 20px 16px}
 .ad{width:264px;padding:6px;gap:0;align-items:stretch;border-radius:26px;border-color:#fff;
   box-shadow:0 3px 0 #CFE1D7,0 14px 20px -8px rgba(10,77,58,.26)}
@@ -166,7 +172,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 .ad .go{flex:none;width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--g);font-size:22px;line-height:29px;text-align:center;
   box-shadow:inset 0 1px 0 #fff,0 2px 0 #B9DCC9}
 
-/* ===== Annonces : même gabarit que la carte « de garde » ===== */
+/* ===== Annonces : mÃªme gabarit que la carte Â« de garde Â» ===== */
 .ann{gap:12px;margin:16px 0 0;padding:2px 0 16px;scroll-padding-left:0}
 .ad{width:100%;position:relative;overflow:hidden;padding:22px;gap:0;align-items:flex-start;text-align:left;border:0;border-radius:26px;
   color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2));
@@ -185,7 +191,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 .dots span.on{width:18px;background:var(--g)}
 @media(prefers-reduced-motion:reduce){.dots span{transition:none}}
 
-/* ===== Rangée défilante : carte « de garde » + annonces au même niveau ===== */
+/* ===== RangÃ©e dÃ©filante : carte Â« de garde Â» + annonces au mÃªme niveau ===== */
 .ann{margin:20px -8px 0;padding:2px 8px 16px;scroll-padding-left:8px}
 #home .ann .hero{flex:none;width:100%;margin-top:0;scroll-snap-align:start}
 .ad .p2{margin-bottom:20px}
@@ -197,7 +203,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 .ad .cta:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff,0 0 0 rgba(0,0,0,.18)}
 @media(prefers-reduced-motion:reduce){.ad .cta{transition:none}}
 
-/* ===== Écran Carte en relief ===== */
+/* ===== Ã‰cran Carte en relief ===== */
 #mtop .search{height:54px;padding:0 16px 0 7px;border:0;border-radius:20px;box-shadow:0 3px 0 #C6DDD1,0 12px 18px -8px rgba(13,31,24,.28)}
 .pin{filter:none}
 #sheet{padding:18px;border:1px solid #fff}
@@ -209,7 +215,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 #sheet .hd button{margin:0 -6px 0 0}
 #sheet .chip{margin-top:12px}
 
-/* ===== Écrans Gardes et Urgences ===== */
+/* ===== Ã‰crans Gardes et Urgences ===== */
 #gardes,#urgences{background-repeat:no-repeat;background-size:100% 240px;background-attachment:local}
 #gardes{background-image:linear-gradient(180deg,#D8F0E4,#F5F8F6)}
 #urgences{background-image:linear-gradient(180deg,#FBDDD6,#F5F8F6)}
@@ -233,7 +239,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 .num:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 #8F2414}
 @media(prefers-reduced-motion:reduce){.day{transition:none}}
 
-/* ===== Écran Agent IA ===== */
+/* ===== Ã‰cran Agent IA ===== */
 #agent{background:linear-gradient(180deg,#D8F0E4,#F5F8F6) no-repeat;background-size:100% 240px}
 #agent.on{display:flex;flex-direction:column;padding:0;overflow:hidden}
 .ah{padding:26px 20px 12px}
@@ -262,11 +268,11 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 .send:active{transform:translateY(2px);box-shadow:none}
 @media(prefers-reduced-motion:reduce){.typ i{animation:none}}
 
-/* Lien « Voir tout » des urgences sur l'accueil */
+/* Lien Â« Voir tout Â» des urgences sur l'accueil */
 h3.h3r{display:flex;align-items:center;justify-content:space-between}
 .more{border:0;background:transparent;color:var(--g);font-size:13px;font-weight:700;height:44px;margin:-14px -8px -14px 0;padding:0 8px}
 
-/* ===== Pharmi : en-tête de l'agent ===== */
+/* ===== Pharmi : en-tÃªte de l'agent ===== */
 .who{display:flex;align-items:center;gap:14px}
 .avl{width:62px;height:62px;flex:none;border-radius:20px;background:linear-gradient(150deg,#18B07A,#0A4D3A);display:flex;align-items:center;justify-content:center;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #06382A,0 10px 14px -6px rgba(6,56,42,.4)}
@@ -276,26 +282,26 @@ h3.h3r{display:flex;align-items:center;justify-content:space-between}
 /* Onglets de la barre */
 .nav button{width:84px;white-space:nowrap}
 
-/* L'entête de l'agent défile avec la conversation */
+/* L'entÃªte de l'agent dÃ©file avec la conversation */
 #agent{background:none}
 #scroll{flex:1;min-height:0;overflow-y:auto;background:linear-gradient(180deg,#D8F0E4,#F5F8F6) no-repeat;background-size:100% 240px;background-attachment:local}
 #msgs{flex:none;min-height:0;overflow:visible}
 
-/* Icône d'Awa identique partout : même tuile, même mascotte */
+/* IcÃ´ne d'Awa identique partout : mÃªme tuile, mÃªme mascotte */
 .av,.avl{background:linear-gradient(150deg,#18B07A,#0A4D3A)}
 .av{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 #06382A}
 .av svg{filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
 
-/* Icône d'Awa : bulle de discussion, sans inclinaison */
+/* IcÃ´ne d'Awa : bulle de discussion, sans inclinaison */
 .av svg,.avl svg{transform:none}
 
-/* Icône d'Awa sans tuile verte */
+/* IcÃ´ne d'Awa sans tuile verte */
 .av,.avl{background:none;box-shadow:none;border-radius:0}
 .avl{width:56px;height:56px}
 .avl svg{filter:none}
 .av svg{filter:none}
 
-/* ===== Mobile : app plein écran, barre ancrée au bas de la fenêtre ===== */
+/* ===== Mobile : app plein Ã©cran, barre ancrÃ©e au bas de la fenÃªtre ===== */
 @media(max-width:440px){
   html,body{height:100%;overflow:hidden}
   .phone{height:100vh;height:100dvh}
@@ -309,3 +315,6 @@ h3.h3r{display:flex;align-items:center;justify-content:space-between}
 #carte .leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.75);margin:0 8px 8px 0;border-radius:8px;padding:2px 6px}
 #mtop,#sheet{z-index:5}
 #pharmap-search::placeholder{color:#4A5A52;opacity:1}
+
+
+
