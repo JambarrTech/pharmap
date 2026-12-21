@@ -15,22 +15,21 @@ import type { Announcement, ChatAction, ChatMessage, Filter, IndexedPlace, Scree
 import { addDays, dayLabel, tabOf, type LatLng } from "@/lib/utils";
 
 function useNow() {
-  const [now, setNow] = useState<Date | null>(null);
+  const [now, setNow] = useState<Date>(new Date());
   useEffect(() => {
-    setNow(new Date());
     const id = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(id);
   }, []);
   return now;
 }
 
-type Bootstrap = { places: IndexedPlace[]; announcements: Announcement[]; gardes: (number | null)[]; serverHour: number };
+type Bootstrap = { places: IndexedPlace[]; announcements: Announcement[]; gardes: (number | null)[]; serverHour?: number };
 
-const EMPTY: Bootstrap = { places: [], announcements: [], gardes: [null, null, null, null, null, null, null], serverHour: 0 };
+const EMPTY: Bootstrap = { places: [], announcements: [], gardes: [null, null, null, null, null, null, null] };
 
-export default function PharMapApp() {
+export default function PharMapApp({ initialBoot = null }: { initialBoot?: Bootstrap | null }) {
   const now = useNow();
-  const [boot, setBoot] = useState<Bootstrap | null>(null);
+  const [boot, setBoot] = useState<Bootstrap>(initialBoot ?? EMPTY);
   const [pos, setPos] = useState<LatLng | null>(null);
 
   const load = useCallback(async () => {
@@ -39,12 +38,12 @@ export default function PharMapApp() {
       if (!r.ok) throw new Error("bootstrap " + r.status);
       setBoot((await r.json()) as Bootstrap);
     } catch {
-      setBoot((b) => b ?? EMPTY);
+      // conserve les données déjà affichées
     }
   }, []);
 
   useEffect(() => {
-    load();
+    if (!initialBoot) void load();
     const id = window.setInterval(load, 60_000);
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
@@ -52,18 +51,17 @@ export default function PharMapApp() {
       window.clearInterval(id);
       window.removeEventListener("focus", onFocus);
     };
-  }, [load]);
+  }, [load, initialBoot]);
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
       (p) => setPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => setPos(null),
+      () => undefined,
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
     );
   }, []);
 
-  if (!now || !boot) return <div className="phone" />;
   return <Shell now={now} boot={boot} pos={pos} refresh={load} />;
 }
 
