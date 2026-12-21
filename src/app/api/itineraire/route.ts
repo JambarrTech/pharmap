@@ -2,9 +2,8 @@
 
 export const runtime = "nodejs";
 
-const PROFILES = { foot: "foot-walking", car: "driving-car" } as const;
 const OSRM = { foot: "routed-foot", car: "routed-car" } as const;
-type Mode = keyof typeof PROFILES;
+type Mode = keyof typeof OSRM;
 
 const cache = new Map<string, { at: number; data: unknown }>();
 const TTL = 5 * 60 * 1000;
@@ -18,11 +17,6 @@ function parse(v: string | null) {
 }
 
 export async function GET(req: NextRequest) {
-  const apiKey = process.env.ORS_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json({ error: "Service non configuré" }, { status: 500 });
-  }
-
   const sp = req.nextUrl.searchParams;
   const from = parse(sp.get("from"));
   const to = parse(sp.get("to"));
@@ -38,83 +32,60 @@ export async function GET(req: NextRequest) {
 
   let res: Response;
   try {
-    res = await fetch(
-      `https://api.openrouteservice.org/v2/directions/${PROFILES[mode]}/geojson`,
-      {
-        method: "POST",
-        headers: { Authorization: apiKey, "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          coordinates: [[from.lng, from.lat], [to.lng, to.lat]], // [longitude, latitude]
-          language: "fr",
-        }),
-        signal: AbortSignal.timeout(10000),
-        cache: "no-store",
-      }
-    );
+    const osrmUrl = `https://routing.openstreetmap.de/${OSRM[mode]}/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson&steps=true`;
+    res = await fetch(osrmUrl, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(10000),
+      cache: "no-store",
+    });
   } catch {
     return NextResponse.json({ error: "Trajet indisponible" }, { status: 504 });
   }
 
-  if (res.ok) {
-    const json = await res.json();
-    const f = json?.features?.[0];
-    const coords = f?.geometry?.coordinates;
-    const summary = f?.properties?.summary;
-    if (!f || !Array.isArray(coords) || !summary) {
-      return NextResponse.json({ error: "Trajet indisponible" }, { status: 502 });
+  if (!res.ok) {
+    if (res.status === 400 || res.status === 404) {
+      return NextResponse.json({ error: "Aucun trajet trouvé" }, { status: 404 });
     }
-
-    const data = {
-      points: (coords as number[][]).map(([lng, lat]) => [lat, lng]),
-      distance: Number(summary.distance) || 0, // mètres
-      duration: Number(summary.duration) || 0, // secondes
-      steps: (f.properties.segments?.[0]?.steps ?? []).map(
-        (s: { instruction?: string; distance?: number }) => ({
-          text: String(s.instruction ?? ""),
-          distance: Number(s.distance) || 0,
-        })
-      ),
-    };
-
-    if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
-    cache.set(cacheKey, { at: Date.now(), data });
-    return NextResponse.json(data);
+    if (res.status === 429) {
+      return NextResponse.json({ error: "Quota dépassé" }, { status: 429 });
+    }
+    return NextResponse.json({ error: "Trajet indisponible", upstream: res.status }, { status: 502 });
   }
 
-  const detail = await res.text();
-  console.error("ORS", res.status, detail);
-  if (res.status === 429) return NextResponse.json({ error: "Quota dépassé" }, { status: 429 });
-  if (res.status === 401 || res.status === 403) return NextResponse.json({ error: "Clé itinéraire invalide ou absente" }, { status: 500 });
-
-  // Secours (ex: endpoint ORS indisponible en 410) : OSRM public.
-  try {
-    const osrmUrl = `https://routing.openstreetmap.de/${OSRM[mode]}/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson&steps=true`;
-    const osrmRes = await fetch(osrmUrl, { signal: AbortSignal.timeout(10000), cache: "no-store" });
-    if (osrmRes.ok) {
-      const osrm = await osrmRes.json();
-      const route = osrm?.routes?.[0];
-      const coords = route?.geometry?.coordinates;
-      if (route && Array.isArray(coords) && coords.length) {
-        const data = {
-          points: (coords as number[][]).map(([lng, lat]) => [lat, lng]),
-          distance: Number(route.distance) || 0,
-          duration: Number(route.duration) || 0,
-          steps: (route.legs?.[0]?.steps ?? []).map((s: { maneuver?: { instruction?: string; type?: string; modifier?: string }; distance?: number }) => ({
-            text: String(s.maneuver?.instruction || s.maneuver?.type || "Continuer"),
-            distance: Number(s.distance) || 0,
-          })),
-        };
-        if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
-        cache.set(cacheKey, { at: Date.now(), data });
-        return NextResponse.json(data);
-      }
-    }
-  } catch {
-    // ignore fallback failure
+  const json = await res.json();
+  if (json?.code && json.code !== "Ok") {
+    return NextResponse.json({ error: "Aucun trajet trouvé" }, { status: 404 });
+  }
+  const route = json?.routes?.[0];
+  const coords = route?.geometry?.coordinates;
+  if (!route || !Array.isArray(coords) || coords.length < 2) {
+    return NextResponse.json({ error: "Aucun trajet trouvé" }, { status: 404 });
   }
 
-  const code = (() => { try { return (JSON.parse(detail) as { error?: { code?: number } })?.error?.code; } catch { return undefined; } })();
-  if (code === 2010) return NextResponse.json({ error: "Aucune route près du point de départ" }, { status: 404 });
-  if (res.status === 404 || res.status === 400) return NextResponse.json({ error: "Aucun trajet trouvé" }, { status: 404 });
-  return NextResponse.json({ error: "Trajet indisponible", upstream: res.status }, { status: 502 });
+  const data = {
+    points: (coords as number[][]).map(([lng, lat]) => [lat, lng]),
+    distance: Number(route.distance) || 0, // mètres
+    duration: Number(route.duration) || 0, // secondes
+    steps: (route.legs?.[0]?.steps ?? [])
+      .map((s: { maneuver?: { type?: string; modifier?: string; exit?: number }; name?: string; distance?: number }) => {
+        const type = String(s.maneuver?.type ?? "").toLowerCase();
+        if (type === "arrive") return { text: "Vous êtes arrivé", distance: Number(s.distance) || 0 };
+        const name = String(s.name ?? "").trim();
+        const mod = String(s.maneuver?.modifier ?? "").toLowerCase();
+        const action =
+          type === "depart" ? "Partir" :
+          type === "roundabout" || type === "rotary" ? `Au rond-point, prendre la sortie ${s.maneuver?.exit ?? 1}` :
+          mod.includes("right") ? "Tourner à droite" :
+          mod.includes("left") ? "Tourner à gauche" :
+          mod.includes("straight") ? "Continuer tout droit" :
+          mod.includes("uturn") ? "Faire demi-tour" :
+          "Continuer";
+        return { text: name && !action.startsWith("Au rond-point") ? `${action} sur ${name}` : action, distance: Number(s.distance) || 0 };
+      })
+      .filter((s: { text: string }) => s.text),
+  };
+
+  if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
+  cache.set(cacheKey, { at: Date.now(), data });
+  return NextResponse.json(data);
 }
