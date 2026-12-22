@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 export const ONBOARDING_KEY = "pharmap:onboarding:v1";
@@ -26,8 +26,26 @@ const SLIDES = [
   },
 ] as const;
 
-const PASS = { left: "76.9%", top: "4%", width: "17.9%", height: "5.2%" };
-const MAIN = { left: "7.2%", top: "85.7%", width: "85.6%", height: "6.6%" };
+const BTN: React.CSSProperties = {
+  position: "absolute",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  background: "transparent",
+  border: 0,
+  padding: 0,
+  margin: 0,
+  cursor: "pointer",
+  appearance: "none",
+  WebkitAppearance: "none",
+  fontFamily: "Manrope, sans-serif",
+  fontWeight: 800,
+  color: "#FFFFFF",
+  textAlign: "center",
+  boxSizing: "border-box",
+};
+const PASS: React.CSSProperties = { ...BTN, left: "76.9%", top: "4%", width: "17.9%", height: "5.2%", fontSize: 15, fontWeight: 700 };
+const MAIN: React.CSSProperties = { ...BTN, left: "7.2%", top: "85.7%", width: "85.6%", height: "6.6%", fontSize: 20 };
 
 export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [i, setI] = useState(0);
@@ -87,7 +105,9 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               style={{ objectFit: "cover", objectPosition: "center" }}
             />
             {s.skip && (
-              <button type="button" style={PASS} aria-label="Passer l'introduction" tabIndex={k === i ? 0 : -1} onClick={finish} />
+              <button type="button" style={PASS} aria-label="Passer l'introduction" tabIndex={k === i ? 0 : -1} onClick={finish}>
+                Passer
+              </button>
             )}
             <button
               type="button"
@@ -95,7 +115,9 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
               aria-label={s.next ? "Suivant" : "Commencer"}
               tabIndex={k === i ? 0 : -1}
               onClick={next}
-            />
+            >
+              {s.next ? "Suivant" : "Commencer"}
+            </button>
           </div>
         ))}
       </div>
