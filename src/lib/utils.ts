@@ -87,4 +87,4 @@ export function filterPlaces(places: IndexedPlace[], F: Filter, Q: string, G: nu
 }
 
 export const tabOf = (s: ScreenId): TabId =>
-  s === "admin" ? "gardes" : s === "urgences" ? "home" : s === "fiche" ? "home" : s;
+  s === "urgences" ? "home" : s === "fiche" ? "home" : s;

@@ -60,9 +60,6 @@ export default function Gardes() {
           Partager sur WhatsApp
         </a>
       </div>
-      <button type="button" className="link" onClick={() => go("admin")}>
-        Espace pharmacien
-      </button>
     </>
   );
 }

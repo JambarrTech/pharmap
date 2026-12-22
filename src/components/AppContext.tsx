@@ -38,7 +38,6 @@ export interface AppContextValue {
 
   go: (s: ScreenId, from?: ScreenId) => void;
   openF: (i: number, from: ScreenId) => void;
-  saveGarde: (day: number, pharmacy: number) => Promise<void>;
 
   messages: ChatMessage[];
   send: (q: string) => void;

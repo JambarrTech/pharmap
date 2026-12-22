@@ -2,7 +2,6 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppContext, type AppContextValue } from "./AppContext";
-import Admin from "./screens/Admin";
 import Agent from "./screens/Agent";
 import Fiche from "./screens/Fiche";
 import Gardes from "./screens/Gardes";
@@ -211,24 +210,6 @@ function Shell({
     toastTimer.current = window.setTimeout(() => setToastOn(false), 2600);
   }, []);
 
-  const saveGarde = useCallback(
-    async (day: number, pharmacy: number) => {
-      const res = await fetch("/api/gardes", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "x-admin-password": localStorage.getItem("pharmap_admin_pw") || "" },
-        body: JSON.stringify({ dayIndex: day, placeId: pharmacy }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        toast(err.error === "unauthorized" ? "Mot de passe admin incorrect" : "Erreur lors de l'enregistrement");
-        return;
-      }
-      await refresh();
-      const name = places.find((p) => p.i === pharmacy)?.n ?? "Pharmacie";
-      toast("Garde enregistrée : " + name);
-    },
-    [toast, places, refresh],
-  );
 
   const send = useCallback(async (raw: string) => {
     const q = raw.trim();
@@ -284,11 +265,10 @@ function Shell({
       ficheId,
       go,
       openF,
-      saveGarde,
       messages,
       send,
     }),
-    [places, announcements, G, H, pos, refresh, loading, offline, cachedAt, toast, now, F, Q, S, prev, ficheId, go, openF, saveGarde, messages, send],
+    [places, announcements, G, H, pos, refresh, loading, offline, cachedAt, toast, now, F, Q, S, prev, ficheId, go, openF, messages, send],
   );
 
   const tab = tabOf(screen === "fiche" ? prev : screen);
@@ -311,7 +291,6 @@ function Shell({
         <section {...section("gardes")}>{screen === "gardes" && <div className="fin"><Suspense fallback={<GardesSkeleton />}><Gardes key={navKey} /></Suspense></div>}</section>
         <section {...section("urgences")}>{screen === "urgences" && <div className="fin"><Suspense fallback={<UrgencesSkeleton onBack={() => go("home")} />}><Urgences key={navKey} /></Suspense></div>}</section>
         <section {...section("fiche")}>{screen === "fiche" && <div className="fin"><Suspense fallback={<FicheSkeleton onBack={() => go(prev)} />}><Fiche key={navKey} /></Suspense></div>}</section>
-        <section {...section("admin")}>{screen === "admin" && <Admin key={navKey} />}</section>
         <div id="toast" role="status" className={toastOn ? "on" : ""}>
           {toastText}
         </div>

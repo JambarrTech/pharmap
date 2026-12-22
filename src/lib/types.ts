@@ -31,7 +31,7 @@ export type IndexedPlace = Place & { i: number };
 
 export type Filter = "all" | "garde" | "ph" | "cs" | "ho";
 
-export type ScreenId = "home" | "carte" | "agent" | "gardes" | "urgences" | "fiche" | "admin";
+export type ScreenId = "home" | "carte" | "agent" | "gardes" | "urgences" | "fiche";
 
 export type TabId = "home" | "carte" | "gardes" | "agent";
 
