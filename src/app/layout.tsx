@@ -15,7 +15,6 @@ export const metadata: Metadata = {
   description:
     "Pharmacies de garde, centres de santé, hôpital et numéros d’urgence à Tivaouane.",
   applicationName: "PharMap",
-  manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "PharMap", statusBarStyle: "default" },
   formatDetection: { telephone: false },
   icons: {
@@ -30,7 +29,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#F5F8F6",
+  themeColor: "#0A4D3A",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

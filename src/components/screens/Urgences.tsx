@@ -1,6 +1,8 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useApp } from "../AppContext";
+import OfflineBanner from "../OfflineBanner";
 import { UrgencesSkeleton } from "../ScreenSkeletons";
 import { useLongLoading } from "../Skeleton";
 import { Icon, KIND_PATHS, URGENCE_PATHS } from "../ui/icons";
@@ -17,6 +19,7 @@ export default function Urgences() {
       <button type="button" className="back" onClick={() => go("home")}>
         ‹ Retour
       </button>
+      <OfflineBanner />
       <h1>Urgences</h1>
       <div className="mu s14" style={{ margin: "4px 0 18px" }}>
         Appelle d'abord, puis rends-toi sur place.
@@ -39,9 +42,9 @@ export default function Urgences() {
       </div>
       <h3>Structures de santé</h3>
       <div className="days">
-        {places.map((p) =>
+        {places.map((p, idx) =>
           p.k === "ph" ? null : (
-            <div key={p.i} className="day">
+            <div key={p.i} className="day anim-enter" style={{ "--i": Math.min(idx, 6) } as CSSProperties}>
               <span className="ico3">
                 <Icon color="#0B7A53">{KIND_PATHS[p.k]}</Icon>
               </span>

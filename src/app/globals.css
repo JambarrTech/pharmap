@@ -402,3 +402,33 @@ h3.h3r{display:flex;align-items:center;justify-content:space-between}
 #mtop .search[disabled],#mtop .chipf[disabled]{cursor:default;opacity:.85}
 #mtop input[disabled]{cursor:default}
 
+/* ===== Animations (transform + opacity uniquement) ===== */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sheet{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-140%)}to{opacity:1;transform:translate(-50%,-100%)}}
+@keyframes pulse{from{box-shadow:0 0 0 0 rgba(123,239,181,.7)}to{box-shadow:0 0 0 10px rgba(123,239,181,0)}}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes banner{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}
+@keyframes sk-in{from{opacity:0}to{opacity:1}}
+@keyframes pin-in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.anim-enter{animation:enter .26s var(--ease) backwards;animation-delay:calc(var(--i,0) * 40ms)}
+.anim-sheet{animation:sheet .28s var(--ease) backwards}
+.pin-drop{animation:drop .35s var(--ease) backwards;animation-delay:calc(var(--i,0) * 50ms)}
+.leaflet-marker-icon svg.pin-drop{animation:pin-in .35s var(--ease) backwards;animation-delay:calc(var(--i,0) * 50ms)}
+.leaflet-marker-icon.pin-sel{transition:transform .18s var(--ease)}
+.dot-pulse::before{animation:pulse 2s ease-out infinite}
+.cross-float{animation:float 6s ease-in-out infinite alternate}
+.sk-fade{animation:sk-in .2s ease}
+.content-fade{animation:sk-in .2s ease}
+.offline-banner{background:#FFF4F1;color:#A02614;font-size:13px;font-weight:600;text-align:center;padding:8px 12px;animation:banner .2s var(--ease) backwards;pointer-events:none}
+#offline-page{animation:none}
+#offline-page *{animation:none!important;transition:none!important}
+button:not(:disabled):active,a.btn:active{transform:scale(.97);transition:transform .09s var(--ease)}
+.nav button.on .ic{transition:background-color .2s var(--ease),transform .2s var(--ease)}
+.nav button.on .ic svg{display:block;transform:scale(1.08);transition:transform .2s var(--ease)}
+.chipf,.route-mode,.btn{transition:background-color .15s,color .15s}
+#toast{transform:translateY(12px);transition:opacity .22s var(--ease),transform .22s var(--ease)}
+#toast.on{transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+

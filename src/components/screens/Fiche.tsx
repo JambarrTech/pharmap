@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useApp } from "../AppContext";
+import OfflineBanner from "../OfflineBanner";
 import { FicheSkeleton } from "../ScreenSkeletons";
 import { useLongLoading } from "../Skeleton";
 import ActionButtons from "../ui/ActionButtons";
@@ -39,6 +40,7 @@ export default function Fiche() {
       <button type="button" className="back" onClick={() => go(prev)}>
         ‹ Retour
       </button>
+      <OfflineBanner />
       <h1>{p.n}</h1>
       <div className="mu s14" style={{ marginTop: 4 }}>
         {`${KL[p.k]} · ${placeDistance(p, pos).text}`}

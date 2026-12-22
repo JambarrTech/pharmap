@@ -20,7 +20,7 @@ export default function ItineraryPanel({ nom, etat, mode, itin, erreur, destinat
   const gmaps = destination ? lienGoogleMaps(destination, mode) : "#";
 
   return (
-    <div id="sheet" className="route-sheet">
+    <div id="sheet" className="route-sheet anim-sheet">
       <div className="hd">
         <h2>{nom}</h2>
         <button type="button" className="linkfiche" onClick={onClose}>

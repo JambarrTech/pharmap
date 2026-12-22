@@ -151,9 +151,9 @@ export function LogoMark() {
 }
 
 /** Croix 3D décorative de la carte « de garde ». */
-export function HeroCross() {
+export function HeroCross({ className = "" }: { className?: string }) {
   return (
-    <svg className="x" width="104" height="104" viewBox="0 0 200 200" aria-hidden="true">
+    <svg className={"x" + (className ? " " + className : "")} width="104" height="104" viewBox="0 0 200 200" aria-hidden="true">
       <defs>
         <path id="cr" d="M65 20H135V65H180V135H135V180H65V135H20V65H65Z" />
         <linearGradient id="gf" x1="0" y1="0" x2="1" y2="1">

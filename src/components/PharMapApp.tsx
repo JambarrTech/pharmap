@@ -11,7 +11,7 @@ import MapScreen from "./screens/MapScreen";
 import Urgences from "./screens/Urgences";
 import NavBar from "./NavBar";
 import { INITIAL_MESSAGES } from "@/lib/data";
-import { readBootstrapCache, writeBootstrapCache, type Bootstrap } from "@/lib/bootstrapCache";
+import { isoLocal, loadCache, saveCache, type Cache } from "@/lib/gardesCache";
 import type { Announcement, ChatAction, ChatMessage, Filter, IndexedPlace, ScreenId } from "@/lib/types";
 import { addDays, dayLabel, tabOf, type LatLng } from "@/lib/utils";
 
@@ -39,11 +39,43 @@ const FALLBACK_ANNOUNCEMENTS: Announcement[] = [
 ];
 const EMPTY: Bootstrap = { places: FALLBACK_PLACES, announcements: FALLBACK_ANNOUNCEMENTS, gardes: [1, 2, 3, 4, 1, 2, 3] };
 
+export type Bootstrap = { places: IndexedPlace[]; announcements: Announcement[]; gardes: (number | null)[]; serverHour?: number };
+
+function bootFromCache(c: Cache): Bootstrap {
+  const today = new Date();
+  return {
+    places: c.structures,
+    announcements: c.announcements ?? [],
+    gardes: Array.from({ length: 7 }, (_, i) => {
+      const d = isoLocal(addDays(today, i));
+      return c.gardes.find((g) => g.date === d)?.structureId ?? null;
+    }),
+  };
+}
+
+function cacheFromBoot(d: Bootstrap): Omit<Cache, "savedAt"> {
+  const today = new Date();
+  const fallback = d.places.find((p) => p.k === "ph")?.i ?? 0;
+  return {
+    structures: d.places,
+    announcements: d.announcements,
+    gardes: Array.from({ length: 7 }, (_, i) => ({
+      date: isoLocal(addDays(today, i)),
+      structureId: d.gardes[i] ?? fallback,
+    })),
+  };
+}
+
+function saveCacheAndReturnTime(d: Bootstrap): number {
+  saveCache(cacheFromBoot(d));
+  return Date.now();
+}
+
 export default function PharMapApp({ initialBoot = null }: { initialBoot?: Bootstrap | null }) {
   const now = useNow();
-  const [cache] = useState(() => (initialBoot ? null : readBootstrapCache()));
-  const [boot, setBoot] = useState<Bootstrap>(initialBoot ?? cache?.data ?? EMPTY);
-  const [cachedAt, setCachedAt] = useState<number | null>(cache?.at ?? null);
+  const [cache] = useState(() => (initialBoot ? null : loadCache()));
+  const [boot, setBoot] = useState<Bootstrap>(initialBoot ?? (cache ? bootFromCache(cache) : EMPTY));
+  const [cachedAt, setCachedAt] = useState<number | null>(cache?.savedAt ?? null);
   const [loading, setLoading] = useState(() => !initialBoot && !cache);
   const [offline, setOffline] = useState(false);
   const [pos, setPos] = useState<LatLng | null>(null);
@@ -67,13 +99,17 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
       if (!r.ok) throw new Error("bootstrap " + r.status);
       const data = (await r.json()) as Bootstrap;
       setBoot(data);
-      setCachedAt(writeBootstrapCache(data));
+      setCachedAt(saveCacheAndReturnTime(data));
     } catch {
       // conserve les données déjà affichées ou le cache
     } finally {
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (initialBoot) setCachedAt(saveCacheAndReturnTime(initialBoot));
+  }, [initialBoot]);
 
   useEffect(() => {
     if (!initialBoot) void load();
@@ -255,22 +291,14 @@ function Shell({
   return (
     <AppContext.Provider value={ctx}>
       <div className="phone">
-        {offline && (
-          <div id="offline" role="status">
-            Hors connexion · dernières données du{" "}
-            {cachedAt
-              ? new Date(cachedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })
-              : now.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
-          </div>
-        )}
-        <section {...section("home")}>{screen === "home" && <Home key={navKey} />}</section>
-        <section {...section("carte")}>{screen === "carte" && <MapScreen key={navKey} />}</section>
+        <section {...section("home")}>{screen === "home" && <div className="content-fade"><Home key={navKey} /></div>}</section>
+        <section {...section("carte")}>{screen === "carte" && <div className="content-fade"><MapScreen key={navKey} /></div>}</section>
         <section {...section("agent")}>
           <Agent visit={screen === "agent" ? navKey : -1} />
         </section>
-        <section {...section("gardes")}>{screen === "gardes" && <Gardes key={navKey} />}</section>
-        <section {...section("urgences")}>{screen === "urgences" && <Urgences key={navKey} />}</section>
-        <section {...section("fiche")}>{screen === "fiche" && <Fiche key={navKey} />}</section>
+        <section {...section("gardes")}>{screen === "gardes" && <div className="content-fade"><Gardes key={navKey} /></div>}</section>
+        <section {...section("urgences")}>{screen === "urgences" && <div className="content-fade"><Urgences key={navKey} /></div>}</section>
+        <section {...section("fiche")}>{screen === "fiche" && <div className="content-fade"><Fiche key={navKey} /></div>}</section>
         <section {...section("admin")}>{screen === "admin" && <Admin key={navKey} />}</section>
         <div id="toast" role="status" className={toastOn ? "on" : ""}>
           {toastText}

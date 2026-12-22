@@ -5,6 +5,7 @@ import { useApp } from "../AppContext";
 import { HomeSkeleton } from "../ScreenSkeletons";
 import { useLongLoading } from "../Skeleton";
 import AppHeader from "../AppHeader";
+import OfflineBanner from "../OfflineBanner";
 import ActionButtons from "../ui/ActionButtons";
 import { ANNOUNCEMENT_PATHS, HeroCross, Icon, KIND_PATHS, PATH_CALENDAR } from "../ui/icons";
 import { placeDistance, sortByProximity } from "@/lib/utils";
@@ -45,12 +46,13 @@ export default function Home() {
       <div style={{ margin: "-26px -20px 0" }}>
         <AppHeader onSearch={handleSearch} />
       </div>
+      <OfflineBanner />
 
       <div className="ann" id="car" onScroll={onCarouselScroll}>
         <div className="hero">
-          <HeroCross />
+          <HeroCross className="cross-float" />
           <div style={{ position: "relative", zIndex: 1 }}>
-            <span className="lab">De garde aujourd’hui</span>
+            <span className="lab dot-pulse">De garde aujourd’hui</span>
             <h2>{p.n}</h2>
             <p>{p.q + " · Ouverte 24h/24"}</p>
             <ActionButtons p={p} />
@@ -181,14 +183,16 @@ export default function Home() {
           .map((pl, idx, arr) => (
             <div
               key={pl.i}
+              className="anim-enter"
               style={{
+                "--i": Math.min(idx, 6),
                 display: "flex",
                 alignItems: "center",
                 gap: 12,
                 padding: "14px 14px",
                 borderBottom: idx < arr.length - 1 ? "1px solid #E4ECE8" : "none",
                 fontFamily: "Manrope, sans-serif",
-              }}
+              } as CSSProperties}
             >
               <span
                 style={{

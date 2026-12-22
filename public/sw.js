@@ -1,57 +1,48 @@
-/* PharMap – service worker : coquille de l’app disponible hors-ligne. */
-const VERSION = "pharmap-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+/* PharMap – service worker : coquille, pages et données en secours hors-ligne. */
+const V = "pharmap-v1";
+const SHELL = ["/offline", "/icons/icon-192.png"];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(VERSION)
-      .then((cache) => cache.addAll(SHELL))
-      .then(() => self.skipWaiting()),
-  );
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)));
+  self.skipWaiting();
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
-self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+const put = (r, res) => {
+  const c = res.clone();
+  caches.open(V).then((x) => x.put(r, c));
+};
 
-  // Pages : le réseau d’abord (contenu à jour), sinon la dernière version en cache.
-  if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req)
+self.addEventListener("fetch", (e) => {
+  const r = e.request;
+  if (r.method !== "GET") return;
+  const u = new URL(r.url);
+  if (u.origin !== location.origin) return;
+  if (u.pathname.startsWith("/api/itineraire")) return;
+  if (r.mode === "navigate") {
+    e.respondWith(
+      fetch(r)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put("/", copy));
+          put(r, res);
           return res;
         })
-        .catch(() => caches.match("/")),
+        .catch(() => caches.match(r).then((m) => m || caches.match("/offline"))),
     );
     return;
   }
-
-  // Fichiers versionnés (JS, CSS, polices) et icônes : le cache d’abord.
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
-    event.respondWith(
-      caches.match(req).then(
-        (hit) =>
-          hit ||
-          fetch(req).then((res) => {
-            const copy = res.clone();
-            caches.open(VERSION).then((c) => c.put(req, copy));
-            return res;
-          }),
-      ),
-    );
+  if (u.pathname.startsWith("/_next/static/") || u.pathname.startsWith("/icons/")) {
+    e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { put(r, res); return res; })));
+    return;
+  }
+  if (u.pathname.startsWith("/api/")) {
+    e.respondWith(fetch(r).then((res) => { if (res.ok) put(r, res); return res; }).catch(() => caches.match(r)));
   }
 });

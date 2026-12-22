@@ -24,7 +24,7 @@ export function LoadingRegion({
   label?: string;
 }) {
   return (
-    <div className={className} style={style} aria-busy="true" role="status">
+    <div className={"sk-fade" + (className ? " " + className : "")} style={style} aria-busy="true" role="status">
       <span className="tw-sr-only">{label}</span>
       {children}
     </div>

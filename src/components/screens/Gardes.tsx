@@ -1,6 +1,8 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useApp } from "../AppContext";
+import OfflineBanner from "../OfflineBanner";
 import { GardesSkeleton } from "../ScreenSkeletons";
 import { useLongLoading } from "../Skeleton";
 import ActionButtons from "../ui/ActionButtons";
@@ -18,11 +20,12 @@ export default function Gardes() {
   return (
     <>
       <h1>Gardes</h1>
+      <OfflineBanner />
       <div className="mu s14" style={{ margin: "4px 0 0" }}>
         Les 7 prochains jours · Tivaouane
       </div>
       <div className="hero" style={{ marginTop: 20 }}>
-        <span className="lab">De garde aujourd'hui</span>
+        <span className="lab dot-pulse">De garde aujourd'hui</span>
         <h2>{p.n}</h2>
         <p>{`${p.q} · Ouverte 24h/24`}</p>
         <ActionButtons p={p} />
@@ -35,7 +38,7 @@ export default function Gardes() {
           const pl = places.find((x) => x.i === id);
           if (!pl) return null;
           return (
-            <div key={i} className="day">
+            <div key={i} className="day anim-enter" style={{ "--i": Math.min(i - 1, 6) } as CSSProperties}>
               <span className="dt">
                 <b>{d.getDate()}</b>
                 <span>{d.toLocaleDateString("fr-FR", { weekday: "short" })}</span>

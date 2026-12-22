@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import dynamic from "next/dynamic";
 import { useApp } from "../AppContext";
+import OfflineBanner from "../OfflineBanner";
 import { MapSkeleton } from "../ScreenSkeletons";
 import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
@@ -33,7 +34,7 @@ function Sheet({ p, pos, openF, onDirections }: SheetProps) {
   const kind = KL[p.k as keyof typeof KL];
   const meta = dist ? `${kind} · ${p.q} · ${dist}` : `${kind} · ${p.q}`;
   return (
-    <div id="sheet">
+    <div id="sheet" className="anim-sheet">
       <div className="hd">
         <h2>{p.n}</h2>
         <button type="button" className="linkfiche" onClick={() => openF(p.i, "carte")}>
@@ -173,9 +174,11 @@ export default function MapScreen() {
         </div>
       </div>
       )}
+      {chromeReady && <OfflineBanner />}
 
       {p && it.etat === "repos" && (
         <Sheet
+          key={p.i}
           p={p}
           pos={pos}
           openF={openF}
@@ -187,6 +190,7 @@ export default function MapScreen() {
 
       {p && it.etat !== "repos" && (
         <ItineraryPanel
+          key={p.i}
           nom={p.n}
           etat={it.etat}
           mode={it.mode}
