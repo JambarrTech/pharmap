@@ -25,6 +25,8 @@ export interface Place {
   /** coordonnées réelles (si connues) */
   lat: number | null;
   lng: number | null;
+  active?: boolean;
+  distanceM?: number;
 }
 
 export type IndexedPlace = Place & { i: number };
@@ -48,6 +50,7 @@ export interface Announcement {
   c1: string;
   c2: string;
   icon: AnnouncementIcon;
+  active?: boolean;
 }
 
 export type ChatAction = { l: string; u: string } | { l: string; f: number };

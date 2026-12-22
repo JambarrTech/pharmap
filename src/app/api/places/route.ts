@@ -6,8 +6,10 @@ import type { Kind } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const places = await prisma.place.findMany({ where: { active: true }, orderBy: { id: "asc" } });
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const all = searchParams.get("all") === "1";
+  const places = await prisma.place.findMany({ where: all ? undefined : { active: true }, orderBy: { id: "asc" } });
   return NextResponse.json({ places: places.map(placeToUi) });
 }
 

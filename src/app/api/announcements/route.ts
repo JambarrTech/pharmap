@@ -6,8 +6,10 @@ import type { AnnouncementIcon } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const announcements = await prisma.announcement.findMany({ where: { active: true }, orderBy: { id: "asc" } });
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const all = searchParams.get("all") === "1";
+  const announcements = await prisma.announcement.findMany({ where: all ? undefined : { active: true }, orderBy: { id: "asc" } });
   return NextResponse.json({ announcements: announcements.map(announcementToUi) });
 }
 

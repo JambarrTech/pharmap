@@ -41,6 +41,7 @@ export function placeToUi(p: {
   alwaysOpen: boolean;
   lat: number | null;
   lng: number | null;
+  active?: boolean;
 }): IndexedPlace {
   return {
     i: p.id,
@@ -57,6 +58,8 @@ export function placeToUi(p: {
     a: p.alwaysOpen,
     lat: p.lat,
     lng: p.lng,
+    active: p.active,
+    distanceM: p.distanceM,
   };
 }
 
@@ -69,6 +72,7 @@ export function announcementToUi(a: {
   color1: string;
   color2: string;
   icon: AnnouncementIcon;
+  active?: boolean;
 }): Announcement {
   return {
     id: a.id,
@@ -79,5 +83,6 @@ export function announcementToUi(a: {
     c1: a.color1,
     c2: a.color2,
     icon: iconToCode(a.icon),
+    active: a.active,
   };
 }
