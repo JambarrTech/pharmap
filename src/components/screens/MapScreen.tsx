@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import dynamic from "next/dynamic";
 import { useApp } from "../AppContext";
+import { MapSkeleton } from "../ScreenSkeletons";
 import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
 import ItineraryPanel from "../ItineraryPanel";
+import MapBackground from "../ui/MapBackground";
 import { Icon, PATH_SEARCH } from "../ui/icons";
 import { FILTER_CHIPS, KL } from "@/lib/data";
 import { distanceMeters, filterPlaces } from "@/lib/utils";
@@ -16,7 +18,7 @@ function fmtDist(m: number): string {
   return (m / 1000).toFixed(1).replace(".", ",") + " km";
 }
 
-const RealMap = dynamic(() => import("../map/RealMap"), { ssr: false });
+const RealMap = dynamic(() => import("../map/RealMap"), { ssr: false, loading: () => <MapSkeleton /> });
 
 type SheetProps = {
   p: any;
@@ -85,17 +87,68 @@ export default function MapScreen() {
     if (it.etat === "repos") lastRouteFrom.current = null;
   }, [it.etat]);
 
+  const [tilesReady, setTilesReady] = useState(false);
+  const [tilesFailed, setTilesFailed] = useState(false);
+  const [tileRetry, setTileRetry] = useState(0);
+  const tileErrors = useRef(0);
+
+  const onTilesLoad = useCallback(() => {
+    tileErrors.current = 0;
+    setTilesFailed(false);
+    setTilesReady(true);
+  }, []);
+
+  const onTilesError = useCallback(() => {
+    tileErrors.current += 1;
+    if (tileErrors.current >= 3) setTilesFailed(true);
+  }, []);
+
+  const retryTiles = useCallback(() => {
+    tileErrors.current = 0;
+    setTilesFailed(false);
+    setTilesReady(false);
+    setTileRetry((k) => k + 1);
+  }, []);
+
+  useEffect(() => {
+    if (tilesReady || tilesFailed) return;
+    const id = window.setTimeout(() => setTilesFailed(true), 8000);
+    return () => window.clearTimeout(id);
+  }, [tilesReady, tilesFailed, tileRetry]);
+
   const selectPlace = (id: number) => {
     if (id !== sel) it.fermer();
     setS(id);
   };
 
   const canRoute = p?.lat != null && p?.lng != null;
+  const chromeReady = tilesReady || tilesFailed;
 
   return (
     <>
-      <RealMap places={L} selected={sel} onSelect={selectPlace} userPos={pos} itin={it.itin} depart={it.depart} />
-
+      <MapBackground />
+      <RealMap
+        places={L}
+        selected={sel}
+        onSelect={selectPlace}
+        userPos={pos}
+        itin={it.itin}
+        depart={it.depart}
+        tilesReady={tilesReady}
+        tileRetry={tileRetry}
+        onTilesLoad={onTilesLoad}
+        onTilesError={onTilesError}
+      />
+      {!chromeReady && <MapSkeleton chromeOnly />}
+      {tilesFailed && (
+        <div id="map-error" role="alert">
+          <p>La carte ne se charge pas. Vérifie ta connexion.</p>
+          <button type="button" onClick={retryTiles}>
+            Réessayer
+          </button>
+        </div>
+      )}
+      {chromeReady && (
       <div id="mtop">
         <label className="search">
           <span className="sbtn">
@@ -119,6 +172,7 @@ export default function MapScreen() {
           ))}
         </div>
       </div>
+      )}
 
       {p && it.etat === "repos" && (
         <Sheet

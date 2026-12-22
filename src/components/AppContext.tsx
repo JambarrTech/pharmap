@@ -14,6 +14,10 @@ export interface AppContextValue {
   /** position de l'utilisateur (géolocalisation), si autorisée */
   pos: LatLng | null;
   loading: boolean;
+  /** hors connexion (navigator.onLine === false) */
+  offline: boolean;
+  /** horodatage des dernières données mises en cache */
+  cachedAt: number | null;
   /** recharge les données depuis l'API */
   refresh: () => Promise<void>;
   /** message éphémère en bas de l'écran */

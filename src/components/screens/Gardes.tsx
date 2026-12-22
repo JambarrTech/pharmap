@@ -1,17 +1,19 @@
 "use client";
 
 import { useApp } from "../AppContext";
-import { Skeleton } from "@/components/Skeleton";
+import { GardesSkeleton } from "../ScreenSkeletons";
+import { useLongLoading } from "../Skeleton";
 import ActionButtons from "../ui/ActionButtons";
 
 export default function Gardes() {
-  const { places, G, D, dt, go, openF } = useApp();
+  const { places, G, D, dt, go, openF, loading, refresh } = useApp();
   const p = places.find((x) => x.i === G[0]) ?? places[0];
+  const long = useLongLoading(loading);
   const txt =
     "PharMap - Pharmacies de garde de la semaine\n" +
     G.map((id, i) => dt(i) + " : " + (places.find((x) => x.i === id)?.n ?? "—")).join("\n");
 
-  if (!p) return null;
+  if (loading || !p) return <GardesSkeleton onRetry={refresh} long={long} />;
 
   return (
     <>

@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useApp } from "../AppContext";
+import { FicheSkeleton } from "../ScreenSkeletons";
+import { useLongLoading } from "../Skeleton";
 import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
 import { Icon, KIND_PATHS, PATH_CLOCK, PATH_PHONE, PATH_PIN } from "../ui/icons";
@@ -27,9 +29,10 @@ function Row({ icon, label, value }: { icon: ReactNode; label: string; value: st
 }
 
 export default function Fiche() {
-  const { places, ficheId: i, prev, go, pos } = useApp();
+  const { places, ficheId: i, prev, go, pos, loading, refresh } = useApp();
   const p = places.find((x) => x.i === i) ?? places[0];
-  if (!p) return null;
+  const long = useLongLoading(loading);
+  if (loading || !p) return <FicheSkeleton onBack={() => go(prev)} onRetry={refresh} long={long} />;
 
   return (
     <>

@@ -11,6 +11,7 @@ import MapScreen from "./screens/MapScreen";
 import Urgences from "./screens/Urgences";
 import NavBar from "./NavBar";
 import { INITIAL_MESSAGES } from "@/lib/data";
+import { readBootstrapCache, writeBootstrapCache, type Bootstrap } from "@/lib/bootstrapCache";
 import type { Announcement, ChatAction, ChatMessage, Filter, IndexedPlace, ScreenId } from "@/lib/types";
 import { addDays, dayLabel, tabOf, type LatLng } from "@/lib/utils";
 
@@ -22,8 +23,6 @@ function useNow() {
   }, []);
   return now;
 }
-
-type Bootstrap = { places: IndexedPlace[]; announcements: Announcement[]; gardes: (number | null)[]; serverHour?: number };
 
 const FALLBACK_PLACES: IndexedPlace[] = [
   { i: 1, n: "Pharmacie du Centre", k: "ph", q: "Centre-ville", t: "77 000 00 00", x: 49, y: 42, d: "350 m", s: "Médicaments, conseils, tests rapides", o: 8, c: 22, a: false, lat: 14.9498, lng: -16.8175 },
@@ -42,16 +41,37 @@ const EMPTY: Bootstrap = { places: FALLBACK_PLACES, announcements: FALLBACK_ANNO
 
 export default function PharMapApp({ initialBoot = null }: { initialBoot?: Bootstrap | null }) {
   const now = useNow();
-  const [boot, setBoot] = useState<Bootstrap>(initialBoot ?? EMPTY);
+  const [cache] = useState(() => (initialBoot ? null : readBootstrapCache()));
+  const [boot, setBoot] = useState<Bootstrap>(initialBoot ?? cache?.data ?? EMPTY);
+  const [cachedAt, setCachedAt] = useState<number | null>(cache?.at ?? null);
+  const [loading, setLoading] = useState(() => !initialBoot && !cache);
+  const [offline, setOffline] = useState(false);
   const [pos, setPos] = useState<LatLng | null>(null);
 
+  useEffect(() => {
+    if (typeof navigator === "undefined") return;
+    const sync = () => setOffline(!navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
+
   const load = useCallback(async () => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) return;
     try {
       const r = await fetch("/api/bootstrap", { cache: "no-store" });
       if (!r.ok) throw new Error("bootstrap " + r.status);
-      setBoot((await r.json()) as Bootstrap);
+      const data = (await r.json()) as Bootstrap;
+      setBoot(data);
+      setCachedAt(writeBootstrapCache(data));
     } catch {
-      // conserve les données déjà affichées
+      // conserve les données déjà affichées ou le cache
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -59,10 +79,13 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
     if (!initialBoot) void load();
     const id = window.setInterval(load, 60_000);
     const onFocus = () => load();
+    const onOnline = () => load();
     window.addEventListener("focus", onFocus);
+    window.addEventListener("online", onOnline);
     return () => {
       window.clearInterval(id);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("online", onOnline);
     };
   }, [load, initialBoot]);
 
@@ -76,10 +99,26 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
     return () => navigator.geolocation.clearWatch(id);
   }, []);
 
-  return <Shell now={now} boot={boot} pos={pos} refresh={load} />;
+  return <Shell now={now} boot={boot} pos={pos} refresh={load} loading={loading} offline={offline} cachedAt={cachedAt} />;
 }
 
-function Shell({ now, boot, pos, refresh }: { now: Date; boot: Bootstrap; pos: LatLng | null; refresh: () => Promise<void> }) {
+function Shell({
+  now,
+  boot,
+  pos,
+  refresh,
+  loading,
+  offline,
+  cachedAt,
+}: {
+  now: Date;
+  boot: Bootstrap;
+  pos: LatLng | null;
+  refresh: () => Promise<void>;
+  loading: boolean;
+  offline: boolean;
+  cachedAt: number | null;
+}) {
   const H = now.getHours();
   const places = boot.places;
   const announcements = boot.announcements;
@@ -180,7 +219,9 @@ function Shell({ now, boot, pos, refresh }: { now: Date; boot: Bootstrap; pos: L
       G,
       H,
       pos,
-      loading: false,
+      loading,
+      offline,
+      cachedAt,
       refresh,
       notify: toast,
       D: (i) => addDays(now, i),
@@ -199,7 +240,7 @@ function Shell({ now, boot, pos, refresh }: { now: Date; boot: Bootstrap; pos: L
       messages,
       send,
     }),
-    [places, announcements, G, H, pos, refresh, toast, now, F, Q, S, prev, ficheId, go, openF, saveGarde, messages, send],
+    [places, announcements, G, H, pos, refresh, loading, offline, cachedAt, toast, now, F, Q, S, prev, ficheId, go, openF, saveGarde, messages, send],
   );
 
   const tab = tabOf(screen === "fiche" ? prev : screen);
@@ -214,6 +255,14 @@ function Shell({ now, boot, pos, refresh }: { now: Date; boot: Bootstrap; pos: L
   return (
     <AppContext.Provider value={ctx}>
       <div className="phone">
+        {offline && (
+          <div id="offline" role="status">
+            Hors connexion · dernières données du{" "}
+            {cachedAt
+              ? new Date(cachedAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })
+              : now.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
+          </div>
+        )}
         <section {...section("home")}>{screen === "home" && <Home key={navKey} />}</section>
         <section {...section("carte")}>{screen === "carte" && <MapScreen key={navKey} />}</section>
         <section {...section("agent")}>

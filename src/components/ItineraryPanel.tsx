@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Skeleton } from "./Skeleton";
 import { formatDistance, formatDuree, lienGoogleMaps, type Etape, type Itineraire, type LatLng, type Mode } from "@/lib/itineraire";
 
 type Props = {
@@ -42,7 +43,11 @@ export default function ItineraryPanel({ nom, etat, mode, itin, erreur, destinat
       </div>
 
       {etat === "chargement" && (
-        <p role="status" className="route-msg">Calcul du trajet…</p>
+        <div role="status" aria-busy="true">
+          <span className="tw-sr-only">Calcul du trajet…</span>
+          <p className="route-msg">Calcul du trajet…</p>
+          <Skeleton style={{ width: "58%", height: 22, marginTop: 16 }} />
+        </div>
       )}
 
       {etat === "erreur" && (

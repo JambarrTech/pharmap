@@ -2,6 +2,8 @@
 
 import { useState, type CSSProperties, type UIEvent } from "react";
 import { useApp } from "../AppContext";
+import { HomeSkeleton } from "../ScreenSkeletons";
+import { useLongLoading } from "../Skeleton";
 import AppHeader from "../AppHeader";
 import ActionButtons from "../ui/ActionButtons";
 import { ANNOUNCEMENT_PATHS, HeroCross, Icon, KIND_PATHS, PATH_CALENDAR } from "../ui/icons";
@@ -10,9 +12,10 @@ import { placeDistance, sortByProximity } from "@/lib/utils";
 const GREEN = "#0B7A53";
 
 export default function Home() {
-  const { places, announcements, G, go, openF, setF, setQ, pos } = useApp();
+  const { places, announcements, G, go, openF, setF, setQ, pos, loading, refresh } = useApp();
   const p = places.find((x) => x.i === G[0]) ?? places[0];
   const [dot, setDot] = useState(0);
+  const long = useLongLoading(loading);
 
   const handleSearch = (q: string) => {
     setQ(q.trim().toLowerCase());
@@ -27,7 +30,7 @@ export default function Home() {
     setDot(Math.round(el.scrollLeft / (first.offsetWidth + 12)));
   };
 
-  if (!p) return <div className="mu s14">Chargement…</div>;
+  if (loading || !p) return <HomeSkeleton onSearch={handleSearch} onRetry={refresh} long={long} />;
 
   const sectionTitle: CSSProperties = {
     fontSize: 13,

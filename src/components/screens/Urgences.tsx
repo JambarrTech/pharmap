@@ -1,11 +1,16 @@
 "use client";
 
 import { useApp } from "../AppContext";
+import { UrgencesSkeleton } from "../ScreenSkeletons";
+import { useLongLoading } from "../Skeleton";
 import { Icon, KIND_PATHS, URGENCE_PATHS } from "../ui/icons";
 import { KL, URGENCE_NUMBERS } from "@/lib/data";
 
 export default function Urgences() {
-  const { places, go, openF } = useApp();
+  const { places, go, openF, loading, refresh } = useApp();
+  const long = useLongLoading(loading);
+
+  if (loading) return <UrgencesSkeleton onBack={() => go("home")} onRetry={refresh} long={long} />;
 
   return (
     <>

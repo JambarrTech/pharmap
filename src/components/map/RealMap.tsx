@@ -17,6 +17,10 @@ type Props = {
   userPos: LatLng | null;
   itin: Itineraire | null;
   depart: RoutePoint | null;
+  tilesReady: boolean;
+  tileRetry: number;
+  onTilesLoad: () => void;
+  onTilesError: () => void;
 };
 
 const CENTER: [number, number] = [14.9507, -16.8187];
@@ -58,7 +62,7 @@ function InvalidateSize() {
   return null;
 }
 
-export default function RealMap({ places, selected, onSelect, userPos, itin, depart }: Props) {
+export default function RealMap({ places, selected, onSelect, userPos, itin, depart, tilesReady, tileRetry, onTilesLoad, onTilesError }: Props) {
   const visible = places.filter((p) => p.lat != null && p.lng != null) as (IndexedPlace & { lat: number; lng: number })[];
 
   return (
@@ -70,8 +74,11 @@ export default function RealMap({ places, selected, onSelect, userPos, itin, dep
       style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}
     >
       <TileLayer
+        key={tileRetry}
+        className={tilesReady ? "tiles-on" : ""}
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        eventHandlers={{ load: onTilesLoad, tileerror: onTilesError }}
       />
       <InvalidateSize />
       <Recenter selected={selected} places={places} locked={!!itin} />
