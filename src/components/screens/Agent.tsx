@@ -37,12 +37,12 @@ export default function Agent({ visit }: { visit: number }) {
             <div>
               <h1>Awa</h1>
               <div className="mu s14" style={{ marginTop: 2 }}>
-                Assistante IA de PharMap à Tivaouane
+                Assistante sant? de PharMap à Tivaouane
               </div>
             </div>
           </div>
           <div className="mu s13" style={{ marginTop: 12 }}>
-            Démonstration : réponses d’exemple.
+            DéREM : réponses d’exemple.
           </div>
         </div>
         <div id="msgs" aria-live="polite">
@@ -113,7 +113,7 @@ export default function Agent({ visit }: { visit: number }) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button type="button" className="send" aria-label="Envoyer">
+        <button type="submit" className="send" aria-label="Envoyer">
           <svg
             width="18"
             height="18"
