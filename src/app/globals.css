@@ -353,3 +353,12 @@ h3.h3r{display:flex;align-items:center;justify-content:space-between}
 .route-step{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #E4ECE8;font-size:14px;color:#0D1F18;line-height:1.4}
 .route-step:last-child{border-bottom:0}
 .route-step-d{flex:none;color:#5B6B63}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

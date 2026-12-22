@@ -1,6 +1,7 @@
 "use client";
 
 import { useApp } from "../AppContext";
+import { Skeleton } from "@/components/Skeleton";
 import ActionButtons from "../ui/ActionButtons";
 
 export default function Gardes() {
