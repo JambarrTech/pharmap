@@ -19,7 +19,7 @@ function fmtDist(m: number): string {
   return (m / 1000).toFixed(1).replace(".", ",") + " km";
 }
 
-const RealMap = dynamic(() => import("../map/RealMap"), { ssr: false, loading: () => <MapSkeleton /> });
+const RealMap = dynamic(() => import("./MapView"), { ssr: false, loading: () => <MapSkeleton /> });
 
 type SheetProps = {
   p: any;
@@ -128,6 +128,7 @@ export default function MapScreen() {
   return (
     <>
       <MapBackground />
+      <div className={"sk-map-veil" + (chromeReady ? " off" : "")} aria-hidden="true" />
       <RealMap
         places={L}
         selected={sel}
@@ -136,11 +137,12 @@ export default function MapScreen() {
         itin={it.itin}
         depart={it.depart}
         tilesReady={tilesReady}
+        showPins={tilesReady}
         tileRetry={tileRetry}
         onTilesLoad={onTilesLoad}
         onTilesError={onTilesError}
       />
-      {!chromeReady && <MapSkeleton chromeOnly />}
+      {!chromeReady && <MapSkeleton veil={false} sheetOnly />}
       {tilesFailed && (
         <div id="map-error" role="alert">
           <p>La carte ne se charge pas. Vérifie ta connexion.</p>
@@ -166,6 +168,7 @@ export default function MapScreen() {
               type="button"
               className={"chipf" + (F === val ? " on" : "")}
               aria-pressed={F === val}
+              disabled={!chromeReady}
               onClick={() => setF(val)}
             >
               {label}

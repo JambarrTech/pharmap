@@ -39,6 +39,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://a.tile.openstreetmap.org" />
         <link rel="preconnect" href="https://b.tile.openstreetmap.org" />
         <link rel="preconnect" href="https://c.tile.openstreetmap.org" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: 'try{document.documentElement.dataset.onboard=localStorage.getItem("pharmap:onboarding:v1")?"done":"pending"}catch(e){document.documentElement.dataset.onboard="done"}',
+          }}
+        />
       </head>
       <body>
         {children}

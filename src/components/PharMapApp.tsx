@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppContext, type AppContextValue } from "./AppContext";
 import Admin from "./screens/Admin";
 import Agent from "./screens/Agent";
@@ -10,6 +10,8 @@ import Home from "./screens/Home";
 import MapScreen from "./screens/MapScreen";
 import Urgences from "./screens/Urgences";
 import NavBar from "./NavBar";
+import Onboarding, { ONBOARDING_KEY } from "./Onboarding";
+import { FicheSkeleton, GardesSkeleton, HomeSkeleton, MapSkeleton, UrgencesSkeleton } from "./ScreenSkeletons";
 import { INITIAL_MESSAGES } from "@/lib/data";
 import { isoLocal, loadCache, saveCache, type Cache } from "@/lib/gardesCache";
 import type { Announcement, ChatAction, ChatMessage, Filter, IndexedPlace, ScreenId } from "@/lib/types";
@@ -72,6 +74,14 @@ function saveCacheAndReturnTime(d: Bootstrap): number {
 }
 
 export default function PharMapApp({ initialBoot = null }: { initialBoot?: Bootstrap | null }) {
+  const [onboarding, setOnboarding] = useState<boolean | null>(null);
+  useEffect(() => {
+    try {
+      setOnboarding(localStorage.getItem(ONBOARDING_KEY) !== "1");
+    } catch {
+      setOnboarding(false);
+    }
+  }, []);
   const now = useNow();
   const [cache] = useState(() => (initialBoot ? null : loadCache()));
   const [boot, setBoot] = useState<Bootstrap>(initialBoot ?? (cache ? bootFromCache(cache) : EMPTY));
@@ -134,6 +144,8 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
     );
     return () => navigator.geolocation.clearWatch(id);
   }, []);
+
+  if (onboarding) return <Onboarding onDone={() => setOnboarding(false)} />;
 
   return <Shell now={now} boot={boot} pos={pos} refresh={load} loading={loading} offline={offline} cachedAt={cachedAt} />;
 }
@@ -290,15 +302,15 @@ function Shell({
 
   return (
     <AppContext.Provider value={ctx}>
-      <div className="phone">
-        <section {...section("home")}>{screen === "home" && <div className="content-fade"><Home key={navKey} /></div>}</section>
-        <section {...section("carte")}>{screen === "carte" && <div className="content-fade"><MapScreen key={navKey} /></div>}</section>
+      <div className="phone app-shell">
+        <section {...section("home")}>{screen === "home" && <div className="fin"><Suspense fallback={<HomeSkeleton onSearch={() => undefined} />}><Home key={navKey} /></Suspense></div>}</section>
+        <section {...section("carte")}>{screen === "carte" && <div className="fin"><Suspense fallback={<MapSkeleton />}><MapScreen key={navKey} /></Suspense></div>}</section>
         <section {...section("agent")}>
           <Agent visit={screen === "agent" ? navKey : -1} />
         </section>
-        <section {...section("gardes")}>{screen === "gardes" && <div className="content-fade"><Gardes key={navKey} /></div>}</section>
-        <section {...section("urgences")}>{screen === "urgences" && <div className="content-fade"><Urgences key={navKey} /></div>}</section>
-        <section {...section("fiche")}>{screen === "fiche" && <div className="content-fade"><Fiche key={navKey} /></div>}</section>
+        <section {...section("gardes")}>{screen === "gardes" && <div className="fin"><Suspense fallback={<GardesSkeleton />}><Gardes key={navKey} /></Suspense></div>}</section>
+        <section {...section("urgences")}>{screen === "urgences" && <div className="fin"><Suspense fallback={<UrgencesSkeleton onBack={() => go("home")} />}><Urgences key={navKey} /></Suspense></div>}</section>
+        <section {...section("fiche")}>{screen === "fiche" && <div className="fin"><Suspense fallback={<FicheSkeleton onBack={() => go(prev)} />}><Fiche key={navKey} /></Suspense></div>}</section>
         <section {...section("admin")}>{screen === "admin" && <Admin key={navKey} />}</section>
         <div id="toast" role="status" className={toastOn ? "on" : ""}>
           {toastText}

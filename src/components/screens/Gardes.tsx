@@ -4,18 +4,19 @@ import type { CSSProperties } from "react";
 import { useApp } from "../AppContext";
 import OfflineBanner from "../OfflineBanner";
 import { GardesSkeleton } from "../ScreenSkeletons";
-import { useLongLoading } from "../Skeleton";
+import { useLongLoading, useSkeletonGate } from "../Skeleton";
 import ActionButtons from "../ui/ActionButtons";
 
 export default function Gardes() {
   const { places, G, D, dt, go, openF, loading, refresh } = useApp();
   const p = places.find((x) => x.i === G[0]) ?? places[0];
   const long = useLongLoading(loading);
+  const show = useSkeletonGate(loading);
   const txt =
     "PharMap - Pharmacies de garde de la semaine\n" +
     G.map((id, i) => dt(i) + " : " + (places.find((x) => x.i === id)?.n ?? "—")).join("\n");
 
-  if (loading || !p) return <GardesSkeleton onRetry={refresh} long={long} />;
+  if (show || !p) return <GardesSkeleton onRetry={refresh} long={long} />;
 
   return (
     <>

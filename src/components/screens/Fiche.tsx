@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useApp } from "../AppContext";
 import OfflineBanner from "../OfflineBanner";
 import { FicheSkeleton } from "../ScreenSkeletons";
-import { useLongLoading } from "../Skeleton";
+import { useLongLoading, useSkeletonGate } from "../Skeleton";
 import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
 import { Icon, KIND_PATHS, PATH_CLOCK, PATH_PHONE, PATH_PIN } from "../ui/icons";
@@ -33,7 +33,8 @@ export default function Fiche() {
   const { places, ficheId: i, prev, go, pos, loading, refresh } = useApp();
   const p = places.find((x) => x.i === i) ?? places[0];
   const long = useLongLoading(loading);
-  if (loading || !p) return <FicheSkeleton onBack={() => go(prev)} onRetry={refresh} long={long} />;
+  const show = useSkeletonGate(loading);
+  if (show || !p) return <FicheSkeleton onBack={() => go(prev)} onRetry={refresh} long={long} />;
 
   return (
     <>

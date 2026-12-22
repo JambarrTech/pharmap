@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type UIEvent } from "react";
 import { useApp } from "../AppContext";
 import { HomeSkeleton } from "../ScreenSkeletons";
-import { useLongLoading } from "../Skeleton";
+import { useLongLoading, useSkeletonGate } from "../Skeleton";
 import AppHeader from "../AppHeader";
 import OfflineBanner from "../OfflineBanner";
 import ActionButtons from "../ui/ActionButtons";
@@ -17,6 +17,7 @@ export default function Home() {
   const p = places.find((x) => x.i === G[0]) ?? places[0];
   const [dot, setDot] = useState(0);
   const long = useLongLoading(loading);
+  const show = useSkeletonGate(loading);
 
   const handleSearch = (q: string) => {
     setQ(q.trim().toLowerCase());
@@ -31,7 +32,7 @@ export default function Home() {
     setDot(Math.round(el.scrollLeft / (first.offsetWidth + 12)));
   };
 
-  if (loading || !p) return <HomeSkeleton onSearch={handleSearch} onRetry={refresh} long={long} />;
+  if (show || !p) return <HomeSkeleton onSearch={handleSearch} onRetry={refresh} long={long} />;
 
   const sectionTitle: CSSProperties = {
     fontSize: 13,

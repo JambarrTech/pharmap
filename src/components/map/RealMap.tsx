@@ -18,6 +18,7 @@ type Props = {
   itin: Itineraire | null;
   depart: RoutePoint | null;
   tilesReady: boolean;
+  showPins: boolean;
   tileRetry: number;
   onTilesLoad: () => void;
   onTilesError: () => void;
@@ -62,7 +63,7 @@ function InvalidateSize() {
   return null;
 }
 
-export default function RealMap({ places, selected, onSelect, userPos, itin, depart, tilesReady, tileRetry, onTilesLoad, onTilesError }: Props) {
+export default function RealMap({ places, selected, onSelect, userPos, itin, depart, tilesReady, showPins, tileRetry, onTilesLoad, onTilesError }: Props) {
   const visible = places.filter((p) => p.lat != null && p.lng != null) as (IndexedPlace & { lat: number; lng: number })[];
 
   return (
@@ -89,18 +90,19 @@ export default function RealMap({ places, selected, onSelect, userPos, itin, dep
           <CircleMarker center={[userPos.lat, userPos.lng]} radius={28} pathOptions={{ color: "#2F80ED", weight: 1, fillColor: "#2F80ED", fillOpacity: 0.12 }} />
         </>
       )}
-      {visible.map((p, idx) => {
-        const sel = p.i === selected;
-        return (
-          <Marker
-            key={p.i}
-            position={[p.lat, p.lng]}
-            icon={pinIcon(KC[p.k], KD[p.k], sel, idx)}
-            zIndexOffset={sel ? 1000 : 0}
-            eventHandlers={{ click: () => onSelect(p.i) }}
-          />
-        );
-      })}
+      {showPins &&
+        visible.map((p, idx) => {
+          const sel = p.i === selected;
+          return (
+            <Marker
+              key={p.i}
+              position={[p.lat, p.lng]}
+              icon={pinIcon(KC[p.k], KD[p.k], sel, idx)}
+              zIndexOffset={sel ? 1000 : 0}
+              eventHandlers={{ click: () => onSelect(p.i) }}
+            />
+          );
+        })}
     </MapContainer>
   );
 }
