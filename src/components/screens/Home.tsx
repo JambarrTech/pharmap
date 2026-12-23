@@ -10,8 +10,9 @@ import ActionButtons from "../ui/ActionButtons";
 import AnnouncementCard from "../ui/AnnouncementCard";
 import { ANNOUNCEMENT_PATHS, HeroCross, Icon, KIND_PATHS, PATH_CALENDAR } from "../ui/icons";
 import { placeDistance, sortByProximity } from "@/lib/utils";
+import { T } from "@/lib/design";
 
-const GREEN = "#0B7A53";
+const GREEN = T.emerald;
 
 export default function Home() {
   const { places, announcements, G, go, openF, setF, setQ, pos, loading, refresh } = useApp();
@@ -38,7 +39,7 @@ export default function Home() {
   const sectionTitle: CSSProperties = {
     fontSize: 13,
     fontWeight: 700,
-    color: "#5B6B63",
+    color: T.muted,
     margin: "26px 0 10px",
     fontFamily: "Manrope, sans-serif",
   };
@@ -70,9 +71,7 @@ export default function Home() {
               description={a.x}
               ctaLabel={place?.n ?? "Voir le lieu"}
               onCta={() => openF(a.i, "home")}
-              color1={a.c1}
-              color2={a.c2}
-              icon={<Icon color="#fff" size={76}>{ANNOUNCEMENT_PATHS[a.icon]}</Icon>}
+              icon={<Icon color={T.emerald} size={64}>{ANNOUNCEMENT_PATHS[a.icon]}</Icon>}
             />
           );
         })}
@@ -116,8 +115,8 @@ export default function Home() {
                 width: "100%",
                 maxWidth: 76,
                 height: 64,
-                background: "#FFFFFF",
-                border: "1px solid #E4ECE8",
+                background: T.surface,
+                border: "1px solid var(--border)",
                 borderRadius: 20,
                 display: "flex",
                 alignItems: "center",
@@ -129,7 +128,7 @@ export default function Home() {
                 {c.icon}
               </Icon>
             </span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#0D1F18", lineHeight: 1.2 }}>{c.label}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: T.ink, lineHeight: 1.2 }}>{c.label}</span>
           </button>
         ))}
       </div>
@@ -139,8 +138,8 @@ export default function Home() {
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-          background: "#FFFFFF",
-          border: "1px solid #E4ECE8",
+          background: T.surface,
+          border: "1px solid var(--border)",
           borderRadius: 20,
           overflow: "hidden",
         }}
@@ -162,21 +161,21 @@ export default function Home() {
               alignItems: "center",
               justifyContent: "center",
               gap: 2,
-              borderLeft: idx > 0 ? "1px solid #E4ECE8" : "none",
+              borderLeft: idx > 0 ? "1px solid var(--border)" : "none",
               fontFamily: "Manrope, sans-serif",
               WebkitTapHighlightColor: "transparent",
               background: "transparent",
               minWidth: 0,
             }}
           >
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#5B6B63", lineHeight: 1.2 }}>{item.name}</span>
-            <span style={{ fontSize: 24, fontWeight: 800, color: "#B82E1B", letterSpacing: "-0.5px", lineHeight: 1.1 }}>{item.num}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: T.muted, lineHeight: 1.2 }}>{item.name}</span>
+            <span style={{ fontSize: 24, fontWeight: 800, color: T.danger, letterSpacing: "-0.5px", lineHeight: 1.1 }}>{item.num}</span>
           </a>
         ))}
       </div>
 
       <h3 style={sectionTitle}>Autour de toi</h3>
-      <div style={{ background: "#FFFFFF", border: "1px solid #E4ECE8", borderRadius: 22, overflow: "hidden" }}>
+      <div style={{ background: T.surface, border: "1px solid var(--border)", borderRadius: 22, overflow: "hidden" }}>
         {sortByProximity(places, pos)
           .slice(0, 3)
           .map((pl, idx, arr) => (
@@ -189,7 +188,7 @@ export default function Home() {
                 alignItems: "center",
                 gap: 12,
                 padding: "14px 14px",
-                borderBottom: idx < arr.length - 1 ? "1px solid #E4ECE8" : "none",
+                borderBottom: idx < arr.length - 1 ? "1px solid var(--border)" : "none",
                 fontFamily: "Manrope, sans-serif",
               } as CSSProperties}
             >
@@ -198,8 +197,8 @@ export default function Home() {
                   width: 44,
                   height: 44,
                   borderRadius: 14,
-                  background: "#FFFFFF",
-                  border: "1px solid #E4ECE8",
+                  background: T.surface,
+                  border: "1px solid var(--border)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -212,21 +211,21 @@ export default function Home() {
                 </Icon>
               </span>
               <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ fontSize: 14, fontWeight: 700, color: "#0D1F18", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.n}</span>
-                <span style={{ fontSize: 12, fontWeight: 500, color: "#5B6B63", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.q + " · " + placeDistance(pl, pos).text}</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: T.ink, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.n}</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: T.muted, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.q + " · " + placeDistance(pl, pos).text}</span>
               </span>
               <button
                 type="button"
                 onClick={() => openF(pl.i, "home")}
                 aria-label={"Voir la fiche : " + pl.n}
                 style={{
-                  background: "#FFFFFF",
-                  border: "1px solid #E4ECE8",
+                  background: T.surface,
+                  border: "1px solid var(--border)",
                   borderRadius: 12,
                   padding: "8px 12px",
                   fontSize: 12,
                   fontWeight: 700,
-                  color: "#0A4D3A",
+                  color: T.deep,
                   cursor: "pointer",
                   fontFamily: "Manrope, sans-serif",
                   flex: "0 0 auto",

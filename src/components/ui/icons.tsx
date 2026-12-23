@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { AnnouncementIcon, Kind } from "@/lib/types";
+import { HEX } from "@/lib/design";
 
 /** Gabarit des pictogrammes (grille 24, trait arrondi) — équivalent de ic() dans la maquette. */
 export function Icon({
@@ -127,14 +128,14 @@ export function Awa({ size }: { size: number }) {
       <path
         transform="translate(0 2.5)"
         d="M10 8h28a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H23l-9 7v-7h-4a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z"
-        fill="#0A6B49"
+        fill={HEX.deep}
       />
       <path
         d="M10 8h28a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H23l-9 7v-7h-4a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z"
-        fill="#12A56C"
+        fill={HEX.emerald}
       />
-      <rect x="21" y="13" width="6" height="17" rx="2" fill="#fff" />
-      <rect x="15.5" y="18.5" width="17" height="6" rx="2" fill="#fff" />
+      <rect x="21" y="13" width="6" height="17" rx="2" fill={HEX.surface} />
+      <rect x="15.5" y="18.5" width="17" height="6" rx="2" fill={HEX.surface} />
     </svg>
   );
 }
@@ -143,51 +144,35 @@ export function Awa({ size }: { size: number }) {
 export function LogoMark() {
   return (
     <svg width="24" height="29" viewBox="0 0 120 144" aria-hidden="true">
-      <path d="M60 0C27 0 0 26 0 58c0 40 60 86 60 86s60-46 60-86C120 26 93 0 60 0z" fill="#0FA66B" />
-      <rect x="49" y="28" width="22" height="60" rx="6" fill="#fff" />
-      <rect x="30" y="47" width="60" height="22" rx="6" fill="#fff" />
+      <path d="M60 0C27 0 0 26 0 58c0 40 60 86 60 86s60-46 60-86C120 26 93 0 60 0z" fill={HEX.emerald} />
+      <rect x="49" y="28" width="22" height="60" rx="6" fill={HEX.surface} />
+      <rect x="30" y="47" width="60" height="22" rx="6" fill={HEX.surface} />
     </svg>
   );
 }
 
-/** Croix 3D décorative de la carte « de garde ». */
+/** Croix decorative de la carte « de garde ». */
 export function HeroCross({ className = "" }: { className?: string }) {
   return (
     <svg className={"x" + (className ? " " + className : "")} width="104" height="104" viewBox="0 0 200 200" aria-hidden="true">
-      <defs>
-        <path id="cr" d="M65 20H135V65H180V135H135V180H65V135H20V65H65Z" />
-        <linearGradient id="gf" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6BF0A8" />
-          <stop offset="1" stopColor="#14A36A" />
-        </linearGradient>
-      </defs>
-      <g fill="#06382A">
-        <use href="#cr" transform="translate(12 -12)" />
-        <use href="#cr" transform="translate(10 -10)" />
-        <use href="#cr" transform="translate(8 -8)" />
-        <use href="#cr" transform="translate(6 -6)" />
-        <use href="#cr" transform="translate(4 -4)" />
-        <use href="#cr" transform="translate(2 -2)" />
-      </g>
-      <use href="#cr" fill="url(#gf)" />
-      <path d="M65 20H135V65H65Z" fill="#fff" opacity=".2" />
+      <path d="M65 20H135V65H180V135H135V180H65V135H20V65H65Z" fill={HEX.mint} opacity=".32" />
+      <path d="M65 20H135V65H180V135H135V180H65V135H20V65H65Z" fill="none" stroke={HEX.mint} strokeWidth="2" opacity=".5" />
     </svg>
   );
 }
 
-/** Épingle de la carte (sélectionnée = plus grande, verte foncée). */
+/** Épingle de la carte (sélectionnée = plus grande, vert profond). */
 const PIN = "M0 0C-12 0 -20 8 -20 18c0 14 20 32 20 32s20-18 20-32C20 8 12 0 0 0z";
 
 export function PinSvg({ selected, face, edge }: { selected: boolean; face: string; edge: string }) {
-  const c = selected ? "#0A4D3A" : face;
-  const d = selected ? "#06382A" : edge;
+  const c = selected ? HEX.deep : face;
+  const d = selected ? HEX.deep : edge;
   return (
     <svg width="38" height="52" viewBox="-22 0 44 56" aria-hidden="true">
-      <ellipse cy="53" rx={selected ? 12 : 9} ry="3" fill="rgba(10,40,30,.28)" />
+      <ellipse cy="53" rx={selected ? 12 : 9} ry="3" fill="rgba(6,78,74,.16)" />
       <path transform="translate(0 3)" d={PIN} fill={d} />
       <path d={PIN} fill={c} />
-      <path d="M-13 12C-12 6 -6 2 0 2" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cy="18" r="7" fill="#fff" />
+      <circle cy="18" r="7" fill={HEX.surface} />
       <circle cy="18" r="3" fill={c} />
     </svg>
   );

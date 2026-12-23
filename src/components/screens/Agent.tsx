@@ -5,6 +5,7 @@ import { useApp } from "../AppContext";
 import { Awa } from "../ui/icons";
 import ChatBubble from "../ui/ChatBubble";
 import { SUG } from "@/lib/data";
+import { T } from "@/lib/design";
 import { trackEvent } from "@/lib/events";
 
 /**
@@ -40,7 +41,7 @@ export default function Agent({ visit }: { visit: number }) {
             <div>
               <h1>Awa</h1>
               <div className="mu s14" style={{ marginTop: 2 }}>
-                Assistante sant? de PharMap à Tivaouane
+                Assistante santé de PharMap à Tivaouane
               </div>
             </div>
           </div>
@@ -120,7 +121,7 @@ export default function Agent({ visit }: { visit: number }) {
             height="18"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#fff"
+            stroke={T.white}
             strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"

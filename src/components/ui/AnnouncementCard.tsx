@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 type Props = {
   tag: string;
@@ -6,17 +6,17 @@ type Props = {
   description: string;
   ctaLabel: string;
   onCta: () => void;
-  icon: ReactNode;
-  color1: string;
-  color2: string;
+  icon?: ReactNode;
 };
 
-export default function AnnouncementCard({ tag, title, description, ctaLabel, onCta, icon, color1, color2 }: Props) {
+export default function AnnouncementCard({ tag, title, description, ctaLabel, onCta, icon }: Props) {
   return (
-    <article className="ad" style={{ "--c1": color1, "--c2": color2 } as CSSProperties}>
-      <span className="x2" aria-hidden="true">
-        {icon}
-      </span>
+    <article className="ad">
+      {icon ? (
+        <span className="x2" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
       <span className="lab">{tag}</span>
       <h3 className="t2">{title}</h3>
       <p className="p2">{description}</p>

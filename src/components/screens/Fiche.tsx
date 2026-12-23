@@ -10,8 +10,9 @@ import Chip from "../ui/Chip";
 import { Icon, KIND_PATHS, PATH_CLOCK, PATH_PHONE, PATH_PIN } from "../ui/icons";
 import { KL } from "@/lib/data";
 import { hoursLabel, placeDistance } from "@/lib/utils";
+import { T } from "@/lib/design";
 
-const g = "#0B7A53";
+const g = T.emerald;
 
 function Row({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (

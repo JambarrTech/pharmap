@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { ageJours, isoLocal, loadCache, type Cache } from "@/lib/gardesCache";
 import { Icon, PATH_PHONE } from "@/components/ui/icons";
 import { tel } from "@/lib/utils";
+import { T } from "@/lib/design";
 
 const URGENCE = [
   { name: "SAMU", num: "1515" },
@@ -12,10 +13,10 @@ const URGENCE = [
 ] as const;
 
 const card: CSSProperties = {
-  background: "#FFFFFF",
-  border: "1px solid #E4ECE8",
+  background: T.surface,
+  border: "1px solid var(--border)",
   borderRadius: 20,
-  boxShadow: "0 3px 0 #D3E0D9,0 10px 14px -8px rgba(10,77,58,.2)",
+  boxShadow: "var(--elevation-1)",
 };
 
 export default function OfflinePage() {
@@ -35,7 +36,7 @@ export default function OfflinePage() {
     .sort((a, b) => a.date.localeCompare(b.date));
 
   return (
-    <div className="phone" id="offline-page" style={{ background: "#F5F8F6" }}>
+    <div className="phone" id="offline-page" style={{ background: T.bg }}>
       <main style={{ flex: 1, overflowY: "auto", padding: "26px 20px 40px" }}>
         <h1>Pas de connexion</h1>
         <p className="mu s14" style={{ margin: "6px 0 22px" }}>
@@ -56,17 +57,17 @@ export default function OfflinePage() {
                 justifyContent: "space-between",
                 gap: 10,
                 textDecoration: "none",
-                color: "#0D1F18",
+                color: T.ink,
                 fontFamily: "Manrope, sans-serif",
               }}
             >
               <span style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 16, fontWeight: 700 }}>
-                <Icon color="#B82E1B" size={22}>
+                <Icon color={T.danger} size={22}>
                   {PATH_PHONE}
                 </Icon>
                 {n.name}
               </span>
-              <span style={{ fontSize: 36, fontWeight: 800, color: "#B82E1B", letterSpacing: "-1px", lineHeight: 1 }}>
+              <span style={{ fontSize: 36, fontWeight: 800, color: T.danger, letterSpacing: "-1px", lineHeight: 1 }}>
                 {n.num}
               </span>
             </a>
@@ -79,7 +80,7 @@ export default function OfflinePage() {
             <div style={{ ...card, padding: 18 }}>
               {todayStructure ? (
                 <>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: "#0D1F18", lineHeight: 1.25 }}>{todayStructure.n}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: T.ink, lineHeight: 1.25 }}>{todayStructure.n}</div>
                   <div className="mu s13" style={{ marginTop: 4 }}>
                     {todayStructure.q + ", Tivaouane"}
                   </div>
@@ -103,7 +104,7 @@ export default function OfflinePage() {
               {stale && (
                 <div
                   role="alert"
-                  style={{ background: "#FFF4F1", color: "#A02614", borderRadius: 14, padding: "12px 14px", fontSize: 13, fontWeight: 600, lineHeight: 1.4, marginTop: 10 }}
+                  style={{ background: T.dangerSoft, color: T.danger, borderRadius: 14, padding: "12px 14px", fontSize: 13, fontWeight: 600, lineHeight: 1.4, marginTop: 10 }}
                 >
                   Ces informations peuvent ne plus être à jour. Appelle la pharmacie pour confirmer.
                 </div>
@@ -129,12 +130,12 @@ export default function OfflinePage() {
                       alignItems: "center",
                       gap: 12,
                       padding: "14px 16px",
-                      borderBottom: i < semaine.length - 1 ? "1px solid #E4ECE8" : "none",
+                      borderBottom: i < semaine.length - 1 ? "1px solid var(--border)" : "none",
                       fontSize: 14,
                     }}
                   >
-                    <span style={{ fontWeight: 700, color: "#5B6B63", textTransform: "capitalize", flex: "none" }}>{d}</span>
-                    <span style={{ fontWeight: 700, color: "#0D1F18", textAlign: "right", minWidth: 0 }}>{s.n}</span>
+                    <span style={{ fontWeight: 700, color: T.muted, textTransform: "capitalize", flex: "none" }}>{d}</span>
+                    <span style={{ fontWeight: 700, color: T.ink, textAlign: "right", minWidth: 0 }}>{s.n}</span>
                   </div>
                 );
               })}
@@ -146,7 +147,7 @@ export default function OfflinePage() {
           type="button"
           className="btn s"
           onClick={() => window.location.reload()}
-          style={{ width: "100%", height: 50, marginTop: 24, background: "#EAF6F0", color: "#0B7A53" }}
+          style={{ width: "100%", height: 50, marginTop: 24, background: T.mint, color: T.emerald }}
         >
           Réessayer
         </button>

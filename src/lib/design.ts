@@ -1,0 +1,30 @@
+export const T = {
+  emerald: "var(--emerald)",
+  deep: "var(--deep)",
+  mint: "var(--mint)",
+  bg: "var(--bg)",
+  surface: "var(--surface)",
+  ink: "var(--ink)",
+  muted: "var(--muted)",
+  border: "var(--border)",
+  amber: "var(--amber)",
+  amberSoft: "var(--amber-soft)",
+  amberInk: "var(--amber-ink)",
+  danger: "var(--danger)",
+  dangerSoft: "var(--danger-soft)",
+  tonal: "var(--tonal)",
+  white: "#FFFFFF",
+} as const;
+
+export const HEX = {
+  emerald: "#087F5B",
+  deep: "#064E4A",
+  mint: "#DDF5EC",
+  bg: "#F7FAF8",
+  surface: "#FFFFFF",
+  ink: "#193B36",
+  muted: "#647871",
+  border: "#E3EDE8",
+  amber: "#F0B45A",
+  danger: "#B82E1B",
+} as const;

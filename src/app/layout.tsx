@@ -1,6 +1,7 @@
 ﻿import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import RegisterSW from "@/components/RegisterSW";
+import "./design-system.css";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0A4D3A",
+  themeColor: "#064E4A",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

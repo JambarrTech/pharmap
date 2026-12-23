@@ -1,3 +1,4 @@
+import { HEX } from "@/lib/design";
 import { PinSvg } from "./icons";
 
 type Props = {
@@ -7,7 +8,7 @@ type Props = {
   className?: string;
 };
 
-export default function Pin({ selected = false, face = "#11A86F", edge = "#0A6B49", className = "" }: Props) {
+export default function Pin({ selected = false, face = HEX.emerald, edge = HEX.deep, className = "" }: Props) {
   return (
     <span className={"ui-pin" + (selected ? " sel" : "") + (className ? " " + className : "")} aria-hidden="true">
       <PinSvg selected={selected} face={face} edge={edge} />
