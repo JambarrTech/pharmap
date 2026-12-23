@@ -190,16 +190,16 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 
 /* ===== Annonces : mÃªme gabarit que la carte Â« de garde Â» ===== */
 .ann{gap:12px;margin:16px 0 0;padding:2px 0 16px;scroll-padding-left:0}
-.ad{width:100%;position:relative;overflow:hidden;padding:22px;gap:0;align-items:flex-start;text-align:left;border:0;border-radius:26px;
+.ad{width:100%;position:relative;overflow:hidden;padding:14px;gap:0;align-items:flex-start;text-align:left;border:0;border-radius:20px;
   color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2));
   box-shadow:0 3px 0 rgba(0,0,0,.28),0 14px 22px -8px rgba(0,0,0,.32);
   box-shadow:0 3px 0 color-mix(in srgb,var(--c2) 65%,#000),0 14px 22px -8px color-mix(in srgb,var(--c2) 70%,transparent)}
-.ad .x2{position:absolute;right:14px;top:12px;line-height:0;transform:rotate(-6deg);
+.ad .x2{position:absolute;right:10px;top:8px;line-height:0;transform:rotate(-6deg);
   filter:drop-shadow(3px 4px 0 rgba(0,0,0,.20)) drop-shadow(0 8px 8px rgba(0,0,0,.18))}
-.ad .t2{display:block;font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.2;margin:16px 0 4px;max-width:200px}
-.ad .p2{display:block;font-size:13px;color:rgba(255,255,255,.88)}
-.ad .cta{display:flex;align-items:center;justify-content:space-between;gap:8px;align-self:stretch;margin-top:20px;height:50px;padding:0 16px;
-  background:#fff;color:var(--fo);border-radius:14px;font-size:15px;font-weight:700;box-shadow:inset 0 1px 0 #fff,0 3px 0 rgba(0,0,0,.18)}
+.ad .t2{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px;line-height:1.2;margin:8px 0 2px;max-width:190px}
+.ad .p2{display:block;font-size:12px;line-height:1.35;color:rgba(255,255,255,.88)}
+.ad .cta{display:flex;align-items:center;justify-content:space-between;gap:8px;align-self:stretch;margin-top:12px;height:40px;padding:0 12px;
+  background:#fff;color:var(--fo);border-radius:12px;font-size:14px;font-weight:700;box-shadow:inset 0 1px 0 #fff,0 3px 0 rgba(0,0,0,.18)}
 .ad .cta span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ad .cta i{font-style:normal;font-size:22px;color:var(--g)}
 .dots{display:flex;justify-content:center;gap:6px;margin:-4px 0 0}
@@ -208,10 +208,10 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 @media(prefers-reduced-motion:reduce){.dots span{transition:none}}
 
 /* ===== RangÃ©e dÃ©filante : carte Â« de garde Â» + annonces au mÃªme niveau ===== */
-.ann{margin:20px -8px 0;padding:2px 8px 16px;scroll-padding-left:8px}
+.ann{margin:14px -8px 0;padding:2px 8px 10px;scroll-padding-left:8px}
 #home .ann .hero{flex:none;width:100%;margin-top:0;scroll-snap-align:start}
-.ad .p2{margin-bottom:20px}
-.ad .cta{margin-top:auto}
+.ad .p2{margin-bottom:0}
+.ad .cta{margin-top:12px}
 
 /* Seul le bouton des annonces est cliquable */
 .ad{cursor:default}

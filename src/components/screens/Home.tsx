@@ -64,7 +64,7 @@ export default function Home() {
           return (
             <div key={a.i + a.tag} className="ad" style={{ "--c1": a.c1, "--c2": a.c2 } as CSSProperties}>
               <span className="x2">
-                <Icon color="#fff" size={76}>
+                <Icon color="#fff" size={56}>
                   {ANNOUNCEMENT_PATHS[a.icon]}
                 </Icon>
               </span>
