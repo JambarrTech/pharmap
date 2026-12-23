@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../AppContext";
 import { Awa } from "../ui/icons";
 import { SUG } from "@/lib/data";
+import { trackEvent } from "@/lib/events";
 
 /**
  * Reste monté en permanence (comme dans la maquette, où le champ de saisie
@@ -22,6 +23,7 @@ export default function Agent({ visit }: { visit: number }) {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (draft.trim()) trackEvent("awa_question", { query: draft.trim() });
     send(draft);
     setDraft("");
   };
@@ -97,7 +99,7 @@ export default function Agent({ visit }: { visit: number }) {
 
       <div className="sgs" id="sgs">
         {SUG.map((x) => (
-          <button type="button" key={x} onClick={() => send(x)}>
+          <button type="button" key={x} onClick={() => { trackEvent("awa_question", { query: x }); send(x); }}>
             {x}
           </button>
         ))}

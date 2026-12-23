@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { announcementToUi, codeToIcon } from "@/lib/format";
 import { requireAdmin } from "@/lib/auth";
+import { audit } from "@/lib/audit";
 import type { AnnouncementIcon } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -34,5 +35,6 @@ export async function POST(req: Request) {
       active: body.active ?? true,
     },
   });
+  await audit({ action: "create", tableName: "Announcement", recordId: a.id, after: a });
   return NextResponse.json({ announcement: announcementToUi(a) }, { status: 201 });
 }

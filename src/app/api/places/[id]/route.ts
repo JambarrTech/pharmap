@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { codeToKind, placeToUi } from "@/lib/format";
 import { requireAdmin } from "@/lib/auth";
+import { audit } from "@/lib/audit";
 import type { Kind } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +41,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (typeof body.lng === "number" || body.lng === null) data.lng = body.lng;
   if (typeof body.active === "boolean") data.active = body.active;
 
+  const before = await prisma.place.findUnique({ where: { id: n } });
+  if (!before) return NextResponse.json({ error: "not found" }, { status: 404 });
   const place = await prisma.place.update({ where: { id: n }, data });
+  await audit({ action: "update", tableName: "Place", recordId: n, before, after: place });
   return NextResponse.json({ place: placeToUi(place) });
 }
 
@@ -50,6 +54,9 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { id } = await params;
   const n = Number(id);
   if (!Number.isFinite(n)) return NextResponse.json({ error: "invalid id" }, { status: 400 });
-  await prisma.place.update({ where: { id: n }, data: { active: false } });
+  const before = await prisma.place.findUnique({ where: { id: n } });
+  if (!before) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const place = await prisma.place.update({ where: { id: n }, data: { active: false } });
+  await audit({ action: "deactivate", tableName: "Place", recordId: n, before, after: place });
   return NextResponse.json({ ok: true });
 }

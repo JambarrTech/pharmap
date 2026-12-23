@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { audit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
 
@@ -43,10 +44,12 @@ export async function PUT(req: Request) {
   if (!place || place.kind !== "PHARMACY") {
     return NextResponse.json({ error: "invalid pharmacy" }, { status: 400 });
   }
+  const before = await prisma.garde.findUnique({ where: { date } });
   const garde = await prisma.garde.upsert({
     where: { date },
     update: { placeId: body.placeId },
     create: { date, placeId: body.placeId },
   });
+  await audit({ action: before ? "update" : "create", tableName: "Garde", recordId: garde.id, before, after: garde });
   return NextResponse.json({ ok: true, garde: { date: garde.date.toISOString().slice(0, 10), placeId: garde.placeId } });
 }

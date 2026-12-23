@@ -6,6 +6,7 @@ import OfflineBanner from "../OfflineBanner";
 import { GardesSkeleton } from "../ScreenSkeletons";
 import { useLongLoading, useSkeletonGate } from "../Skeleton";
 import ActionButtons from "../ui/ActionButtons";
+import { trackEvent } from "@/lib/events";
 
 export default function Gardes() {
   const { places, G, D, dt, go, openF, loading, refresh } = useApp();
@@ -56,7 +57,7 @@ export default function Gardes() {
         })}
       </div>
       <div className="btns" style={{ marginTop: 8 }}>
-        <a className="btn p" target="_blank" rel="noopener" href={"https://wa.me/?text=" + encodeURIComponent(txt)}>
+        <a className="btn p" target="_blank" rel="noopener" href={"https://wa.me/?text=" + encodeURIComponent(txt)} onClick={() => trackEvent("whatsapp_share")}>
           Partager sur WhatsApp
         </a>
       </div>

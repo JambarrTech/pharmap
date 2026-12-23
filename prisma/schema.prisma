@@ -62,5 +62,5 @@ model Announcement {
   icon      AnnouncementIcon
   active    Boolean          @default(true)
   createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  updatedAt   DateTime @updatedAt
 }

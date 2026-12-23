@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { MapPin, Search } from "lucide-react";
+import { trackEvent } from "@/lib/events";
 
 type AppHeaderProps = {
   onSearch?: (query: string) => void;
@@ -24,6 +25,7 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
 
   const submit = () => {
     const q = query.trim();
+    trackEvent("search", { query: q });
     if (onSearch) onSearch(q);
     else window.dispatchEvent(new CustomEvent("pharmap:search", { detail: q }));
   };

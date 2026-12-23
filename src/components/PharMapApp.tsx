@@ -9,7 +9,6 @@ import Home from "./screens/Home";
 import MapScreen from "./screens/MapScreen";
 import Urgences from "./screens/Urgences";
 import NavBar from "./NavBar";
-import Onboarding, { ONBOARDING_KEY } from "./Onboarding";
 import { FicheSkeleton, GardesSkeleton, HomeSkeleton, MapSkeleton, UrgencesSkeleton } from "./ScreenSkeletons";
 import { INITIAL_MESSAGES } from "@/lib/data";
 import { isoLocal, loadCache, saveCache, type Cache } from "@/lib/gardesCache";
@@ -73,14 +72,6 @@ function saveCacheAndReturnTime(d: Bootstrap): number {
 }
 
 export default function PharMapApp({ initialBoot = null }: { initialBoot?: Bootstrap | null }) {
-  const [onboarding, setOnboarding] = useState<boolean | null>(null);
-  useEffect(() => {
-    try {
-      setOnboarding(localStorage.getItem(ONBOARDING_KEY) !== "1");
-    } catch {
-      setOnboarding(false);
-    }
-  }, []);
   const now = useNow();
   const [cache] = useState(() => (initialBoot ? null : loadCache()));
   const [boot, setBoot] = useState<Bootstrap>(initialBoot ?? (cache ? bootFromCache(cache) : EMPTY));
@@ -143,8 +134,6 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
     );
     return () => navigator.geolocation.clearWatch(id);
   }, []);
-
-  if (onboarding) return <Onboarding onDone={() => setOnboarding(false)} />;
 
   return <Shell now={now} boot={boot} pos={pos} refresh={load} loading={loading} offline={offline} cachedAt={cachedAt} />;
 }

@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import PharMapApp from "@/components/PharMapApp";
+import FirstRunGate from "@/components/FirstRunGate";
 import { getBootstrap } from "@/lib/bootstrap";
 
 export const dynamic = "force-dynamic";
@@ -10,5 +12,11 @@ export default async function Page() {
   } catch {
     initialBoot = null;
   }
-  return <PharMapApp initialBoot={initialBoot} />;
+  return (
+    <Suspense fallback={null}>
+      <FirstRunGate>
+        <PharMapApp initialBoot={initialBoot} />
+      </FirstRunGate>
+    </Suspense>
+  );
 }

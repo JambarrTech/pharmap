@@ -1,126 +1,165 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-
-export const ONBOARDING_KEY = "pharmap:onboarding:v1";
-
-const SLIDES = [
-  {
-    src: "/screens/ecran-1.png",
-    alt: "La pharmacie de garde, tout de suite. Trouve la pharmacie ouverte, de jour comme de nuit.",
-    next: true,
-    skip: true,
-  },
-  {
-    src: "/screens/ecran-2.png",
-    alt: "Tout est sur la carte. Repère les pharmacies et les structures de santé autour de toi.",
-    next: true,
-    skip: true,
-  },
-  {
-    src: "/screens/ecran-3.png",
-    alt: "Les urgences en un geste. Appelle le SAMU, les pompiers ou la police en un geste.",
-    next: false,
-    skip: false,
-  },
-] as const;
-
-const BTN: React.CSSProperties = {
-  position: "absolute",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  background: "transparent",
-  border: 0,
-  padding: 0,
-  margin: 0,
-  cursor: "pointer",
-  appearance: "none",
-  WebkitAppearance: "none",
-  fontFamily: "Manrope, sans-serif",
-  fontWeight: 800,
-  color: "#FFFFFF",
-  textAlign: "center",
-  boxSizing: "border-box",
-};
-const PASS: React.CSSProperties = { ...BTN, left: "76.9%", top: "4%", width: "17.9%", height: "5.2%", fontSize: 15, fontWeight: 700 };
-const MAIN: React.CSSProperties = { ...BTN, left: "7.2%", top: "85.7%", width: "85.6%", height: "6.6%", fontSize: 20 };
+import { useRouter } from "next/navigation";
+import { ONBOARDING_KEY, ONBOARDING_SKIP, ONBOARDING_SLIDES, onboardingSlideLabel } from "@/lib/onboarding";
 
 export default function Onboarding({ onDone }: { onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const startX = useRef<number | null>(null);
+  const router = useRouter();
+  const total = ONBOARDING_SLIDES.length;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const [index, setIndex] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setReduceMotion(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
+  const announce = onboardingSlideLabel(index + 1, total, ONBOARDING_SLIDES[index].titre.join(" "));
+
+  const syncIndex = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const w = track.clientWidth || 1;
+    const next = Math.max(0, Math.min(total - 1, Math.round(track.scrollLeft / w)));
+    setIndex((prev) => (prev === next ? prev : next));
+  }, [total]);
+
+  const onScroll = useCallback(() => {
+    if (rafRef.current != null) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      syncIndex();
+    });
+  }, [syncIndex]);
+
+  useEffect(() => () => {
+    if (rafRef.current != null) window.cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  const goTo = useCallback(
+    (i: number) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const clamped = Math.max(0, Math.min(total - 1, i));
+      track.scrollTo({ left: clamped * track.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
+      setIndex(clamped);
+    },
+    [reduceMotion, total],
+  );
 
   const finish = useCallback(() => {
     try {
-      localStorage.setItem(ONBOARDING_KEY, "1");
+      localStorage.setItem(ONBOARDING_KEY, "done");
     } catch {
       /* stockage indisponible */
     }
     document.documentElement.dataset.onboard = "done";
-    onDone();
-  }, [onDone]);
+    setLeaving(true);
+    window.setTimeout(() => {
+      router.replace("/");
+      onDone();
+    }, reduceMotion ? 0 : 250);
+  }, [onDone, reduceMotion, router]);
 
-  const next = useCallback(() => {
-    if (i < SLIDES.length - 1) setI(i + 1);
-    else finish();
-  }, [i, finish]);
-
-  const prev = useCallback(() => {
-    if (i > 0) setI(i - 1);
-  }, [i]);
+  const onNext = useCallback(() => {
+    if (index >= total - 1) finish();
+    else goTo(index + 1);
+  }, [finish, goTo, index, total]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") next();
-      else if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (index < total - 1) goTo(index + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (index > 0) goTo(index - 1);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        finish();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [next, prev]);
+  }, [finish, goTo, index, total]);
 
   return (
-    <div
-      className="phone onb"
-      onTouchStart={(e) => {
-        startX.current = e.touches[0]?.clientX ?? null;
-      }}
-      onTouchEnd={(e) => {
-        if (startX.current == null) return;
-        const dx = (e.changedTouches[0]?.clientX ?? startX.current) - startX.current;
-        startX.current = null;
-        if (dx <= -40) next();
-        else if (dx >= 40) prev();
-      }}
-    >
-      <div className="onb-track" style={{ transform: `translateX(-${i * 100}%)` }}>
-        {SLIDES.map((s, k) => (
-          <div key={s.src} className={"onb-slide" + (k === i ? " on" : "")} aria-hidden={k !== i}>
-            <Image
-              src={s.src}
-              alt={s.alt}
-              fill
-              priority={k === 0}
-              sizes="(max-width: 440px) 100vw, 390px"
-              style={{ objectFit: "cover", objectPosition: "center" }}
-            />
-            {s.skip && (
-              <button type="button" style={PASS} aria-label="Passer l'introduction" tabIndex={k === i ? 0 : -1} onClick={finish}>
-                Passer
-              </button>
-            )}
-            <button
-              type="button"
-              style={MAIN}
-              aria-label={s.next ? "Suivant" : "Commencer"}
-              tabIndex={k === i ? 0 : -1}
-              onClick={next}
-            >
-              {s.next ? "Suivant" : "Commencer"}
-            </button>
-          </div>
-        ))}
+    <div className={"ob-root" + (leaving ? " ob-leaving" : "")} role="dialog" aria-label="Introduction">
+      <div className="ob-bg" aria-hidden="true">
+        <span className="ob-circle ob-circle-a" />
+        <span className="ob-circle ob-circle-b" />
       </div>
+
+      <button
+        type="button"
+        className={"ob-skip" + (index === total - 1 ? " ob-skip-hidden" : "")}
+        onClick={finish}
+        tabIndex={index === total - 1 ? -1 : 0}
+        aria-hidden={index === total - 1}
+      >
+        {ONBOARDING_SKIP}
+      </button>
+
+      <div className="ob-track" ref={trackRef} onScroll={onScroll} aria-label="Écrans d'introduction">
+        {ONBOARDING_SLIDES.map((s, i) => {
+          const active = i === index;
+          return (
+            <section
+              key={s.image}
+              className="ob-slide"
+              role="group"
+              aria-roledescription="diapositive"
+              aria-label={`${i + 1} sur ${total}`}
+              aria-hidden={!active}
+              inert={!active}
+            >
+              <div className="ob-visual">
+                <div className="ob-visual-inner">
+                  <Image
+                    src={s.image}
+                    alt={s.alt}
+                    fill
+                    priority={i === 0}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    sizes="(max-width: 430px) 100vw, 430px"
+                    className="ob-image"
+                  />
+                </div>
+              </div>
+              <div className="ob-sheet">
+                <h2 className="ob-title">
+                  {s.titre.map((line, li) => (
+                    <span key={li} className="ob-line">
+                      {line}
+                    </span>
+                  ))}
+                </h2>
+                <p className="ob-text">{s.texte.join(" ")}</p>
+                <div className="ob-dots" aria-hidden="true">
+                  {ONBOARDING_SLIDES.map((_, di) => (
+                    <span key={di} className={"ob-dot" + (di === index ? " on" : "")} />
+                  ))}
+                </div>
+                <button type="button" className="ob-main" onClick={onNext} tabIndex={active ? 0 : -1}>
+                  {s.bouton}
+                </button>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {announce}
+      </p>
     </div>
   );
 }

@@ -1,6 +1,12 @@
-/* PharMap – service worker : coquille, pages et données en secours hors-ligne. */
-const V = "pharmap-v1";
-const SHELL = ["/offline", "/icons/icon-192.png"];
+﻿/* PharMap — service worker : coquille, pages et données en secours hors-ligne. */
+const V = "pharmap-v3";
+const SHELL = [
+  "/offline",
+  "/icons/icon-192.png",
+  "/onboarding/illustration-1-garde.png",
+  "/onboarding/illustration-2-carte.png",
+  "/onboarding/illustration-3-urgences.png",
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)));
@@ -38,7 +44,7 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  if (u.pathname.startsWith("/_next/static/") || u.pathname.startsWith("/icons/")) {
+  if (u.pathname.startsWith("/_next/static/") || u.pathname.startsWith("/icons/") || u.pathname.startsWith("/onboarding/")) {
     e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { put(r, res); return res; })));
     return;
   }

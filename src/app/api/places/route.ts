@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { codeToKind, placeToUi } from "@/lib/format";
 import { requireAdmin } from "@/lib/auth";
+import { audit } from "@/lib/audit";
 import type { Kind } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -58,5 +59,6 @@ export async function POST(req: Request) {
   const data = parseBody(body);
   if (!data) return NextResponse.json({ error: "name, kind, district, phone required" }, { status: 400 });
   const place = await prisma.place.create({ data });
+  await audit({ action: "create", tableName: "Place", recordId: place.id, after: place });
   return NextResponse.json({ place: placeToUi(place) }, { status: 201 });
 }
