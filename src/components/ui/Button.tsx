@@ -15,8 +15,7 @@ export default function Button(props: ButtonProps | LinkProps) {
   const { variant = "primary", className = "", children, ...rest } = props as Common & Record<string, unknown>;
   const cls = "ui-btn ui-btn-" + variant + (className ? " " + className : "");
   if ("href" in props && typeof props.href === "string") {
-    const { href, ...a } = rest as AnchorHTMLAttributes<HTMLAnchorElement>;
-    return <a className={cls} href={props.href} {...a}>{children}</a>;
+    return <a className={cls} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{children}</a>;
   }
   return <button type={(rest.type as ButtonHTMLAttributes<HTMLButtonElement>["type"]) || "button"} className={cls} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}>{children}</button>;
 }
