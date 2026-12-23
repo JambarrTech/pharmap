@@ -12,7 +12,7 @@ import { KL } from "@/lib/data";
 import { hoursLabel, placeDistance } from "@/lib/utils";
 import { T } from "@/lib/design";
 
-const g = T.emerald;
+const g = T.primary;
 
 function Row({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (

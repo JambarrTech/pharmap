@@ -63,6 +63,12 @@ export function placeToUi(p: {
   };
 }
 
+const ANNOUNCEMENT_COLORS: Record<Announcement["icon"], [string, string]> = {
+  shield: ["#087F5B", "#064E4A"],
+  flask: ["#DDF5EC", "#064E4A"],
+  drop: ["#F0B45A", "#B82E1B"],
+};
+
 export function announcementToUi(a: {
   id: number;
   placeId: number;
@@ -74,15 +80,17 @@ export function announcementToUi(a: {
   icon: AnnouncementIcon;
   active?: boolean;
 }): Announcement {
+  const icon = iconToCode(a.icon);
+  const [c1, c2] = ANNOUNCEMENT_COLORS[icon];
   return {
     id: a.id,
     i: a.placeId,
     tag: a.tag,
     t: a.title,
     x: a.detail,
-    c1: a.color1,
-    c2: a.color2,
-    icon: iconToCode(a.icon),
+    c1,
+    c2,
+    icon,
     active: a.active,
   };
 }

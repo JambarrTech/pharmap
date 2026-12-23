@@ -12,7 +12,7 @@ import { ANNOUNCEMENT_PATHS, HeroCross, Icon, KIND_PATHS, PATH_CALENDAR } from "
 import { placeDistance, sortByProximity } from "@/lib/utils";
 import { T } from "@/lib/design";
 
-const GREEN = T.emerald;
+const GREEN = T.primary;
 
 export default function Home() {
   const { places, announcements, G, go, openF, setF, setQ, pos, loading, refresh } = useApp();
@@ -39,7 +39,7 @@ export default function Home() {
   const sectionTitle: CSSProperties = {
     fontSize: 13,
     fontWeight: 700,
-    color: T.muted,
+    color: T.textSecondary,
     margin: "26px 0 10px",
     fontFamily: "Manrope, sans-serif",
   };
@@ -71,7 +71,7 @@ export default function Home() {
               description={a.x}
               ctaLabel={place?.n ?? "Voir le lieu"}
               onCta={() => openF(a.i, "home")}
-              icon={<Icon color={T.emerald} size={64}>{ANNOUNCEMENT_PATHS[a.icon]}</Icon>}
+              icon={<Icon color={T.primary} size={64}>{ANNOUNCEMENT_PATHS[a.icon]}</Icon>}
             />
           );
         })}
@@ -128,7 +128,7 @@ export default function Home() {
                 {c.icon}
               </Icon>
             </span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: T.ink, lineHeight: 1.2 }}>{c.label}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: T.textPrimary, lineHeight: 1.2 }}>{c.label}</span>
           </button>
         ))}
       </div>
@@ -168,7 +168,7 @@ export default function Home() {
               minWidth: 0,
             }}
           >
-            <span style={{ fontSize: 12, fontWeight: 600, color: T.muted, lineHeight: 1.2 }}>{item.name}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: T.textSecondary, lineHeight: 1.2 }}>{item.name}</span>
             <span style={{ fontSize: 24, fontWeight: 800, color: T.danger, letterSpacing: "-0.5px", lineHeight: 1.1 }}>{item.num}</span>
           </a>
         ))}
@@ -211,8 +211,8 @@ export default function Home() {
                 </Icon>
               </span>
               <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ fontSize: 14, fontWeight: 700, color: T.ink, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.n}</span>
-                <span style={{ fontSize: 12, fontWeight: 500, color: T.muted, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.q + " · " + placeDistance(pl, pos).text}</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: T.textPrimary, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.n}</span>
+                <span style={{ fontSize: 12, fontWeight: 500, color: T.textSecondary, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pl.q + " · " + placeDistance(pl, pos).text}</span>
               </span>
               <button
                 type="button"
@@ -225,7 +225,7 @@ export default function Home() {
                   padding: "8px 12px",
                   fontSize: 12,
                   fontWeight: 700,
-                  color: T.deep,
+                  color: T.primaryDark,
                   cursor: "pointer",
                   fontFamily: "Manrope, sans-serif",
                   flex: "0 0 auto",

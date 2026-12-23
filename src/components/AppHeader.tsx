@@ -13,9 +13,9 @@ type AppHeaderProps = {
 function LogoPin() {
   return (
     <svg viewBox="0 0 120 144" width="28" height="34" aria-hidden="true" focusable="false">
-      <path d="M60 0C27 0 0 26 0 58c0 40 60 86 60 86s60-46 60-86C120 26 93 0 60 0z" fill={T.emerald} />
-      <rect x="49" y="28" width="22" height="60" rx="6" fill={T.white} />
-      <rect x="30" y="47" width="60" height="22" rx="6" fill={T.white} />
+      <path d="M60 0C27 0 0 26 0 58c0 40 60 86 60 86s60-46 60-86C120 26 93 0 60 0z" fill={T.primary} />
+      <rect x="49" y="28" width="22" height="60" rx="6" fill={T.surface} />
+      <rect x="30" y="47" width="60" height="22" rx="6" fill={T.surface} />
     </svg>
   );
 }
@@ -60,10 +60,10 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
                 className="tw-m-0 tw-truncate tw-font-extrabold"
                 style={{ fontSize: 24, lineHeight: 1.1, letterSpacing: "-0.5px", margin: 0 }}
               >
-                <span style={{ color: T.deep }}>Phar</span>
-                <span style={{ color: T.emerald }}>Map</span>
+                <span style={{ color: T.primaryDark }}>Phar</span>
+                <span style={{ color: T.primary }}>Map</span>
               </p>
-              <p className="tw-m-0" style={{ margin: "4px 0 0", fontSize: 13, fontWeight: 500, color: T.muted, lineHeight: 1.3 }}>
+              <p className="tw-m-0" style={{ margin: "4px 0 0", fontSize: 13, fontWeight: 500, color: T.textSecondary, lineHeight: 1.3 }}>
                 Santé près de toi
               </p>
             </div>
@@ -87,13 +87,13 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
               border: `1px solid ${T.border}`,
               boxShadow: "var(--elevation-1)",
               cursor: "pointer",
-              color: T.ink,
+              color: T.textPrimary,
               fontSize: 14,
               fontWeight: 700,
-              outlineColor: T.deep,
+              outlineColor: T.primaryDark,
             }}
           >
-            <MapPin size={18} strokeWidth={2} color={T.emerald} aria-hidden="true" />
+            <MapPin size={18} strokeWidth={2} color={T.primary} aria-hidden="true" />
             <span>Tivaouane</span>
           </button>
         </div>
@@ -122,12 +122,12 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
               height: 40,
               borderRadius: "var(--radius-sm)",
               border: "none",
-              background: T.emerald,
+              background: T.primary,
               cursor: "pointer",
               padding: 0,
             }}
           >
-            <Search size={20} strokeWidth={2} color={T.white} aria-hidden="true" />
+            <Search size={20} strokeWidth={2} color={T.surface} aria-hidden="true" />
           </button>
           <label htmlFor="pharmap-search" className="tw-sr-only">
             Rechercher un lieu de santé
@@ -144,7 +144,7 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
               border: "none",
               background: "transparent",
               fontSize: 15,
-              color: T.ink,
+              color: T.textPrimary,
               padding: 0,
               margin: 0,
               minWidth: 0,

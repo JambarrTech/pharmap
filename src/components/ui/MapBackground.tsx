@@ -7,7 +7,7 @@ import { T } from "@/lib/design";
 export default function MapBackground() {
   return (
     <svg id="map" viewBox="0 0 390 766" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Carte stylisée de Tivaouane">
-      <rect width="390" height="766" fill={T.bg}/>
+      <rect width="390" height="766" fill={T.background}/>
       <rect x="250" y="115" width="160" height="140" rx="30" fill={T.border}/>
       <rect x="250" y="110" width="160" height="140" rx="30" fill={T.mint}/>
       <circle cx="300" cy="153" r="7" fill={T.border}/>

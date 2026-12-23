@@ -71,7 +71,7 @@ export default function AdminAuditScreen() {
           {TABLES.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Action, table ou identifiant…" style={S.input} aria-label="Rechercher dans le journal" />
-        <button type="submit" style={{ ...S.btn, background: "#0B7A53", color: "#fff", borderColor: "#0B7A53" }}>Filtrer</button>
+        <button type="submit" style={{ ...S.btn, background: "var(--primary)", color: "var(--surface)", borderColor: "var(--primary)" }}>Filtrer</button>
       </form>
 
       {err && <div role="alert" style={S.alert}>{err}</div>}
@@ -100,7 +100,7 @@ export default function AdminAuditScreen() {
                     <td style={S.td}>{e.userId ?? "admin (mot de passe)"}</td>
                     <td style={S.td}>
                       <details>
-                        <summary style={{ cursor: "pointer", color: "#0B7A53", fontWeight: 700 }}>Voir</summary>
+                        <summary style={{ cursor: "pointer", color: "var(--primary)", fontWeight: 700 }}>Voir</summary>
                         <div style={{ display: "grid", gap: 8, marginTop: 8, minWidth: 240 }}>
                           <div>
                             <div style={S.diffLabel}>Avant</div>
@@ -130,18 +130,18 @@ export default function AdminAuditScreen() {
 const S: Record<string, React.CSSProperties> = {
   top: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, marginBottom: 18, flexWrap: "wrap" },
   h1: { margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: "-.8px" },
-  sub: { margin: "4px 0 0", color: "#5B6B63", fontSize: 14 },
+  sub: { margin: "4px 0 0", color: "var(--text-secondary)", fontSize: 14 },
   filters: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 },
-  input: { height: 44, padding: "0 12px", borderRadius: 12, border: "1px solid #E4ECE8", background: "#fff", font: "inherit", fontSize: 14, color: "#0D1F18", minWidth: 180, flex: "1 1 200px", boxSizing: "border-box" },
-  btn: { height: 44, padding: "0 16px", borderRadius: 12, border: "1px solid #E4ECE8", background: "#fff", color: "#0A4D3A", fontWeight: 700, cursor: "pointer", font: "inherit" },
-  card: { background: "#fff", border: "1px solid #E4ECE8", borderRadius: 20, padding: 8, boxShadow: "0 3px 0 #D3E0D9,0 10px 14px -8px rgba(10,77,58,.12)" },
+  input: { height: 44, padding: "0 12px", borderRadius: 12, border: "1px solid var(--border)", background: "var(--surface)", font: "inherit", fontSize: 14, color: "var(--text-primary)", minWidth: 180, flex: "1 1 200px", boxSizing: "border-box" },
+  btn: { height: 44, padding: "0 16px", borderRadius: 12, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--primary-dark)", fontWeight: 700, cursor: "pointer", font: "inherit" },
+  card: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 20, padding: 8, boxShadow: "0 3px 0 var(--border),0 10px 14px -8px rgba(6,78,74,.12)" },
   table: { width: "100%", borderCollapse: "collapse", fontSize: 13 },
-  th: { textAlign: "left", padding: "12px 10px", borderBottom: "1px solid #E4ECE8", color: "#5B6B63", fontSize: 12, fontWeight: 800, whiteSpace: "nowrap" },
-  td: { padding: "12px 10px", borderBottom: "1px solid #E4ECE8", verticalAlign: "top" },
-  badge: { display: "inline-flex", padding: "4px 9px", borderRadius: 999, background: "#EAF6F0", color: "#0A4D3A", fontWeight: 700, fontSize: 12 },
-  diffLabel: { fontSize: 11, fontWeight: 800, color: "#5B6B63", textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 4 },
-  pre: { margin: 0, padding: 10, background: "#F5F8F6", borderRadius: 10, fontSize: 11, lineHeight: 1.5, maxHeight: 220, overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word" },
-  empty: { color: "#5B6B63", fontSize: 13, padding: 16 },
-  alert: { background: "#FDEBE7", color: "#A02614", borderRadius: 14, padding: "12px 14px", fontSize: 13, fontWeight: 600, marginBottom: 16 },
-  note: { marginTop: 12, color: "#5B6B63", fontSize: 12 },
+  th: { textAlign: "left", padding: "12px 10px", borderBottom: "1px solid var(--border)", color: "var(--text-secondary)", fontSize: 12, fontWeight: 800, whiteSpace: "nowrap" },
+  td: { padding: "12px 10px", borderBottom: "1px solid var(--border)", verticalAlign: "top" },
+  badge: { display: "inline-flex", padding: "4px 9px", borderRadius: 999, background: "var(--mint)", color: "var(--primary-dark)", fontWeight: 700, fontSize: 12 },
+  diffLabel: { fontSize: 11, fontWeight: 800, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 4 },
+  pre: { margin: 0, padding: 10, background: "var(--background)", borderRadius: 10, fontSize: 11, lineHeight: 1.5, maxHeight: 220, overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word" },
+  empty: { color: "var(--text-secondary)", fontSize: 13, padding: 16 },
+  alert: { background: "var(--danger-soft)", color: "var(--danger)", borderRadius: 14, padding: "12px 14px", fontSize: 13, fontWeight: 600, marginBottom: 16 },
+  note: { marginTop: 12, color: "var(--text-secondary)", fontSize: 12 },
 };

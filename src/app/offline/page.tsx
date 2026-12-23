@@ -36,7 +36,7 @@ export default function OfflinePage() {
     .sort((a, b) => a.date.localeCompare(b.date));
 
   return (
-    <div className="phone" id="offline-page" style={{ background: T.bg }}>
+    <div className="phone" id="offline-page" style={{ background: T.background }}>
       <main style={{ flex: 1, overflowY: "auto", padding: "26px 20px 40px" }}>
         <h1>Pas de connexion</h1>
         <p className="mu s14" style={{ margin: "6px 0 22px" }}>
@@ -57,7 +57,7 @@ export default function OfflinePage() {
                 justifyContent: "space-between",
                 gap: 10,
                 textDecoration: "none",
-                color: T.ink,
+                color: T.textPrimary,
                 fontFamily: "Manrope, sans-serif",
               }}
             >
@@ -80,7 +80,7 @@ export default function OfflinePage() {
             <div style={{ ...card, padding: 18 }}>
               {todayStructure ? (
                 <>
-                  <div style={{ fontSize: 18, fontWeight: 800, color: T.ink, lineHeight: 1.25 }}>{todayStructure.n}</div>
+                  <div style={{ fontSize: 18, fontWeight: 800, color: T.textPrimary, lineHeight: 1.25 }}>{todayStructure.n}</div>
                   <div className="mu s13" style={{ marginTop: 4 }}>
                     {todayStructure.q + ", Tivaouane"}
                   </div>
@@ -134,8 +134,8 @@ export default function OfflinePage() {
                       fontSize: 14,
                     }}
                   >
-                    <span style={{ fontWeight: 700, color: T.muted, textTransform: "capitalize", flex: "none" }}>{d}</span>
-                    <span style={{ fontWeight: 700, color: T.ink, textAlign: "right", minWidth: 0 }}>{s.n}</span>
+                    <span style={{ fontWeight: 700, color: T.textSecondary, textTransform: "capitalize", flex: "none" }}>{d}</span>
+                    <span style={{ fontWeight: 700, color: T.textPrimary, textAlign: "right", minWidth: 0 }}>{s.n}</span>
                   </div>
                 );
               })}
@@ -147,7 +147,7 @@ export default function OfflinePage() {
           type="button"
           className="btn s"
           onClick={() => window.location.reload()}
-          style={{ width: "100%", height: 50, marginTop: 24, background: T.mint, color: T.emerald }}
+          style={{ width: "100%", height: 50, marginTop: 24, background: T.mint, color: T.primary }}
         >
           Réessayer
         </button>

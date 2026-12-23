@@ -156,7 +156,7 @@ export default function MapScreen() {
       <div id="mtop">
         <label className="search">
           <span className="sbtn">
-            <Icon color={T.white} size={18} strokeWidth={2} roundJoin={false}>
+            <Icon color={T.surface} size={18} strokeWidth={2} roundJoin={false}>
               {PATH_SEARCH}
             </Icon>
           </span>

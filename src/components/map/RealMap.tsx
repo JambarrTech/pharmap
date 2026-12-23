@@ -87,8 +87,8 @@ export default function RealMap({ places, selected, onSelect, userPos, itin, dep
       <ItineraireLayer itin={itin} depart={depart} />
       {userPos && (
         <>
-          <CircleMarker center={[userPos.lat, userPos.lng]} radius={9} pathOptions={{ color: HEX.surface, weight: 3, fillColor: HEX.emerald, fillOpacity: 1 }} />
-          <CircleMarker center={[userPos.lat, userPos.lng]} radius={28} pathOptions={{ color: HEX.emerald, weight: 1, fillColor: HEX.emerald, fillOpacity: 0.12 }} />
+          <CircleMarker center={[userPos.lat, userPos.lng]} radius={9} pathOptions={{ color: HEX.surface, weight: 3, fillColor: HEX.primary, fillOpacity: 1 }} />
+          <CircleMarker center={[userPos.lat, userPos.lng]} radius={28} pathOptions={{ color: HEX.primary, weight: 1, fillColor: HEX.primary, fillOpacity: 0.12 }} />
         </>
       )}
       {showPins &&

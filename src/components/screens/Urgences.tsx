@@ -48,7 +48,7 @@ export default function Urgences() {
           p.k === "ph" ? null : (
             <div key={p.i} className="day anim-enter" style={{ "--i": Math.min(idx, 6) } as CSSProperties}>
               <span className="ico3">
-                <Icon color={T.emerald}>{KIND_PATHS[p.k]}</Icon>
+                <Icon color={T.primary}>{KIND_PATHS[p.k]}</Icon>
               </span>
               <span className="t">
                 <b>{p.n}</b>

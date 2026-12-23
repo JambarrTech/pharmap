@@ -128,11 +128,11 @@ export function Awa({ size }: { size: number }) {
       <path
         transform="translate(0 2.5)"
         d="M10 8h28a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H23l-9 7v-7h-4a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z"
-        fill={HEX.deep}
+        fill={HEX.primaryDark}
       />
       <path
         d="M10 8h28a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H23l-9 7v-7h-4a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z"
-        fill={HEX.emerald}
+        fill={HEX.primary}
       />
       <rect x="21" y="13" width="6" height="17" rx="2" fill={HEX.surface} />
       <rect x="15.5" y="18.5" width="17" height="6" rx="2" fill={HEX.surface} />
@@ -144,7 +144,7 @@ export function Awa({ size }: { size: number }) {
 export function LogoMark() {
   return (
     <svg width="24" height="29" viewBox="0 0 120 144" aria-hidden="true">
-      <path d="M60 0C27 0 0 26 0 58c0 40 60 86 60 86s60-46 60-86C120 26 93 0 60 0z" fill={HEX.emerald} />
+      <path d="M60 0C27 0 0 26 0 58c0 40 60 86 60 86s60-46 60-86C120 26 93 0 60 0z" fill={HEX.primary} />
       <rect x="49" y="28" width="22" height="60" rx="6" fill={HEX.surface} />
       <rect x="30" y="47" width="60" height="22" rx="6" fill={HEX.surface} />
     </svg>
@@ -165,8 +165,8 @@ export function HeroCross({ className = "" }: { className?: string }) {
 const PIN = "M0 0C-12 0 -20 8 -20 18c0 14 20 32 20 32s20-18 20-32C20 8 12 0 0 0z";
 
 export function PinSvg({ selected, face, edge }: { selected: boolean; face: string; edge: string }) {
-  const c = selected ? HEX.deep : face;
-  const d = selected ? HEX.deep : edge;
+  const c = selected ? HEX.primaryDark : face;
+  const d = selected ? HEX.primaryDark : edge;
   return (
     <svg width="38" height="52" viewBox="-22 0 44 56" aria-hidden="true">
       <ellipse cy="53" rx={selected ? 12 : 9} ry="3" fill="rgba(6,78,74,.16)" />

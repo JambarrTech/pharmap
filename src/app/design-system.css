@@ -1,21 +1,29 @@
 :root {
-  --emerald: #087F5B;
-  --deep: #064E4A;
+  --primary: #087F5B;
+  --primary-dark: #064E4A;
   --mint: #DDF5EC;
-  --bg: #F7FAF8;
+  --background: #F7FAF8;
   --surface: #FFFFFF;
-  --ink: #193B36;
-  --muted: #647871;
+  --text-primary: #193B36;
+  --text-secondary: #647871;
   --border: #E3EDE8;
-  --amber: #F0B45A;
+  --warning: #F0B45A;
+  --danger: #B82E1B;
+
   --amber-soft: #FDF4E6;
   --amber-ink: #7A5313;
-  --danger: #B82E1B;
   --danger-soft: #FDECE8;
   --backdrop: #E2EDE7;
   --tonal: #EEF6F1;
-  --on-emerald: #FFFFFF;
-  --on-deep: #FFFFFF;
+  --on-primary: #FFFFFF;
+  --on-primary-dark: #FFFFFF;
+
+  --emerald: var(--primary);
+  --deep: var(--primary-dark);
+  --bg: var(--background);
+  --ink: var(--text-primary);
+  --muted: var(--text-secondary);
+  --amber: var(--warning);
 
   --font-sans: var(--font-manrope, Manrope), Manrope, Arial, sans-serif;
   --text-xs: 12px;
@@ -84,18 +92,18 @@
 }
 
 .ui-btn-primary {
-  background: var(--emerald);
-  color: var(--on-emerald);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .ui-btn-secondary {
   background: var(--mint);
-  color: var(--deep);
+  color: var(--primary-dark);
 }
 
 .ui-btn-ghost {
   background: transparent;
-  color: var(--emerald);
+  color: var(--primary);
 }
 
 .ui-btn:active {
@@ -103,7 +111,7 @@
 }
 
 .ui-btn:focus-visible {
-  outline: 3px solid var(--deep);
+  outline: 3px solid var(--primary-dark);
   outline-offset: 2px;
 }
 
@@ -120,18 +128,18 @@
 }
 
 .ui-badge-garde {
-  background: var(--deep);
-  color: var(--on-deep);
+  background: var(--primary-dark);
+  color: var(--on-primary-dark);
 }
 
 .ui-badge-open {
   background: var(--mint);
-  color: var(--emerald);
+  color: var(--primary);
 }
 
 .ui-badge-closed {
   background: var(--tonal);
-  color: var(--muted);
+  color: var(--text-secondary);
 }
 
 .ui-badge-warning {
@@ -149,14 +157,14 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  color: var(--ink);
+  color: var(--text-primary);
   font: inherit;
   font-size: var(--text-base);
   padding: 0 var(--space-4);
 }
 
 .ui-field::placeholder {
-  color: var(--muted);
+  color: var(--text-secondary);
   opacity: 1;
 }
 
@@ -165,7 +173,7 @@
   height: 44px;
   border-radius: var(--radius-sm);
   background: var(--mint);
-  color: var(--emerald);
+  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -33,9 +33,9 @@ const FALLBACK_PLACES: IndexedPlace[] = [
   { i: 6, n: "Hôpital de Tivaouane", k: "ho", q: "Route de Thiès", t: "77 000 00 05", x: 82, y: 68, d: "2,8 km", s: "Urgences, hospitalisation, maternité", o: null, c: null, a: true, lat: 14.9445, lng: -16.8095 },
 ];
 const FALLBACK_ANNOUNCEMENTS: Announcement[] = [
-  { id: 1, i: 5, tag: "Vaccination", t: "Vaccination gratuite des enfants", x: "Chaque mercredi, de 8h à 12h.", c1: "#18B07A", c2: "#0B7A53", icon: "shield" },
-  { id: 2, i: 1, tag: "Dépistage", t: "Test de glycémie gratuit", x: "Ce samedi, de 9h à 13h, sans rendez-vous.", c1: "#27AFC4", c2: "#10667F", icon: "flask" },
-  { id: 3, i: 6, tag: "Don du sang", t: "Collecte de sang à l'hôpital", x: "Jeudi prochain, de 9h à 15h.", c1: "#EE6049", c2: "#B82E1B", icon: "drop" },
+  { id: 1, i: 5, tag: "Vaccination", t: "Vaccination gratuite des enfants", x: "Chaque mercredi, de 8h à 12h.", c1: "#087F5B", c2: "#064E4A", icon: "shield" },
+  { id: 2, i: 1, tag: "Dépistage", t: "Test de glycémie gratuit", x: "Ce samedi, de 9h à 13h, sans rendez-vous.", c1: "#DDF5EC", c2: "#064E4A", icon: "flask" },
+  { id: 3, i: 6, tag: "Don du sang", t: "Collecte de sang à l'hôpital", x: "Jeudi prochain, de 9h à 15h.", c1: "#F0B45A", c2: "#B82E1B", icon: "drop" },
 ];
 const EMPTY: Bootstrap = { places: FALLBACK_PLACES, announcements: FALLBACK_ANNOUNCEMENTS, gardes: [1, 2, 3, 4, 1, 2, 3] };
 

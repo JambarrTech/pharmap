@@ -22,7 +22,7 @@ function Tracer({ points }: { points: LatLng[] }) {
       el.style.strokeDashoffset = "";
     };
   }, [points]);
-  return <Polyline ref={ref} positions={points} pathOptions={{ color: HEX.emerald, weight: 5, lineCap: "round", lineJoin: "round" }} />;
+  return <Polyline ref={ref} positions={points} pathOptions={{ color: HEX.primary, weight: 5, lineCap: "round", lineJoin: "round" }} />;
 }
 
 export default function ItineraireLayer({ itin, depart }: { itin: Itineraire | null; depart: LatLng | null }) {
@@ -39,7 +39,7 @@ export default function ItineraireLayer({ itin, depart }: { itin: Itineraire | n
     <>
       <Tracer points={itin.points} />
       {depart && (
-        <CircleMarker center={depart} radius={8} pathOptions={{ color: HEX.surface, weight: 3, fillColor: HEX.emerald, fillOpacity: 1 }} />
+        <CircleMarker center={depart} radius={8} pathOptions={{ color: HEX.surface, weight: 3, fillColor: HEX.primary, fillOpacity: 1 }} />
       )}
     </>
   );

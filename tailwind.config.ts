@@ -10,7 +10,7 @@ const config: Config = {
         pm: {
           green: "var(--emerald)",
           forest: "var(--deep)",
-          vivid: "#087F5B",
+          vivid: "var(--primary)",
           mint: "var(--mint)",
           ink: "var(--ink)",
           muted: "var(--muted)",

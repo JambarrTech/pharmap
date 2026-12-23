@@ -7,11 +7,11 @@ import { FILTER_CHIPS, URGENCE_NUMBERS } from "@/lib/data";
 import { Skeleton, SkeletonRow, LoadingRegion, SkeletonRetry } from "./Skeleton";
 import { T } from "@/lib/design";
 
-const GREEN = T.emerald;
+const GREEN = T.primary;
 const sectionTitle: CSSProperties = {
   fontSize: 13,
   fontWeight: 700,
-  color: T.muted,
+  color: T.textSecondary,
   margin: "26px 0 10px",
   fontFamily: "Manrope, sans-serif",
 };
@@ -55,7 +55,7 @@ function Shortcuts() {
               {c.icon}
             </Icon>
           </span>
-          <span style={{ fontSize: 12, fontWeight: 700, color: T.ink, lineHeight: 1.2 }}>{c.label}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: T.textPrimary, lineHeight: 1.2 }}>{c.label}</span>
         </div>
       ))}
     </div>
@@ -96,7 +96,7 @@ function UrgencyBanner() {
               minWidth: 0,
             }}
           >
-            <span style={{ fontSize: 12, fontWeight: 600, color: T.muted, lineHeight: 1.2 }}>{item.name}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: T.textSecondary, lineHeight: 1.2 }}>{item.name}</span>
             <span style={{ fontSize: 24, fontWeight: 800, color: T.danger, letterSpacing: "-0.5px", lineHeight: 1.1 }}>{item.num}</span>
           </a>
         ))}
@@ -275,7 +275,7 @@ export function MapSkeleton({ veil = true, sheetOnly = false }: { veil?: boolean
         <LoadingRegion id="mtop" label="Chargement de la carte…">
           <label className="search">
             <span className="sbtn">
-              <Icon color={T.white} size={18} strokeWidth={2} roundJoin={false}>
+              <Icon color={T.surface} size={18} strokeWidth={2} roundJoin={false}>
                 {PATH_SEARCH}
               </Icon>
             </span>

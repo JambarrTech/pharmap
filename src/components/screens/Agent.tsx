@@ -121,7 +121,7 @@ export default function Agent({ visit }: { visit: number }) {
             height="18"
             viewBox="0 0 24 24"
             fill="none"
-            stroke={T.white}
+            stroke={T.surface}
             strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"

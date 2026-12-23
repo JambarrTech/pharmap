@@ -8,7 +8,7 @@ type Props = {
   className?: string;
 };
 
-export default function Pin({ selected = false, face = HEX.emerald, edge = HEX.deep, className = "" }: Props) {
+export default function Pin({ selected = false, face = HEX.primary, edge = HEX.primaryDark, className = "" }: Props) {
   return (
     <span className={"ui-pin" + (selected ? " sel" : "") + (className ? " " + className : "")} aria-hidden="true">
       <PinSvg selected={selected} face={face} edge={edge} />

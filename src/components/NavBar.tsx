@@ -29,7 +29,7 @@ export default function NavBar({ tab, onSelect }: { tab: TabId; onSelect: (s: Sc
                   <Awa size={28} />
                 </span>
               ) : (
-                <Icon color={on ? T.emerald : T.muted}>{TAB_ICONS[id]}</Icon>
+                <Icon color={on ? T.primary : T.textSecondary}>{TAB_ICONS[id]}</Icon>
               )}
             </span>
             {label}
