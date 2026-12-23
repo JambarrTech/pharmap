@@ -13,7 +13,6 @@ import { Icon, PATH_SEARCH } from "../ui/icons";
 import { FILTER_CHIPS, KL } from "@/lib/data";
 import { distanceMeters, filterPlaces } from "@/lib/utils";
 import { useItineraire } from "@/lib/useItineraire";
-import { T } from "@/lib/design";
 
 function fmtDist(m: number): string {
   if (m < 1000) return Math.round(m) + " m";
@@ -156,7 +155,7 @@ export default function MapScreen() {
       <div id="mtop">
         <label className="search">
           <span className="sbtn">
-            <Icon color={T.surface} size={18} strokeWidth={2} roundJoin={false}>
+            <Icon color="#fff" size={18} strokeWidth={2} roundJoin={false}>
               {PATH_SEARCH}
             </Icon>
           </span>

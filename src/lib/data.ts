@@ -1,13 +1,12 @@
 import type { Kind } from "./types";
-import { HEX } from "./design";
 
 export const KL: Record<Kind, string> = { ph: "Pharmacie", cs: "Centre de santé", ho: "Hôpital" };
 
 /** couleur de l'épingle (face) */
-export const KC: Record<Kind, string> = { ph: HEX.primary, cs: HEX.danger, ho: HEX.danger };
+export const KC: Record<Kind, string> = { ph: "#0FA66B", cs: "#E8432E", ho: "#E8432E" };
 
 /** couleur de l'épingle (épaisseur / ombre) */
-export const KD: Record<Kind, string> = { ph: HEX.primaryDark, cs: HEX.danger, ho: HEX.danger };
+export const KD: Record<Kind, string> = { ph: "#087A50", cs: "#B52E1C", ho: "#B52E1C" };
 
 /** horaires affichés fiche */
 export const HR: Record<Kind, string> = { ph: "8h – 22h", cs: "8h – 17h", ho: "Ouvert 24h/24" };

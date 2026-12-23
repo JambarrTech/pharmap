@@ -33,9 +33,9 @@ export async function main() {
 
   await prisma.announcement.createMany({
     data: [
-      { placeId: idByName("Centre de santé [Nom]"), tag: "Vaccination", title: "Vaccination gratuite des enfants", detail: "Chaque mercredi, de 8h à 12h.", color1: "#087F5B", color2: "#064E4A", icon: "SHIELD", active: true },
-      { placeId: idByName("Pharmacie du Centre"), tag: "Dépistage", title: "Test de glycémie gratuit", detail: "Ce samedi, de 9h à 13h, sans rendez-vous.", color1: "#087F5B", color2: "#064E4A", icon: "FLASK", active: true },
-      { placeId: idByName("Hôpital de Tivaouane"), tag: "Don du sang", title: "Collecte de sang à l'hôpital", detail: "Jeudi prochain, de 9h à 15h.", color1: "#F0B45A", color2: "#B82E1B", icon: "DROP", active: true },
+      { placeId: idByName("Centre de santé [Nom]"), tag: "Vaccination", title: "Vaccination gratuite des enfants", detail: "Chaque mercredi, de 8h à 12h.", color1: "#18B07A", color2: "#0B7A53", icon: "SHIELD", active: true },
+      { placeId: idByName("Pharmacie du Centre"), tag: "Dépistage", title: "Test de glycémie gratuit", detail: "Ce samedi, de 9h à 13h, sans rendez-vous.", color1: "#27AFC4", color2: "#10667F", icon: "FLASK", active: true },
+      { placeId: idByName("Hôpital de Tivaouane"), tag: "Don du sang", title: "Collecte de sang à l'hôpital", detail: "Jeudi prochain, de 9h à 15h.", color1: "#EE6049", color2: "#B82E1B", icon: "DROP", active: true },
     ],
   });
 

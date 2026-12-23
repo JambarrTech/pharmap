@@ -1,5 +1,5 @@
 ﻿/* PharMap — service worker : coquille, pages et données en secours hors-ligne. */
-const V = "pharmap-v4";
+const V = "pharmap-v3";
 const SHELL = [
   "/offline",
   "/icons/icon-192.png",
@@ -44,11 +44,7 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  if (u.pathname.startsWith("/_next/static/")) {
-    e.respondWith(fetch(r).then((res) => { if (res.ok) put(r, res); return res; }).catch(() => caches.match(r)));
-    return;
-  }
-  if (u.pathname.startsWith("/icons/") || u.pathname.startsWith("/onboarding/")) {
+  if (u.pathname.startsWith("/_next/static/") || u.pathname.startsWith("/icons/") || u.pathname.startsWith("/onboarding/")) {
     e.respondWith(caches.match(r).then((m) => m || fetch(r).then((res) => { put(r, res); return res; })));
     return;
   }

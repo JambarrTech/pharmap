@@ -3,9 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../AppContext";
 import { Awa } from "../ui/icons";
-import ChatBubble from "../ui/ChatBubble";
 import { SUG } from "@/lib/data";
-import { T } from "@/lib/design";
 import { trackEvent } from "@/lib/events";
 
 /**
@@ -41,7 +39,7 @@ export default function Agent({ visit }: { visit: number }) {
             <div>
               <h1>Awa</h1>
               <div className="mu s14" style={{ marginTop: 2 }}>
-                Assistante santé de PharMap à Tivaouane
+                Assistante sant? de PharMap à Tivaouane
               </div>
             </div>
           </div>
@@ -52,13 +50,15 @@ export default function Agent({ visit }: { visit: number }) {
         <div id="msgs" aria-live="polite">
           {messages.map((m) =>
             m.kind === "user" ? (
-              <ChatBubble key={m.id} role="user">{m.text}</ChatBubble>
+              <div key={m.id} className="bu">
+                {m.text}
+              </div>
             ) : (
               <div key={m.id} className="ba">
                 <span className="av">
                   <Awa size={28} />
                 </span>
-                <ChatBubble role="bot">
+                <div className="bb">
                   {m.kind === "typing" ? (
                     <span className="typ">
                       <i></i>
@@ -90,7 +90,7 @@ export default function Agent({ visit }: { visit: number }) {
                       ) : null}
                     </>
                   )}
-                </ChatBubble>
+                </div>
               </div>
             ),
           )}
@@ -121,7 +121,7 @@ export default function Agent({ visit }: { visit: number }) {
             height="18"
             viewBox="0 0 24 24"
             fill="none"
-            stroke={T.surface}
+            stroke="#fff"
             strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"

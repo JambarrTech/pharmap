@@ -3,7 +3,6 @@ import { useEffect, useRef } from "react";
 import { CircleMarker, Polyline, useMap } from "react-leaflet";
 import type { Polyline as LeafletPolyline } from "leaflet";
 import type { Itineraire, LatLng } from "@/lib/itineraire";
-import { HEX } from "@/lib/design";
 
 function Tracer({ points }: { points: LatLng[] }) {
   const ref = useRef<LeafletPolyline>(null);
@@ -22,7 +21,7 @@ function Tracer({ points }: { points: LatLng[] }) {
       el.style.strokeDashoffset = "";
     };
   }, [points]);
-  return <Polyline ref={ref} positions={points} pathOptions={{ color: HEX.primary, weight: 5, lineCap: "round", lineJoin: "round" }} />;
+  return <Polyline ref={ref} positions={points} pathOptions={{ color: "#0B7A53", weight: 5, lineCap: "round", lineJoin: "round" }} />;
 }
 
 export default function ItineraireLayer({ itin, depart }: { itin: Itineraire | null; depart: LatLng | null }) {
@@ -39,7 +38,7 @@ export default function ItineraireLayer({ itin, depart }: { itin: Itineraire | n
     <>
       <Tracer points={itin.points} />
       {depart && (
-        <CircleMarker center={depart} radius={8} pathOptions={{ color: HEX.surface, weight: 3, fillColor: HEX.primary, fillOpacity: 1 }} />
+        <CircleMarker center={depart} radius={8} pathOptions={{ color: "#fff", weight: 3, fillColor: "#1A73E8", fillOpacity: 1 }} />
       )}
     </>
   );

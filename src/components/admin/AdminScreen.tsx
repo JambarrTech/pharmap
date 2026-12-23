@@ -32,8 +32,8 @@ const emptyAnnouncement = {
   tag: "",
   title: "",
   detail: "",
-  color1: "#087F5B",
-  color2: "#064E4A",
+  color1: "#18B07A",
+  color2: "#0B7A53",
   icon: "shield" as Announcement["icon"],
   active: true,
 };
@@ -191,7 +191,7 @@ export default function AdminScreen({ tab }: { tab: Tab }) {
                         <div style={S.rowTitle}>{dayLabel(g.date)}{i === 0 ? " (aujourd’hui)" : ""}</div>
                         <div style={S.rowSub}>{g.placeName ?? "Aucune garde définie"}</div>
                       </div>
-                      <span style={{ ...S.pill, background: g.placeName ? "var(--mint)" : "var(--danger-soft)", color: g.placeName ? "var(--primary-dark)" : "var(--danger)" }}>{g.placeName ? "Définie" : "Manquante"}</span>
+                      <span style={{ ...S.pill, background: g.placeName ? "#DDF3E8" : "#FDEBE7", color: g.placeName ? "#0A5A3D" : "#A02614" }}>{g.placeName ? "Définie" : "Manquante"}</span>
                     </div>
                   ))}
                 </div>
@@ -231,7 +231,7 @@ export default function AdminScreen({ tab }: { tab: Tab }) {
                 </div>
               ))}
             </div>
-            {pharmacies.length === 0 && <p style={{ marginTop: 12, color: "var(--danger)", fontSize: 13, fontWeight: 600 }}>Aucune pharmacie active. Ajoute d’abord une pharmacie dans l’onglet Lieux.</p>}
+            {pharmacies.length === 0 && <p style={{ marginTop: 12, color: "#A02614", fontSize: 13, fontWeight: 600 }}>Aucune pharmacie active. Ajoute d’abord une pharmacie dans l’onglet Lieux.</p>}
           </div>
         )}
 
@@ -284,7 +284,7 @@ export default function AdminScreen({ tab }: { tab: Tab }) {
                 {filteredPlaces.map((p) => (
                   <div key={p.i} style={S.row}>
                     <div style={{ minWidth: 0 }}>
-                      <div style={S.rowTitle}>{p.n} <span style={{ ...S.pill, marginLeft: 6, background: p.active === false ? "var(--danger-soft)" : "var(--mint)", color: p.active === false ? "var(--danger)" : "var(--primary-dark)" }}>{p.active === false ? "Inactif" : "Actif"}</span></div>
+                      <div style={S.rowTitle}>{p.n} <span style={{ ...S.pill, marginLeft: 6, background: p.active === false ? "#FDEBE7" : "#DDF3E8", color: p.active === false ? "#A02614" : "#0A5A3D" }}>{p.active === false ? "Inactif" : "Actif"}</span></div>
                       <div style={S.rowSub}>{KL[p.k]} · {p.q} · {p.t}</div>
                     </div>
                     <div style={{ display: "flex", gap: 6, flex: "none", flexWrap: "wrap" }}>
@@ -338,7 +338,7 @@ export default function AdminScreen({ tab }: { tab: Tab }) {
                   return (
                     <div key={a.id} style={S.row}>
                       <div style={{ minWidth: 0 }}>
-                        <div style={S.rowTitle}>{a.t} <span style={{ ...S.pill, marginLeft: 6, background: a.active === false ? "var(--danger-soft)" : "var(--mint)", color: a.active === false ? "var(--danger)" : "var(--primary-dark)" }}>{a.active === false ? "Inactive" : "Active"}</span></div>
+                        <div style={S.rowTitle}>{a.t} <span style={{ ...S.pill, marginLeft: 6, background: a.active === false ? "#FDEBE7" : "#DDF3E8", color: a.active === false ? "#A02614" : "#0A5A3D" }}>{a.active === false ? "Inactive" : "Active"}</span></div>
                         <div style={S.rowSub}>{a.tag} · {pl?.n ?? "Lieu inconnu"}</div>
                       </div>
                       <div style={{ display: "flex", gap: 6, flex: "none", flexWrap: "wrap" }}>
@@ -354,7 +354,7 @@ export default function AdminScreen({ tab }: { tab: Tab }) {
           </div>
         )}
 
-      {(msg || err) && <div role="status" style={{ ...S.toast, background: err ? "var(--danger)" : "var(--primary-dark)" }}>{err || msg}</div>}
+      {(msg || err) && <div role="status" style={{ ...S.toast, background: err ? "#B82E1B" : "#0A4D3A" }}>{err || msg}</div>}
     </>
   );
 }
@@ -365,8 +365,8 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function Action({ title, desc, href }: { title: string; desc: string; href: string }) {
   return (
     <Link href={href} style={S.action}>
-      <div style={{ fontWeight: 800, fontSize: 14, color: "var(--text-primary)" }}>{title}</div>
-      <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 2 }}>{desc}</div>
+      <div style={{ fontWeight: 800, fontSize: 14, color: "#0D1F18" }}>{title}</div>
+      <div style={{ fontSize: 13, color: "#5B6B63", marginTop: 2 }}>{desc}</div>
     </Link>
   );
 }
@@ -374,29 +374,29 @@ function Action({ title, desc, href }: { title: string; desc: string; href: stri
 const S: Record<string, CSSProperties> = {
   top: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, marginBottom: 18, flexWrap: "wrap" },
   h1: { margin: "0 0 4px", fontSize: 32, fontWeight: 800, letterSpacing: "-1px", lineHeight: 1.1 },
-  sub: { margin: 0, color: "var(--text-secondary)", fontSize: 14 },
+  sub: { margin: 0, color: "#5B6B63", fontSize: 14 },
   h2: { margin: "0 0 14px", fontSize: 18, fontWeight: 800, letterSpacing: "-.3px" },
-  help: { margin: "-4px 0 14px", color: "var(--text-secondary)", fontSize: 13, lineHeight: 1.5 },
-  card: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 22, padding: 18, boxShadow: "0 3px 0 var(--border),0 10px 14px -8px rgba(6,78,74,.12)" },
+  help: { margin: "-4px 0 14px", color: "#5B6B63", fontSize: 13, lineHeight: 1.5 },
+  card: { background: "#fff", border: "1px solid #E4ECE8", borderRadius: 22, padding: 18, boxShadow: "0 3px 0 #D3E0D9,0 10px 14px -8px rgba(10,77,58,.12)" },
   stats: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, marginBottom: 16 },
-  stat: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 20, padding: 18, boxShadow: "0 3px 0 var(--border),0 10px 14px -8px rgba(6,78,74,.12)" },
-  statLabel: { fontSize: 13, fontWeight: 700, color: "var(--text-secondary)" },
-  statValue: { fontSize: 30, fontWeight: 800, color: "var(--text-primary)", marginTop: 8, lineHeight: 1.1, wordBreak: "break-word" },
-  statSub: { fontSize: 13, color: "var(--text-secondary)", marginTop: 6, lineHeight: 1.4 },
+  stat: { background: "#fff", border: "1px solid #E4ECE8", borderRadius: 20, padding: 18, boxShadow: "0 3px 0 #D3E0D9,0 10px 14px -8px rgba(10,77,58,.12)" },
+  statLabel: { fontSize: 13, fontWeight: 700, color: "#5B6B63" },
+  statValue: { fontSize: 30, fontWeight: 800, color: "#0D1F18", marginTop: 8, lineHeight: 1.1, wordBreak: "break-word" },
+  statSub: { fontSize: 13, color: "#5B6B63", marginTop: 6, lineHeight: 1.4 },
   grid2: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16, alignItems: "start" },
   grid2in: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10 },
-  label: { display: "block", fontSize: 13, fontWeight: 700, color: "var(--text-secondary)", marginBottom: 6 },
-  input: { width: "100%", minWidth: 0, padding: "11px 12px", border: "1px solid var(--border)", borderRadius: 12, font: "inherit", fontSize: 14, color: "var(--text-primary)", background: "var(--surface)", boxSizing: "border-box" },
-  btnP: { height: 48, borderRadius: 14, border: 0, background: "var(--primary)", color: "var(--surface)", fontWeight: 800, padding: "0 18px", cursor: "pointer", font: "inherit", fontSize: 14 },
-  btnS: { height: 44, borderRadius: 12, border: "1px solid var(--border)", background: "var(--surface)", color: "var(--primary-dark)", fontWeight: 700, padding: "0 14px", cursor: "pointer", font: "inherit", fontSize: 14 },
+  label: { display: "block", fontSize: 13, fontWeight: 700, color: "#5B6B63", marginBottom: 6 },
+  input: { width: "100%", minWidth: 0, padding: "11px 12px", border: "1px solid #E4ECE8", borderRadius: 12, font: "inherit", fontSize: 14, color: "#0D1F18", background: "#fff", boxSizing: "border-box" },
+  btnP: { height: 48, borderRadius: 14, border: 0, background: "#0B7A53", color: "#fff", fontWeight: 800, padding: "0 18px", cursor: "pointer", font: "inherit", fontSize: 14 },
+  btnS: { height: 44, borderRadius: 12, border: "1px solid #E4ECE8", background: "#fff", color: "#0A4D3A", fontWeight: 700, padding: "0 14px", cursor: "pointer", font: "inherit", fontSize: 14 },
   pill: { display: "inline-flex", alignItems: "center", padding: "5px 10px", borderRadius: 999, fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" },
-  row: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--border)", flexWrap: "wrap" },
-  gardeRow: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--border)", flexWrap: "wrap" },
-  rowTitle: { fontWeight: 700, fontSize: 14, color: "var(--text-primary)", lineHeight: 1.35 },
-  rowSub: { fontSize: 13, color: "var(--text-secondary)", marginTop: 3, lineHeight: 1.4 },
-  action: { display: "block", width: "100%", textAlign: "left", padding: "14px 14px", borderRadius: 16, border: "1px solid var(--border)", background: "var(--background)", cursor: "pointer", font: "inherit", textDecoration: "none" },
-  authPop: { position: "absolute", right: 0, top: "calc(100% + 8px)", width: 280, maxWidth: "calc(100vw - 32px)", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 14, boxShadow: "0 14px 40px rgba(25,59,54,.18)", zIndex: 30 },
-  check: { display: "flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600, margin: "8px 0", color: "var(--text-primary)" },
-  empty: { color: "var(--text-secondary)", fontSize: 13 },
-  toast: { position: "fixed", left: "50%", bottom: 24, transform: "translateX(-50%)", color: "var(--surface)", padding: "12px 18px", borderRadius: 14, fontWeight: 700, fontSize: 14, boxShadow: "0 10px 24px rgba(6,78,74,.25)", zIndex: 50, maxWidth: "calc(100vw - 32px)", textAlign: "center" },
+  row: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid #E4ECE8", flexWrap: "wrap" },
+  gardeRow: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid #E4ECE8", flexWrap: "wrap" },
+  rowTitle: { fontWeight: 700, fontSize: 14, color: "#0D1F18", lineHeight: 1.35 },
+  rowSub: { fontSize: 13, color: "#5B6B63", marginTop: 3, lineHeight: 1.4 },
+  action: { display: "block", width: "100%", textAlign: "left", padding: "14px 14px", borderRadius: 16, border: "1px solid #E4ECE8", background: "#F9FCFA", cursor: "pointer", font: "inherit", textDecoration: "none" },
+  authPop: { position: "absolute", right: 0, top: "calc(100% + 8px)", width: 280, maxWidth: "calc(100vw - 32px)", background: "#fff", border: "1px solid #E4ECE8", borderRadius: 16, padding: 14, boxShadow: "0 14px 40px rgba(13,31,24,.18)", zIndex: 30 },
+  check: { display: "flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600, margin: "8px 0", color: "#0D1F18" },
+  empty: { color: "#5B6B63", fontSize: 13 },
+  toast: { position: "fixed", left: "50%", bottom: 24, transform: "translateX(-50%)", color: "#fff", padding: "12px 18px", borderRadius: 14, fontWeight: 700, fontSize: 14, boxShadow: "0 10px 24px rgba(10,77,58,.25)", zIndex: 50, maxWidth: "calc(100vw - 32px)", textAlign: "center" },
 };

@@ -5,13 +5,12 @@ import AppHeader from "./AppHeader";
 import { HeroCross, Icon, KIND_PATHS, PATH_CALENDAR, PATH_SEARCH, URGENCE_PATHS } from "./ui/icons";
 import { FILTER_CHIPS, URGENCE_NUMBERS } from "@/lib/data";
 import { Skeleton, SkeletonRow, LoadingRegion, SkeletonRetry } from "./Skeleton";
-import { T } from "@/lib/design";
 
-const GREEN = T.primary;
+const GREEN = "#0B7A53";
 const sectionTitle: CSSProperties = {
   fontSize: 13,
   fontWeight: 700,
-  color: T.textSecondary,
+  color: "#5B6B63",
   margin: "26px 0 10px",
   fontFamily: "Manrope, sans-serif",
 };
@@ -42,8 +41,8 @@ function Shortcuts() {
               width: "100%",
               maxWidth: 76,
               height: 64,
-              background: T.surface,
-              border: "1px solid var(--border)",
+              background: "#FFFFFF",
+              border: "1px solid #E4ECE8",
               borderRadius: 20,
               display: "flex",
               alignItems: "center",
@@ -55,7 +54,7 @@ function Shortcuts() {
               {c.icon}
             </Icon>
           </span>
-          <span style={{ fontSize: 12, fontWeight: 700, color: T.textPrimary, lineHeight: 1.2 }}>{c.label}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: "#0D1F18", lineHeight: 1.2 }}>{c.label}</span>
         </div>
       ))}
     </div>
@@ -70,8 +69,8 @@ function UrgencyBanner() {
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-          background: T.surface,
-          border: "1px solid var(--border)",
+          background: "#FFFFFF",
+          border: "1px solid #E4ECE8",
           borderRadius: 20,
           overflow: "hidden",
         }}
@@ -89,15 +88,15 @@ function UrgencyBanner() {
               alignItems: "center",
               justifyContent: "center",
               gap: 2,
-              borderLeft: idx > 0 ? "1px solid var(--border)" : "none",
+              borderLeft: idx > 0 ? "1px solid #E4ECE8" : "none",
               fontFamily: "Manrope, sans-serif",
               WebkitTapHighlightColor: "transparent",
               background: "transparent",
               minWidth: 0,
             }}
           >
-            <span style={{ fontSize: 12, fontWeight: 600, color: T.textSecondary, lineHeight: 1.2 }}>{item.name}</span>
-            <span style={{ fontSize: 24, fontWeight: 800, color: T.danger, letterSpacing: "-0.5px", lineHeight: 1.1 }}>{item.num}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "#5B6B63", lineHeight: 1.2 }}>{item.name}</span>
+            <span style={{ fontSize: 24, fontWeight: 800, color: "#B82E1B", letterSpacing: "-0.5px", lineHeight: 1.1 }}>{item.num}</span>
           </a>
         ))}
       </div>
@@ -111,7 +110,7 @@ function RealUrgencies() {
       {URGENCE_NUMBERS.map((n) => (
         <div key={n.num} className="day">
           <span className="ico3 red">
-            <Icon color={T.danger}>{URGENCE_PATHS[n.name]}</Icon>
+            <Icon color="#B82E1B">{URGENCE_PATHS[n.name]}</Icon>
           </span>
           <span className="t">
             <b>{n.name}</b>
@@ -220,7 +219,7 @@ export function FicheSkeleton({ onBack, onRetry, long }: { onBack: () => void; o
         <div className="mu s14" style={{ marginTop: 4 }}>
           <Skeleton style={{ width: "40%", height: 14 }} />
         </div>
-        <div className="chip" style={{ background: T.border }}>
+        <div className="chip" style={{ background: "#E4EEE8" }}>
           <Skeleton style={{ width: "46%", height: 24, borderRadius: 10 }} />
         </div>
         <div className="btns">
@@ -275,7 +274,7 @@ export function MapSkeleton({ veil = true, sheetOnly = false }: { veil?: boolean
         <LoadingRegion id="mtop" label="Chargement de la carte…">
           <label className="search">
             <span className="sbtn">
-              <Icon color={T.surface} size={18} strokeWidth={2} roundJoin={false}>
+              <Icon color="#fff" size={18} strokeWidth={2} roundJoin={false}>
                 {PATH_SEARCH}
               </Icon>
             </span>

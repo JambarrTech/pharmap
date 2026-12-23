@@ -7,7 +7,6 @@ import { UrgencesSkeleton } from "../ScreenSkeletons";
 import { useLongLoading, useSkeletonGate } from "../Skeleton";
 import { Icon, KIND_PATHS, URGENCE_PATHS } from "../ui/icons";
 import { KL, URGENCE_NUMBERS } from "@/lib/data";
-import { T } from "@/lib/design";
 
 export default function Urgences() {
   const { places, go, openF, loading, refresh } = useApp();
@@ -30,7 +29,7 @@ export default function Urgences() {
         {URGENCE_NUMBERS.map((n) => (
           <div key={n.num} className="day">
             <span className="ico3 red">
-              <Icon color={T.danger}>{URGENCE_PATHS[n.name]}</Icon>
+              <Icon color="#B82E1B">{URGENCE_PATHS[n.name]}</Icon>
             </span>
             <span className="t">
               <b>{n.name}</b>
@@ -48,7 +47,7 @@ export default function Urgences() {
           p.k === "ph" ? null : (
             <div key={p.i} className="day anim-enter" style={{ "--i": Math.min(idx, 6) } as CSSProperties}>
               <span className="ico3">
-                <Icon color={T.primary}>{KIND_PATHS[p.k]}</Icon>
+                <Icon color="#0B7A53">{KIND_PATHS[p.k]}</Icon>
               </span>
               <span className="t">
                 <b>{p.n}</b>
