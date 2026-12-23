@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+﻿import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import RegisterSW from "@/components/RegisterSW";
 import "./globals.css";
@@ -11,10 +11,11 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "PharMap – Santé près de toi",
+  title: "PharMap - Santé près de toi",
   description:
-    "Pharmacies de garde, centres de santé, hôpital et numéros d’urgence à Tivaouane.",
+    "Pharmacies de garde, centres de santé, hôpital et numéros d'urgence à Tivaouane.",
   applicationName: "PharMap",
+  manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "PharMap", statusBarStyle: "default" },
   formatDetection: { telephone: false },
   icons: {
