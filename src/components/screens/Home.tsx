@@ -7,6 +7,7 @@ import { useLongLoading, useSkeletonGate } from "../Skeleton";
 import AppHeader from "../AppHeader";
 import OfflineBanner from "../OfflineBanner";
 import ActionButtons from "../ui/ActionButtons";
+import AnnouncementCard from "../ui/AnnouncementCard";
 import { ANNOUNCEMENT_PATHS, HeroCross, Icon, KIND_PATHS, PATH_CALENDAR } from "../ui/icons";
 import { placeDistance, sortByProximity } from "@/lib/utils";
 
@@ -62,20 +63,17 @@ export default function Home() {
         {announcements.map((a) => {
           const place = places.find((x) => x.i === a.i);
           return (
-            <div key={a.i + a.tag} className="ad" style={{ "--c1": a.c1, "--c2": a.c2 } as CSSProperties}>
-              <span className="x2">
-                <Icon color="#fff" size={76}>
-                  {ANNOUNCEMENT_PATHS[a.icon]}
-                </Icon>
-              </span>
-              <span className="lab">{a.tag}</span>
-              <span className="t2">{a.t}</span>
-              <span className="p2">{a.x}</span>
-              <button type="button" className="cta" onClick={() => openF(a.i, "home")} aria-label={"Voir la fiche : " + (place?.n ?? "")}>
-                <span>{place?.n ?? "Voir le lieu"}</span>
-                <i aria-hidden="true">›</i>
-              </button>
-            </div>
+            <AnnouncementCard
+              key={a.i + a.tag}
+              tag={a.tag}
+              title={a.t}
+              description={a.x}
+              ctaLabel={place?.n ?? "Voir le lieu"}
+              onCta={() => openF(a.i, "home")}
+              color1={a.c1}
+              color2={a.c2}
+              icon={<Icon color="#fff" size={76}>{ANNOUNCEMENT_PATHS[a.icon]}</Icon>}
+            />
           );
         })}
       </div>

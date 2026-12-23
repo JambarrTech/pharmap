@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "../AppContext";
 import { Awa } from "../ui/icons";
+import ChatBubble from "../ui/ChatBubble";
 import { SUG } from "@/lib/data";
 import { trackEvent } from "@/lib/events";
 
@@ -50,15 +51,13 @@ export default function Agent({ visit }: { visit: number }) {
         <div id="msgs" aria-live="polite">
           {messages.map((m) =>
             m.kind === "user" ? (
-              <div key={m.id} className="bu">
-                {m.text}
-              </div>
+              <ChatBubble key={m.id} role="user">{m.text}</ChatBubble>
             ) : (
               <div key={m.id} className="ba">
                 <span className="av">
                   <Awa size={28} />
                 </span>
-                <div className="bb">
+                <ChatBubble role="bot">
                   {m.kind === "typing" ? (
                     <span className="typ">
                       <i></i>
@@ -90,7 +89,7 @@ export default function Agent({ visit }: { visit: number }) {
                       ) : null}
                     </>
                   )}
-                </div>
+                </ChatBubble>
               </div>
             ),
           )}
