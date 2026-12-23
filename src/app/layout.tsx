@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   description:
     "Pharmacies de garde, centres de santé, hôpital et numéros d’urgence à Tivaouane.",
   applicationName: "PharMap",
+  manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "PharMap", statusBarStyle: "default" },
   formatDetection: { telephone: false },
   icons: {
@@ -29,6 +30,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: "#0A4D3A",
 };
 
@@ -37,6 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={manrope.variable}>
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="PharMap" />
         <link rel="preconnect" href="https://a.tile.openstreetmap.org" />
         <link rel="preconnect" href="https://b.tile.openstreetmap.org" />
         <link rel="preconnect" href="https://c.tile.openstreetmap.org" />
