@@ -163,7 +163,8 @@ function Shell({
 
   const [screen, setScreen] = useState<ScreenId>("home");
   const [prev, setPrev] = useState<ScreenId>("home");
-  const [navKey, setNavKey] = useState(0);
+  const [visited, setVisited] = useState<Set<ScreenId>>(() => new Set<ScreenId>(["home"]));
+  const [agentVisit, setAgentVisit] = useState(0);
 
   const [F, setF] = useState<Filter>("all");
   const [Q, setQ] = useState("");
@@ -178,9 +179,13 @@ function Shell({
   const toastTimer = useRef<number | undefined>(undefined);
 
   const go = useCallback((s: ScreenId, from?: ScreenId) => {
-    if (from) setPrev(from);
-    setScreen(s);
-    setNavKey((k) => k + 1);
+    setScreen((cur) => {
+      if (cur === s && !from) return cur;
+      if (from) setPrev(from);
+      setVisited((v) => (v.has(s) ? v : new Set(v).add(s)));
+      if (s === "agent") setAgentVisit((n) => n + 1);
+      return s;
+    });
   }, []);
 
   const openF = useCallback(
@@ -225,10 +230,13 @@ function Shell({
   }, [places, S, ficheId]);
 
   const sections = useRef<Partial<Record<ScreenId, HTMLElement | null>>>({});
+  const prevScreen = useRef<ScreenId>("home");
   useEffect(() => {
+    if (prevScreen.current === screen) return;
+    prevScreen.current = screen;
     const el = sections.current[screen];
-    if (el) el.scrollTop = 0;
-  }, [navKey, screen]);
+    if (el) el.scrollTo({ top: 0, behavior: "auto" });
+  }, [screen]);
 
   const ctx = useMemo<AppContextValue>(
     () => ({
@@ -267,19 +275,21 @@ function Shell({
       sections.current[id] = el;
     },
     className: "scr" + (screen === id ? " on" : ""),
+    "aria-hidden": screen !== id,
   });
+  const show = (id: ScreenId) => visited.has(id) || screen === id;
 
   return (
     <AppContext.Provider value={ctx}>
       <div className="phone app-shell">
-        <section {...section("home")}>{screen === "home" && <div className="fin"><Suspense fallback={<HomeSkeleton onSearch={() => undefined} />}><Home key={navKey} /></Suspense></div>}</section>
-        <section {...section("carte")}>{screen === "carte" && <div className="fin"><Suspense fallback={<MapSkeleton />}><MapScreen key={navKey} /></Suspense></div>}</section>
+        <section {...section("home")}>{show("home") && <Suspense fallback={<HomeSkeleton onSearch={() => undefined} />}><Home /></Suspense>}</section>
+        <section {...section("carte")}>{show("carte") && <Suspense fallback={<MapSkeleton />}><MapScreen /></Suspense>}</section>
         <section {...section("agent")}>
-          <Agent visit={screen === "agent" ? navKey : -1} />
+          <Agent visit={screen === "agent" ? agentVisit : -1} />
         </section>
-        <section {...section("gardes")}>{screen === "gardes" && <div className="fin"><Suspense fallback={<GardesSkeleton />}><Gardes key={navKey} /></Suspense></div>}</section>
-        <section {...section("urgences")}>{screen === "urgences" && <div className="fin"><Suspense fallback={<UrgencesSkeleton onBack={() => go("home")} />}><Urgences key={navKey} /></Suspense></div>}</section>
-        <section {...section("fiche")}>{screen === "fiche" && <div className="fin"><Suspense fallback={<FicheSkeleton onBack={() => go(prev)} />}><Fiche key={navKey} /></Suspense></div>}</section>
+        <section {...section("gardes")}>{show("gardes") && <Suspense fallback={<GardesSkeleton />}><Gardes /></Suspense>}</section>
+        <section {...section("urgences")}>{show("urgences") && <Suspense fallback={<UrgencesSkeleton onBack={() => go("home")} />}><Urgences /></Suspense>}</section>
+        <section {...section("fiche")}>{show("fiche") && <Suspense fallback={<FicheSkeleton onBack={() => go(prev)} />}><Fiche /></Suspense>}</section>
         <div id="toast" role="status" className={toastOn ? "on" : ""}>
           {toastText}
         </div>
