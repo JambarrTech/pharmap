@@ -30,11 +30,12 @@ function Row({ icon, label, value }: { icon: ReactNode; label: string; value: st
 }
 
 export default function Fiche() {
-  const { places, ficheId: i, prev, go, pos, loading, refresh } = useApp();
+  const { places, ficheId: i, prev, go, pos, loading, error, refresh } = useApp();
   const p = places.find((x) => x.i === i) ?? places[0];
   const long = useLongLoading(loading);
   const show = useSkeletonGate(loading);
-  if (show || !p) return <FicheSkeleton onBack={() => go(prev)} onRetry={refresh} long={long} />;
+  if ((show || loading) && !p) return <FicheSkeleton onBack={() => go(prev)} onRetry={refresh} long={long} />;
+  if (!p) return <><button type="button" className="back" onClick={() => go(prev)}>← Retour</button><div className="sk-slow" role="alert" style={{marginTop:20}}><span>{error ?? "Fiche indisponible."}</span><button type="button" onClick={() => void refresh()}>Réessayer</button></div></>;
 
   return (
     <>

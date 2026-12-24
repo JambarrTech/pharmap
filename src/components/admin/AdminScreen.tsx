@@ -51,6 +51,8 @@ export default function AdminScreen({ tab }: { tab: Tab }) {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [gardes, setGardes] = useState<GardeRow[]>([]);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadErr, setLoadErr] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
@@ -73,16 +75,27 @@ export default function AdminScreen({ tab }: { tab: Tab }) {
   const notify = (m: string) => { setMsg(m); setErr(""); window.setTimeout(() => setMsg(""), 2800); };
   const fail = (m: string) => { setErr(m); setMsg(""); window.setTimeout(() => setErr(""), 3500); };
 
+  const hasDataRef = useState({ current: false })[0] as { current: boolean };
   const load = useCallback(async () => {
-    const [p, a, g] = await Promise.all([
-      fetch("/api/places?all=1", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ places: [] })),
-      fetch("/api/announcements?all=1", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ announcements: [] })),
-      fetch("/api/gardes", { cache: "no-store" }).then((r) => r.json()).catch(() => ({ gardes: [] })),
-    ]);
-    setPlaces((p.places as IndexedPlace[]) ?? []);
-    setAnnouncements((a.announcements as Announcement[]) ?? []);
-    setGardes((g.gardes as GardeRow[]) ?? []);
-  }, []);
+    if (!hasDataRef.current) setLoading(true);
+    setLoadErr(null);
+    try {
+      const h = { "x-admin-password": pw };
+      const [p, a, g] = await Promise.all([
+        fetch("/api/places?all=1", { cache: "no-store", headers: h }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }),
+        fetch("/api/announcements?all=1", { cache: "no-store", headers: h }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }),
+        fetch("/api/gardes", { cache: "no-store", headers: h }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }),
+      ]);
+      setPlaces((p.places as IndexedPlace[]) ?? []);
+      setAnnouncements((a.announcements as Announcement[]) ?? []);
+      setGardes((g.gardes as GardeRow[]) ?? []);
+      hasDataRef.current = true;
+    } catch {
+      if (!hasDataRef.current) setLoadErr("Impossible de charger les données.");
+    } finally {
+      setLoading(false);
+    }
+  }, [pw]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (!aForm.placeId && places[0]) setAForm((f) => ({ ...f, placeId: places[0].i })); }, [places, aForm.placeId]);
@@ -169,6 +182,16 @@ export default function AdminScreen({ tab }: { tab: Tab }) {
           </details>
         </div>
       </div>
+
+        {loading && !places.length && !gardes.length && !announcements.length && (
+          <div style={S.card} role="status" aria-busy="true"><div style={S.empty}>Chargement…</div></div>
+        )}
+        {loadErr && !places.length && !gardes.length && (
+          <div style={{...S.card, display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, flexWrap:"wrap"}} role="alert">
+            <div style={{...S.empty, padding:0}}>{loadErr}</div>
+            <button type="button" style={S.btnS} onClick={() => void load()}>Réessayer</button>
+          </div>
+        )}
 
         {tab === "vue" && (
           <>

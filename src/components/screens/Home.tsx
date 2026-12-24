@@ -13,7 +13,7 @@ import { placeDistance, sortByProximity } from "@/lib/utils";
 const GREEN = "#0B7A53";
 
 export default function Home() {
-  const { places, announcements, G, go, openF, setF, setQ, pos, loading, refresh } = useApp();
+  const { places, announcements, G, go, openF, setF, setQ, pos, loading, error, refresh } = useApp();
   const p = places.find((x) => x.i === G[0]) ?? places[0];
   const [dot, setDot] = useState(0);
   const long = useLongLoading(loading);
@@ -32,7 +32,18 @@ export default function Home() {
     setDot(Math.round(el.scrollLeft / (first.offsetWidth + 12)));
   };
 
-  if (show || !p) return <HomeSkeleton onSearch={handleSearch} onRetry={refresh} long={long} />;
+  if ((show || loading) && !p) return <HomeSkeleton onSearch={handleSearch} onRetry={refresh} long={long} />;
+  if (!p) {
+    return (
+      <>
+        <div style={{ margin: "-26px -20px 0" }}><AppHeader onSearch={handleSearch} /></div>
+        <div className="sk-slow" role="alert" style={{ marginTop: 20 }}>
+          <span>{error ?? "Les données ne sont pas disponibles pour le moment."}</span>
+          <button type="button" onClick={() => void refresh()}>Réessayer</button>
+        </div>
+      </>
+    );
+  }
 
   const sectionTitle: CSSProperties = {
     fontSize: 13,

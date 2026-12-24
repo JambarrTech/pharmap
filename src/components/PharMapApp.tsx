@@ -74,11 +74,15 @@ function saveCacheAndReturnTime(d: Bootstrap): number {
 export default function PharMapApp({ initialBoot = null }: { initialBoot?: Bootstrap | null }) {
   const now = useNow();
   const [cache] = useState(() => (initialBoot ? null : loadCache()));
-  const [boot, setBoot] = useState<Bootstrap>(initialBoot ?? (cache ? bootFromCache(cache) : EMPTY));
+  const [boot, setBoot] = useState<Bootstrap | null>(initialBoot ?? (cache ? bootFromCache(cache) : null));
   const [cachedAt, setCachedAt] = useState<number | null>(cache?.savedAt ?? null);
   const [loading, setLoading] = useState(() => !initialBoot && !cache);
+  const [error, setError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const [pos, setPos] = useState<LatLng | null>(null);
+  const bootRef = useRef(boot);
+  bootRef.current = boot;
+  const reqRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (typeof navigator === "undefined") return;
@@ -92,36 +96,56 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
     };
   }, []);
 
-  const load = useCallback(async () => {
-    if (typeof navigator !== "undefined" && !navigator.onLine) return;
+  const load = useCallback(async (silent = false) => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setOffline(true);
+      setLoading(false);
+      if (!bootRef.current) setError("Connexion indisponible. Vérifie ta connexion puis réessaie.");
+      return;
+    }
+    reqRef.current?.abort();
+    const ctrl = new AbortController();
+    reqRef.current = ctrl;
+    if (!silent) setLoading((v) => v || !bootRef.current);
     try {
-      const r = await fetch("/api/bootstrap", { cache: "no-store" });
+      const r = await fetch("/api/bootstrap", { cache: "no-store", signal: ctrl.signal });
       if (!r.ok) throw new Error("bootstrap " + r.status);
       const data = (await r.json()) as Bootstrap;
+      if (ctrl.signal.aborted) return;
       setBoot(data);
       setCachedAt(saveCacheAndReturnTime(data));
-    } catch {
-      // conserve les données déjà affichées ou le cache
+      setError(null);
+    } catch (e) {
+      if ((e as { name?: string })?.name === "AbortError") return;
+      if (!bootRef.current) setError("Impossible de charger les données pour le moment.");
     } finally {
-      setLoading(false);
+      if (reqRef.current === ctrl) {
+        reqRef.current = null;
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    if (initialBoot) setCachedAt(saveCacheAndReturnTime(initialBoot));
+    if (initialBoot) {
+      setCachedAt(saveCacheAndReturnTime(initialBoot));
+      setError(null);
+      setLoading(false);
+    }
   }, [initialBoot]);
 
   useEffect(() => {
     if (!initialBoot) void load();
-    const id = window.setInterval(load, 60_000);
-    const onFocus = () => load();
-    const onOnline = () => load();
+    const id = window.setInterval(() => void load(true), 60_000);
+    const onFocus = () => void load(true);
+    const onOnline = () => void load(true);
     window.addEventListener("focus", onFocus);
     window.addEventListener("online", onOnline);
     return () => {
       window.clearInterval(id);
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("online", onOnline);
+      reqRef.current?.abort();
     };
   }, [load, initialBoot]);
 
@@ -135,7 +159,7 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
     return () => navigator.geolocation.clearWatch(id);
   }, []);
 
-  return <Shell now={now} boot={boot} pos={pos} refresh={load} loading={loading} offline={offline} cachedAt={cachedAt} />;
+  return <Shell now={now} boot={boot} pos={pos} refresh={() => load()} loading={loading} error={error} offline={offline} cachedAt={cachedAt} />;
 }
 
 function Shell({
@@ -144,22 +168,24 @@ function Shell({
   pos,
   refresh,
   loading,
+  error,
   offline,
   cachedAt,
 }: {
   now: Date;
-  boot: Bootstrap;
+  boot: Bootstrap | null;
   pos: LatLng | null;
   refresh: () => Promise<void>;
   loading: boolean;
+  error: string | null;
   offline: boolean;
   cachedAt: number | null;
 }) {
   const H = now.getHours();
-  const places = boot.places;
-  const announcements = boot.announcements;
+  const places = boot?.places ?? [];
+  const announcements = boot?.announcements ?? [];
   const fallbackPh = places.find((p) => p.k === "ph")?.i ?? 0;
-  const G = boot.gardes.map((id) => id ?? fallbackPh);
+  const G = (boot?.gardes ?? []).map((id) => id ?? fallbackPh);
 
   const [screen, setScreen] = useState<ScreenId>("home");
   const [prev, setPrev] = useState<ScreenId>("home");
@@ -179,8 +205,10 @@ function Shell({
 
   const go = useCallback((s: ScreenId, from?: ScreenId) => {
     if (from) setPrev(from);
-    setScreen(s);
-    setNavKey((k) => k + 1);
+    setScreen((cur) => {
+      if (cur !== s) setNavKey((k) => k + 1);
+      return s;
+    });
   }, []);
 
   const openF = useCallback(
@@ -238,6 +266,7 @@ function Shell({
       H,
       pos,
       loading,
+      error,
       offline,
       cachedAt,
       refresh,
@@ -257,29 +286,45 @@ function Shell({
       messages,
       send,
     }),
-    [places, announcements, G, H, pos, refresh, loading, offline, cachedAt, toast, now, F, Q, S, prev, ficheId, go, openF, messages, send],
+    [places, announcements, G, H, pos, refresh, loading, error, offline, cachedAt, toast, now, F, Q, S, prev, ficheId, go, openF, messages, send],
   );
 
   const tab = tabOf(screen === "fiche" ? prev : screen);
+  const [visited, setVisited] = useState<Record<ScreenId, boolean>>({ home: true, carte: false, gardes: false, urgences: false, agent: false, fiche: false });
+  useEffect(() => { setVisited((v) => (v[screen] ? v : { ...v, [screen]: true })); }, [screen]);
+  const [agentVisit, setAgentVisit] = useState(-1);
+  useEffect(() => { if (screen === "agent") setAgentVisit((n) => n + 1); }, [screen, navKey]);
+
   const section = (id: ScreenId) => ({
     id,
     ref: (el: HTMLElement | null) => {
       sections.current[id] = el;
     },
     className: "scr" + (screen === id ? " on" : ""),
+    "aria-hidden": screen !== id || undefined,
   });
 
   return (
     <AppContext.Provider value={ctx}>
       <div className="phone app-shell">
-        <section {...section("home")}>{screen === "home" && <div className="fin"><Suspense fallback={<HomeSkeleton onSearch={() => undefined} />}><Home key={navKey} /></Suspense></div>}</section>
-        <section {...section("carte")}>{screen === "carte" && <div className="fin"><Suspense fallback={<MapSkeleton />}><MapScreen key={navKey} /></Suspense></div>}</section>
-        <section {...section("agent")}>
-          <Agent visit={screen === "agent" ? navKey : -1} />
+        <section {...section("home")}>
+          <Suspense fallback={<HomeSkeleton onSearch={() => undefined} />}><Home /></Suspense>
         </section>
-        <section {...section("gardes")}>{screen === "gardes" && <div className="fin"><Suspense fallback={<GardesSkeleton />}><Gardes key={navKey} /></Suspense></div>}</section>
-        <section {...section("urgences")}>{screen === "urgences" && <div className="fin"><Suspense fallback={<UrgencesSkeleton onBack={() => go("home")} />}><Urgences key={navKey} /></Suspense></div>}</section>
-        <section {...section("fiche")}>{screen === "fiche" && <div className="fin"><Suspense fallback={<FicheSkeleton onBack={() => go(prev)} />}><Fiche key={navKey} /></Suspense></div>}</section>
+        <section {...section("carte")}>
+          {visited.carte && <Suspense fallback={<MapSkeleton />}><MapScreen /></Suspense>}
+        </section>
+        <section {...section("agent")}>
+          <Agent visit={agentVisit} />
+        </section>
+        <section {...section("gardes")}>
+          {visited.gardes && <Suspense fallback={<GardesSkeleton />}><Gardes /></Suspense>}
+        </section>
+        <section {...section("urgences")}>
+          {visited.urgences && <Suspense fallback={<UrgencesSkeleton onBack={() => go("home")} />}><Urgences /></Suspense>}
+        </section>
+        <section {...section("fiche")}>
+          {visited.fiche && <Suspense fallback={<FicheSkeleton onBack={() => go(prev)} />}><Fiche /></Suspense>}
+        </section>
         <div id="toast" role="status" className={toastOn ? "on" : ""}>
           {toastText}
         </div>

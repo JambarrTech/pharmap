@@ -9,11 +9,12 @@ import { Icon, KIND_PATHS, URGENCE_PATHS } from "../ui/icons";
 import { KL, URGENCE_NUMBERS } from "@/lib/data";
 
 export default function Urgences() {
-  const { places, go, openF, loading, refresh } = useApp();
+  const { places, go, openF, loading, error, refresh } = useApp();
   const long = useLongLoading(loading);
   const show = useSkeletonGate(loading);
 
-  if (show) return <UrgencesSkeleton onBack={() => go("home")} onRetry={refresh} long={long} />;
+  if ((show || loading) && !places.length) return <UrgencesSkeleton onBack={() => go("home")} onRetry={refresh} long={long} />;
+
 
   return (
     <>

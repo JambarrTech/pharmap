@@ -11,16 +11,18 @@ export interface AppContextValue {
   G: number[];
   /** heure courante (0-23) */
   H: number;
-  /** position de l'utilisateur (géolocalisation), si autorisée */
+  /** position de l'utilisateur (gǸolocalisation), si autorisǸe */
   pos: LatLng | null;
   loading: boolean;
+  /** erreur de chargement des donnǸes (sans donnǸes disponibles) */
+  error: string | null;
   /** hors connexion (navigator.onLine === false) */
   offline: boolean;
-  /** horodatage des dernières données mises en cache */
+  /** horodatage des derni��res donnǸes mises en cache */
   cachedAt: number | null;
-  /** recharge les données depuis l'API */
+  /** recharge les donnǸes depuis l'API */
   refresh: () => Promise<void>;
-  /** message éphémère en bas de l'écran */
+  /** message ǸphǸm��re en bas de l'Ǹcran */
   notify: (m: string) => void;
 
   D: (i: number) => Date;

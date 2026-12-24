@@ -9,7 +9,7 @@ import ActionButtons from "../ui/ActionButtons";
 import { trackEvent } from "@/lib/events";
 
 export default function Gardes() {
-  const { places, G, D, dt, go, openF, loading, refresh } = useApp();
+  const { places, G, D, dt, go, openF, loading, error, refresh } = useApp();
   const p = places.find((x) => x.i === G[0]) ?? places[0];
   const long = useLongLoading(loading);
   const show = useSkeletonGate(loading);
@@ -17,7 +17,8 @@ export default function Gardes() {
     "PharMap - Pharmacies de garde de la semaine\n" +
     G.map((id, i) => dt(i) + " : " + (places.find((x) => x.i === id)?.n ?? "—")).join("\n");
 
-  if (show || !p) return <GardesSkeleton onRetry={refresh} long={long} />;
+  if ((show || loading) && !p) return <GardesSkeleton onRetry={refresh} long={long} />;
+  if (!p) return <><h1>Gardes</h1><div className="sk-slow" role="alert" style={{marginTop:20}}><span>{error ?? "Les gardes ne sont pas disponibles pour le moment."}</span><button type="button" onClick={() => void refresh()}>Réessayer</button></div></>;
 
   return (
     <>
