@@ -11,57 +11,46 @@ import Urgences from "./screens/Urgences";
 import NavBar from "./NavBar";
 import { FicheSkeleton, GardesSkeleton, HomeSkeleton, MapSkeleton, UrgencesSkeleton } from "./ScreenSkeletons";
 import { INITIAL_MESSAGES } from "@/lib/data";
-import { isoLocal, loadCache, saveCache, type Cache } from "@/lib/gardesCache";
+import { loadCache, saveCache, type Cache } from "@/lib/gardesCache";
 import type { Announcement, ChatAction, ChatMessage, Filter, IndexedPlace, ScreenId } from "@/lib/types";
-import { addDays, dayLabel, tabOf, type LatLng } from "@/lib/utils";
+import { addDaysIso, dakarDateKey, dakarHour, dayLabelIso, isoToLocalDate } from "@/lib/time";
+import { tabOf, type LatLng } from "@/lib/utils";
 
-function useNow() {
-  const [now, setNow] = useState<Date>(new Date());
+function useHour() {
+  const [hour, setHour] = useState<number>(() => dakarHour());
   useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    const id = window.setInterval(() => setHour(dakarHour()), 60_000);
     return () => window.clearInterval(id);
   }, []);
-  return now;
+  return hour;
 }
 
-const FALLBACK_PLACES: IndexedPlace[] = [
-  { i: 1, n: "Pharmacie du Centre", k: "ph", q: "Centre-ville", t: "77 000 00 00", x: 49, y: 42, d: "350 m", s: "Médicaments, conseils, tests rapides", o: 8, c: 22, a: false, lat: 14.9498, lng: -16.8175 },
-  { i: 2, n: "Pharmacie de la Gare", k: "ph", q: "Quartier de la Gare", t: "77 000 00 01", x: 22, y: 34, d: "1,2 km", s: "Médicaments, matériel médical", o: 8, c: 22, a: false, lat: 14.9525, lng: -16.824 },
-  { i: 3, n: "Pharmacie du Marché", k: "ph", q: "Marché central", t: "77 000 00 02", x: 74, y: 32, d: "900 m", s: "Médicaments, produits de soin", o: 8, c: 22, a: false, lat: 14.9482, lng: -16.8125 },
-  { i: 4, n: "Pharmacie des Baobabs", k: "ph", q: "Quartier Nord", t: "77 000 00 03", x: 62, y: 64, d: "2,1 km", s: "Médicaments, conseils", o: 8, c: 22, a: false, lat: 14.9565, lng: -16.815 },
-  { i: 5, n: "Centre de santé [Nom]", k: "cs", q: "Quartier [Nom]", t: "77 000 00 04", x: 20, y: 62, d: "1,6 km", s: "Consultations, vaccination, soins de base", o: 8, c: 17, a: false, lat: 14.954, lng: -16.828 },
-  { i: 6, n: "Hôpital de Tivaouane", k: "ho", q: "Route de Thiès", t: "77 000 00 05", x: 82, y: 68, d: "2,8 km", s: "Urgences, hospitalisation, maternité", o: null, c: null, a: true, lat: 14.9445, lng: -16.8095 },
-];
-const FALLBACK_ANNOUNCEMENTS: Announcement[] = [
-  { id: 1, i: 5, tag: "Vaccination", t: "Vaccination gratuite des enfants", x: "Chaque mercredi, de 8h à 12h.", c1: "#18B07A", c2: "#0B7A53", icon: "shield" },
-  { id: 2, i: 1, tag: "Dépistage", t: "Test de glycémie gratuit", x: "Ce samedi, de 9h à 13h, sans rendez-vous.", c1: "#27AFC4", c2: "#10667F", icon: "flask" },
-  { id: 3, i: 6, tag: "Don du sang", t: "Collecte de sang à l'hôpital", x: "Jeudi prochain, de 9h à 15h.", c1: "#EE6049", c2: "#B82E1B", icon: "drop" },
-];
-const EMPTY: Bootstrap = { places: FALLBACK_PLACES, announcements: FALLBACK_ANNOUNCEMENTS, gardes: [1, 2, 3, 4, 1, 2, 3] };
-
-export type Bootstrap = { places: IndexedPlace[]; announcements: Announcement[]; gardes: (number | null)[]; serverHour?: number };
+export type Bootstrap = {
+  places: IndexedPlace[];
+  announcements: Announcement[];
+  gardes: (number | null)[];
+  serverHour?: number;
+  serverDate?: string;
+};
 
 function bootFromCache(c: Cache): Bootstrap {
-  const today = new Date();
   return {
     places: c.structures,
     announcements: c.announcements ?? [],
-    gardes: Array.from({ length: 7 }, (_, i) => {
-      const d = isoLocal(addDays(today, i));
-      return c.gardes.find((g) => g.date === d)?.structureId ?? null;
-    }),
+    gardes: Array.from({ length: 7 }, (_, i) => c.gardes.find((g) => g.date === addDaysIso(dakarDateKey(), i))?.structureId ?? c.gardes[i]?.structureId ?? null),
+    serverDate: dakarDateKey(),
+    serverHour: dakarHour(),
   };
 }
 
 function cacheFromBoot(d: Bootstrap): Omit<Cache, "savedAt"> {
-  const today = new Date();
-  const fallback = d.places.find((p) => p.k === "ph")?.i ?? 0;
+  const base = d.serverDate ?? dakarDateKey();
   return {
     structures: d.places,
     announcements: d.announcements,
     gardes: Array.from({ length: 7 }, (_, i) => ({
-      date: isoLocal(addDays(today, i)),
-      structureId: d.gardes[i] ?? fallback,
+      date: addDaysIso(base, i),
+      structureId: d.gardes[i] ?? null,
     })),
   };
 }
@@ -72,11 +61,10 @@ function saveCacheAndReturnTime(d: Bootstrap): number {
 }
 
 export default function PharMapApp({ initialBoot = null }: { initialBoot?: Bootstrap | null }) {
-  const now = useNow();
-  const [cache] = useState(() => (initialBoot ? null : loadCache()));
-  const [boot, setBoot] = useState<Bootstrap | null>(initialBoot ?? (cache ? bootFromCache(cache) : null));
-  const [cachedAt, setCachedAt] = useState<number | null>(cache?.savedAt ?? null);
-  const [loading, setLoading] = useState(() => !initialBoot && !cache);
+  const hour = useHour();
+  const [boot, setBoot] = useState<Bootstrap | null>(initialBoot);
+  const [cachedAt, setCachedAt] = useState<number | null>(null);
+  const [loading, setLoading] = useState(() => !initialBoot);
   const [error, setError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const [pos, setPos] = useState<LatLng | null>(null);
@@ -131,6 +119,13 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
       setCachedAt(saveCacheAndReturnTime(initialBoot));
       setError(null);
       setLoading(false);
+      return;
+    }
+    const c = loadCache();
+    if (c) {
+      setBoot(bootFromCache(c));
+      setCachedAt(c.savedAt);
+      setLoading(false);
     }
   }, [initialBoot]);
 
@@ -159,11 +154,11 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
     return () => navigator.geolocation.clearWatch(id);
   }, []);
 
-  return <Shell now={now} boot={boot} pos={pos} refresh={() => load()} loading={loading} error={error} offline={offline} cachedAt={cachedAt} />;
+  return <Shell hour={hour} boot={boot} pos={pos} refresh={() => load()} loading={loading} error={error} offline={offline} cachedAt={cachedAt} />;
 }
 
 function Shell({
-  now,
+  hour,
   boot,
   pos,
   refresh,
@@ -172,7 +167,7 @@ function Shell({
   offline,
   cachedAt,
 }: {
-  now: Date;
+  hour: number;
   boot: Bootstrap | null;
   pos: LatLng | null;
   refresh: () => Promise<void>;
@@ -181,11 +176,11 @@ function Shell({
   offline: boolean;
   cachedAt: number | null;
 }) {
-  const H = now.getHours();
+  const H = boot?.serverHour ?? hour;
+  const base = boot?.serverDate ?? dakarDateKey();
   const places = boot?.places ?? [];
   const announcements = boot?.announcements ?? [];
-  const fallbackPh = places.find((p) => p.k === "ph")?.i ?? 0;
-  const G = (boot?.gardes ?? []).map((id) => id ?? fallbackPh);
+  const G = boot?.gardes ?? Array<(number | null)>(7).fill(null);
 
   const [screen, setScreen] = useState<ScreenId>("home");
   const [prev, setPrev] = useState<ScreenId>("home");
@@ -271,8 +266,8 @@ function Shell({
       cachedAt,
       refresh,
       notify: toast,
-      D: (i) => addDays(now, i),
-      dt: (i) => dayLabel(now, i),
+      D: (i) => isoToLocalDate(addDaysIso(base, i)),
+      dt: (i) => dayLabelIso(addDaysIso(base, i)),
       F,
       setF,
       Q,
@@ -286,7 +281,7 @@ function Shell({
       messages,
       send,
     }),
-    [places, announcements, G, H, pos, refresh, loading, error, offline, cachedAt, toast, now, F, Q, S, prev, ficheId, go, openF, messages, send],
+    [places, announcements, G, H, base, pos, refresh, loading, error, offline, cachedAt, toast, hour, F, Q, S, prev, ficheId, go, openF, messages, send],
   );
 
   const tab = tabOf(screen === "fiche" ? prev : screen);

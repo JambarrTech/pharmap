@@ -5,23 +5,17 @@
   "description": "PharMap – pharmacies de garde, centres de santé et urgences à Tivaouane (PWA).",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "db:generate": "prisma generate",
-    "db:push": "prisma db push",
-    "db:seed": "prisma db seed",
-    "db:studio": "prisma studio",
     "db:admin:generate": "drizzle-kit generate",
     "db:admin:migrate": "drizzle-kit migrate",
     "db:admin:push": "drizzle-kit push",
     "db:admin:seed": "tsx scripts/seed-admin.ts",
-    "db:admin:studio": "drizzle-kit studio",
-    "postinstall": "prisma generate"
+    "db:admin:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
-    "@prisma/client": "^6.19.3",
     "drizzle-orm": "^0.45.4",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.94.0",
@@ -39,12 +33,8 @@
     "autoprefixer": "^10.4.20",
     "drizzle-kit": "^0.31.11",
     "postcss": "^8.4.49",
-    "prisma": "^6.19.3",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.23.16",
     "typescript": "^5.7.2"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
   }
 }

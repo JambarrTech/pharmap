@@ -17,10 +17,11 @@ h3{font-size:13px;font-weight:700;color:var(--mu);letter-spacing:.2px;margin:26p
 .mu{color:var(--mu)}.s13{font-size:13px}.s14{font-size:14px}
 .top{display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:800;letter-spacing:-.6px}
-.logo b{color:var(--fo);font-weight:800}.logo em{font-style:normal;color:#0FA66B}
+.logo b{color:var(--fo);font-weight:800}.logo em{font-style:normal;color:#0A7A52}
 .loc{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:18px;height:36px;padding:0 12px;font-size:13px;font-weight:600}
 .search{margin-top:18px;height:52px;background:#fff;border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;gap:12px;padding:0 16px}
-.search input{border:0;outline:0;flex:1;font:inherit;font-size:15px;background:transparent;color:var(--ink);min-width:0}
+.search input{border:0;flex:1;font:inherit;font-size:15px;background:transparent;color:var(--ink);min-width:0}
+.search input:focus-visible,.cmp input:focus-visible,.admin-auth-input:focus-visible,.admin-auth-btn:focus-visible,.admin-nav-link:focus-visible,.admin-mobile-link:focus-visible,.tab:focus-visible,.btn:focus-visible,.f:focus-visible,.sl:focus-visible,.mb:focus-visible,.send:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #0A4D3A;outline-offset:2px}
 .hero{position:relative;overflow:hidden;margin-top:16px;background:linear-gradient(150deg,#0F8F63,#0A4D3A);border-radius:26px;padding:22px;color:#fff;box-shadow:0 12px 28px rgba(10,77,58,.25)}
 .hero .x{position:absolute;right:12px;top:10px}
 #home .hero .x{width:104px;height:104px;z-index:0;pointer-events:none}
@@ -30,7 +31,7 @@ h3{font-size:13px;font-weight:700;color:var(--mu);letter-spacing:.2px;margin:26p
 .lab:before{content:"";width:7px;height:7px;border-radius:4px;background:#7BEFB5}
 .hero h2{font-size:22px;font-weight:800;letter-spacing:-.5px;margin:16px 0 4px;max-width:200px;line-height:1.2}
 #home .hero h2{max-width:62%}
-.hero p{margin:0;font-size:13px;color:#CFEFDF}
+.hero p{margin:0;font-size:13px;color:#F2FBF7}
 #home .hero p{max-width:100%}
 @media(max-width:360px){#home .hero .x{width:84px;height:84px}#home .hero .lab{max-width:calc(100% - 92px)}}
 .btns{display:flex;gap:10px;margin-top:20px}
@@ -272,7 +273,7 @@ select{display:block;width:calc(100% - 32px);height:48px;margin:6px 16px 14px;bo
 .cmp{display:flex;align-items:center;gap:10px;height:56px;margin:0 20px calc(92px + env(safe-area-inset-bottom,0px));padding:0 8px 0 18px;background:#fff;border:1px solid #fff;border-radius:20px;
   box-shadow:0 3px 0 #C6DDD1,0 10px 16px -8px rgba(10,77,58,.22)}
 .cmp:focus-within{outline:3px solid var(--fo);outline-offset:2px}
-.cmp input{border:0;outline:0;flex:1;min-width:0;font:inherit;font-size:15px;background:transparent;color:var(--ink)}
+.cmp input{border:0;flex:1;min-width:0;font:inherit;font-size:15px;background:transparent;color:var(--ink)}
 .send{flex:none;width:40px;height:40px;border:0;border-radius:14px;background:linear-gradient(#14AA70,#0B7A53);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 #075C3F}
 .send:active{transform:translateY(2px);box-shadow:none}
 @media(prefers-reduced-motion:reduce){.typ i{animation:none}}

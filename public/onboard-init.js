@@ -1,0 +1,1 @@
+try{document.documentElement.dataset.onboard=localStorage.getItem("pharmap:onboarding:v1")?"done":"pending"}catch(e){document.documentElement.dataset.onboard="done"}

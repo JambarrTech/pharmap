@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { ageJours, isoLocal, loadCache, type Cache } from "@/lib/gardesCache";
+import { ageJours, CACHE_MAX_AGE_DAYS, isoLocal, loadCache, type Cache } from "@/lib/gardesCache";
 import { Icon, PATH_PHONE } from "@/components/ui/icons";
 import { tel } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ export default function OfflinePage() {
   const today = isoLocal();
   const gardeToday = cache?.gardes.find((g) => g.date === today);
   const todayStructure = cache?.structures.find((s) => s.i === gardeToday?.structureId);
-  const stale = !!cache && (age >= 3 || !gardeToday || !todayStructure);
+  const stale = !!cache && (age >= CACHE_MAX_AGE_DAYS || !gardeToday || !todayStructure);
   const semaine = [...(cache?.gardes ?? [])]
     .filter((g) => cache?.structures.some((s) => s.i === g.structureId))
     .sort((a, b) => a.date.localeCompare(b.date));

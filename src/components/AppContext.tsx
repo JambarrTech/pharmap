@@ -7,22 +7,14 @@ import type { Announcement, ChatMessage, Filter, IndexedPlace, ScreenId } from "
 export interface AppContextValue {
   places: IndexedPlace[];
   announcements: Announcement[];
-  /** ids des pharmacies de garde pour les 7 prochains jours (G[0] = aujourd'hui) */
-  G: number[];
-  /** heure courante (0-23) */
+  G: (number | null)[];
   H: number;
-  /** position de l'utilisateur (gǸolocalisation), si autorisǸe */
   pos: LatLng | null;
   loading: boolean;
-  /** erreur de chargement des donnǸes (sans donnǸes disponibles) */
   error: string | null;
-  /** hors connexion (navigator.onLine === false) */
   offline: boolean;
-  /** horodatage des derni��res donnǸes mises en cache */
   cachedAt: number | null;
-  /** recharge les donnǸes depuis l'API */
   refresh: () => Promise<void>;
-  /** message ǸphǸm��re en bas de l'Ǹcran */
   notify: (m: string) => void;
 
   D: (i: number) => Date;

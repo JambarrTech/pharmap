@@ -22,6 +22,8 @@ export interface Place {
   c: number | null;
   /** ouvert 24h/24 */
   a: boolean;
+  /** horaires par jour de la semaine (0=dimanche … 6=samedi), null = 24h/24 */
+  hours?: Record<number, [number, number] | null>;
   /** coordonnées réelles (si connues) */
   lat: number | null;
   lng: number | null;

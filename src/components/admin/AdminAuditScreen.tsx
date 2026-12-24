@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { useAdminAuth } from "./AdminAuth";
 
 type Entry = {
   id: number;
@@ -22,7 +21,6 @@ function pretty(v: unknown) {
 }
 
 export default function AdminAuditScreen() {
-  const { pw } = useAdminAuth();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [table, setTable] = useState("");
   const [q, setQ] = useState("");
@@ -37,16 +35,16 @@ export default function AdminAuditScreen() {
       const params = new URLSearchParams();
       if (applied.table) params.set("table", applied.table);
       if (applied.q) params.set("q", applied.q);
-      const res = await fetch("/api/admin/audit?" + params.toString(), { headers: { "x-admin-password": pw }, cache: "no-store" });
+      const res = await fetch("/api/admin/audit?" + params.toString(), { credentials: "include", cache: "no-store" });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error((body as { error?: string }).error === "unauthorized" ? "Mot de passe admin requis ou incorrect." : "Impossible de charger le journal.");
+      if (!res.ok) throw new Error((body as { error?: string }).error === "unauthorized" ? "Connexion admin requise." : "Impossible de charger le journal.");
       setEntries((body as { entries: Entry[] }).entries ?? []);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Erreur");
     } finally {
       setLoading(false);
     }
-  }, [applied, pw]);
+  }, [applied]);
 
   useEffect(() => { void load(); }, [load]);
 

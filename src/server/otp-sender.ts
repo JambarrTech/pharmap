@@ -68,14 +68,20 @@ class WhatsAppCloudSender implements OtpSender {
 }
 
 export function getOtpSender(): OtpSender {
-  switch (process.env.OTP_PROVIDER ?? "console") {
+  const provider = process.env.OTP_PROVIDER ?? "console";
+  switch (provider) {
     case "twilio":
       return new TwilioSmsSender();
     case "africas_talking":
       return new AfricasTalkingSmsSender();
     case "whatsapp":
       return new WhatsAppCloudSender();
-    default:
+    case "console":
+      if (process.env.NODE_ENV === "production") {
+        throw new Error("OTP_PROVIDER=console est interdit en production.");
+      }
       return new ConsoleOtpSender();
+    default:
+      throw new Error(`OTP_PROVIDER inconnu : ${provider}`);
   }
 }

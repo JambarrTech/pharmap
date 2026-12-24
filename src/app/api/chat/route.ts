@@ -1,19 +1,25 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
-import { placeToUi } from "@/lib/format";
-import { tel, maps, isOpen, placeDistance, sortByProximity, type LatLng } from "@/lib/utils";
+import { and, asc, eq } from "drizzle-orm";
+import { getDb, schema } from "@/server/db";
+import { placeToUi, type HoursMap } from "@/lib/format";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { getHoursMaps, placeFields } from "@/lib/queries";
+import { dakarDateKey, dakarHour, dayOfWeekIso } from "@/lib/time";
+import { isRecord, numIn, readJsonBody, strLen } from "@/lib/validate";
+import { isOpen, maps, placeDistance, sortByProximity, tel, type LatLng } from "@/lib/utils";
 import type { BotReply, IndexedPlace } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+const NO_STORE = { "Cache-Control": "no-store" };
 
-function startOfTodayUtc() {
-  const now = new Date();
-  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-}
-
-function reply(q: string, places: IndexedPlace[], G0: number | null, H: number, pos: LatLng | null): BotReply {
+function reply(q: string, places: IndexedPlace[], G0: number | null, H: number, day: number, pos: LatLng | null): BotReply {
   const t = q.toLowerCase();
   const byId = new Map(places.map((p) => [p.i, p]));
+  const hoursOf = (p: IndexedPlace) => p.hours?.[day] ?? null;
+  const hoursText = (p: IndexedPlace) => {
+    const h = hoursOf(p);
+    return h ? `ouverte de ${String(h[0]).padStart(2, "0")}h à ${String(h[1]).padStart(2, "0")}h` : "24h/24";
+  };
 
   if (/urgen|samu|pompier|police|secours|ambulance/.test(t)) {
     return {
@@ -30,7 +36,7 @@ function reply(q: string, places: IndexedPlace[], G0: number | null, H: number, 
     const p = G0 != null ? byId.get(G0) : null;
     if (!p) return { h: "Aucune pharmacie de garde n'est enregistrée pour aujourd'hui." };
     return {
-      h: `Aujourd'hui, la pharmacie de garde est ${p.n} (${p.q}), ouverte 24h/24.`,
+      h: `Aujourd'hui, la pharmacie de garde est ${p.n} (${p.q}), ${hoursText(p)}.`,
       b: [
         { l: "Appeler", u: tel(p.t) },
         { l: "Voir la fiche", f: p.i },
@@ -39,7 +45,7 @@ function reply(q: string, places: IndexedPlace[], G0: number | null, H: number, 
   }
 
   if (/ouvert|maintenant|ouvre/.test(t)) {
-    const L = places.filter((p) => isOpen(p, G0 != null ? [G0, ...Array(6).fill(G0)] : [0, 0, 0, 0, 0, 0, 0], H));
+    const L = places.filter((p) => isOpen(p, H, day));
     return {
       h: L.length ? "Ouverts en ce moment : " + L.map((p) => p.n).join(", ") + "." : "Aucun lieu ouvert en ce moment d'après les horaires connus.",
       b: L.slice(0, 3).map((p) => ({ l: p.n, f: p.i })),
@@ -51,7 +57,7 @@ function reply(q: string, places: IndexedPlace[], G0: number | null, H: number, 
     if (!p) return { h: "Aucun lieu trouvé." };
     const d = placeDistance(p, pos).text;
     return {
-      h: `Le plus proche est ${p.n}, à ${d}. ${isOpen(p, G0 != null ? [G0] : [0], H) ? "Il est ouvert en ce moment." : "Il est fermé en ce moment."}`,
+      h: `Le plus proche est ${p.n}, à ${d}. ${isOpen(p, H, day) ? "Il est ouvert en ce moment." : "Il est fermé en ce moment."}`,
       b: [
         { l: "Itinéraire", u: maps(p.n) },
         { l: "Voir la fiche", f: p.i },
@@ -63,7 +69,7 @@ function reply(q: string, places: IndexedPlace[], G0: number | null, H: number, 
     const p = places.find((x) => x.k === "ho");
     if (!p) return { h: "Aucun hôpital trouvé." };
     return {
-      h: `${p.n} est ouvert 24h/24 (${p.q}, à ${placeDistance(p, pos).text}).`,
+      h: `${p.n} (${p.q}, à ${placeDistance(p, pos).text}), ${hoursText(p)}.`,
       b: [
         { l: "Appeler", u: tel(p.t) },
         { l: "Voir la fiche", f: p.i },
@@ -75,16 +81,30 @@ function reply(q: string, places: IndexedPlace[], G0: number | null, H: number, 
 }
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => null) as { message?: string; pos?: LatLng | null } | null;
-  const message = (body?.message || "").trim();
-  if (!message) return NextResponse.json({ error: "message required" }, { status: 400 });
+  const lim = rateLimit(`chat:${clientIp(req)}`, 30, 60_000);
+  if (!lim.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(lim.retryAfter) } });
+  const body = await readJsonBody(req, 2048);
+  if (!isRecord(body) || !strLen(body.message, 1, 500)) {
+    return NextResponse.json({ error: "message required" }, { status: 400, headers: NO_STORE });
+  }
+  const message = (body.message as string).trim();
+  const pos = isRecord(body.pos) && numIn(body.pos.lat, -90, 90) && numIn(body.pos.lng, -180, 180)
+    ? { lat: body.pos.lat as number, lng: body.pos.lng as number }
+    : null;
 
-  const base = startOfTodayUtc();
-  const [places, garde] = await Promise.all([
-    prisma.place.findMany({ where: { active: true }, orderBy: { id: "asc" } }),
-    prisma.garde.findUnique({ where: { date: base } }),
+  const db = getDb();
+  const today = dakarDateKey();
+  const day = dayOfWeekIso(today);
+  const H = dakarHour();
+  const [places, hourRows, duty] = await Promise.all([
+    db.select(placeFields).from(schema.places).where(eq(schema.places.status, "published")).orderBy(asc(schema.places.id)),
+    getHoursMaps(),
+    db
+      .select({ placeId: schema.dutySchedule.placeId })
+      .from(schema.dutySchedule)
+      .where(and(eq(schema.dutySchedule.date, today), eq(schema.dutySchedule.status, "published")))
+      .limit(1),
   ]);
-  const H = new Date().getHours();
-  const uiPlaces = places.map(placeToUi);
-  return NextResponse.json({ reply: reply(message, uiPlaces, garde?.placeId ?? null, H, body?.pos ?? null) });
+  const uiPlaces: IndexedPlace[] = places.map((p) => placeToUi(p, (hourRows.get(p.id) ?? {}) as HoursMap, day));
+  return NextResponse.json({ reply: reply(message, uiPlaces, duty[0]?.placeId ?? null, H, day, pos) }, { headers: NO_STORE });
 }

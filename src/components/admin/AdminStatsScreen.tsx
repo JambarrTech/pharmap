@@ -12,7 +12,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useAdminAuth } from "./AdminAuth";
 
 type Row = { type: string; count: number };
 type Named = { name: string; count: number };
@@ -58,7 +57,6 @@ function Empty({ children }: { children: React.ReactNode }) {
 }
 
 export default function AdminStatsScreen() {
-  const { pw } = useAdminAuth();
   const [data, setData] = useState<Stats | null>(null);
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
@@ -67,16 +65,16 @@ export default function AdminStatsScreen() {
     setLoading(true);
     setErr("");
     try {
-      const res = await fetch("/api/admin/stats", { headers: { "x-admin-password": pw }, cache: "no-store" });
+      const res = await fetch("/api/admin/stats", { credentials: "include", cache: "no-store" });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error((body as { error?: string }).error === "unauthorized" ? "Mot de passe admin requis ou incorrect." : "Impossible de charger les statistiques.");
+      if (!res.ok) throw new Error((body as { error?: string }).error === "unauthorized" ? "Connexion admin requise." : "Impossible de charger les statistiques.");
       setData(body as Stats);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Erreur");
     } finally {
       setLoading(false);
     }
-  }, [pw]);
+  }, []);
 
   useEffect(() => { void load(); }, [load]);
 

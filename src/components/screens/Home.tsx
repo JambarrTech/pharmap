@@ -8,13 +8,13 @@ import AppHeader from "../AppHeader";
 import OfflineBanner from "../OfflineBanner";
 import ActionButtons from "../ui/ActionButtons";
 import { ANNOUNCEMENT_PATHS, HeroCross, Icon, KIND_PATHS, PATH_CALENDAR } from "../ui/icons";
-import { placeDistance, sortByProximity } from "@/lib/utils";
+import { hoursLabel, placeDistance, sortByProximity } from "@/lib/utils";
 
 const GREEN = "#0B7A53";
 
 export default function Home() {
   const { places, announcements, G, go, openF, setF, setQ, pos, loading, error, refresh } = useApp();
-  const p = places.find((x) => x.i === G[0]) ?? places[0];
+  const p = G[0] != null ? places.find((x) => x.i === G[0]) : undefined;
   const [dot, setDot] = useState(0);
   const long = useLongLoading(loading);
   const show = useSkeletonGate(loading);
@@ -32,8 +32,8 @@ export default function Home() {
     setDot(Math.round(el.scrollLeft / (first.offsetWidth + 12)));
   };
 
-  if ((show || loading) && !p) return <HomeSkeleton onSearch={handleSearch} onRetry={refresh} long={long} />;
-  if (!p) {
+  if ((show || loading) && !places.length) return <HomeSkeleton onSearch={handleSearch} onRetry={refresh} long={long} />;
+  if (!places.length) {
     return (
       <>
         <div style={{ margin: "-26px -20px 0" }}><AppHeader onSearch={handleSearch} /></div>
@@ -61,15 +61,26 @@ export default function Home() {
       <OfflineBanner />
 
       <div className="ann" id="car" onScroll={onCarouselScroll}>
-        <div className="hero">
-          <HeroCross className="cross-float" />
-          <div style={{ position: "relative", zIndex: 1 }}>
-            <span className="lab dot-pulse">De garde aujourd’hui</span>
-            <h2>{p.n}</h2>
-            <p>{p.q + " · Ouverte 24h/24"}</p>
-            <ActionButtons p={p} />
+        {p ? (
+          <div className="hero">
+            <HeroCross className="cross-float" />
+            <div style={{ position: "relative", zIndex: 1 }}>
+              <span className="lab dot-pulse">De garde aujourd’hui</span>
+              <h2>{p.n}</h2>
+              <p>{p.q + " · " + hoursLabel(p)}</p>
+              <ActionButtons p={p} />
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="hero">
+            <HeroCross className="cross-float" />
+            <div style={{ position: "relative", zIndex: 1 }}>
+              <span className="lab">De garde aujourd’hui</span>
+              <h2>Aucune garde publiée</h2>
+              <p>Consulte la liste des pharmacies et appelle en cas d’urgence.</p>
+            </div>
+          </div>
+        )}
         {announcements.map((a) => {
           const place = places.find((x) => x.i === a.i);
           return (
@@ -91,7 +102,7 @@ export default function Home() {
         })}
       </div>
       <div className="dots" aria-hidden="true">
-        {[0, ...announcements].map((_, i) => (
+        {[...(p ? [0] : []), ...announcements].map((_, i) => (
           <span key={i} className={i === dot ? "on" : ""} />
         ))}
       </div>

@@ -1,6 +1,11 @@
+import { dakarDateKey, dayOfWeekIso, dayLabelIso } from "./time";
 import type { ChipTone, Filter, IndexedPlace, ScreenId, TabId } from "./types";
 
-export const tel = (t: string) => "tel:+221" + t.replace(/\D/g, "");
+export const tel = (t: string) => {
+  const digits = t.replace(/\D/g, "");
+  if (digits.startsWith("221")) return "tel:+" + digits;
+  return "tel:+221" + digits;
+};
 
 export const maps = (n: string) =>
   "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(n + " Tivaouane");
@@ -38,7 +43,8 @@ export function placeDistance(p: IndexedPlace, pos: LatLng | null): { text: stri
     const m = distanceMeters(pos, { lat: p.lat, lng: p.lng });
     return { text: formatDistance(m), m };
   }
-  return { text: p.d, m: meters(p.d) };
+  const m = p.distanceM ?? meters(p.d);
+  return { text: p.d, m };
 }
 
 /** Trie des lieux du plus proche au plus loin. */
@@ -48,37 +54,62 @@ export function sortByProximity(places: IndexedPlace[], pos: LatLng | null): Ind
 
 export const addDays = (now: Date, i: number) => new Date(now.getTime() + i * 864e5);
 
-export const dayLabel = (now: Date, i: number) =>
-  addDays(now, i).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+export const dayLabel = (_now: Date, i: number) => dayLabelIso(addDaysIsoFromNow(i));
 
-/** Plage d'ouverture effective d'un lieu (null = toujours ouvert). */
-export function openRange(p: IndexedPlace): [number, number] | null {
-  if (p.a) return null;
-  if (p.o != null && p.c != null) return [p.o, p.c];
-  return p.k === "ph" ? [8, 22] : p.k === "cs" ? [8, 17] : null;
+function addDaysIsoFromNow(i: number): string {
+  const iso = dakarDateKey();
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + i);
+  return d.toISOString().slice(0, 10);
 }
 
-export function hoursLabel(p: IndexedPlace): string {
-  const r = openRange(p);
-  return r ? `${r[0]}h – ${r[1]}h` : "Ouvert 24h/24";
+/** Plage d'ouverture d'un lieu pour un jour donné (null = 24h/24). Heure de fin <= heure de début = nuit. */
+export function openRange(p: IndexedPlace, day?: number): [number, number] | null {
+  const today = dayOfWeekIso(dakarDateKey());
+  const d = day ?? today;
+  if (p.hours && Object.prototype.hasOwnProperty.call(p.hours, d)) return p.hours[d];
+  if (d === today) {
+    if (p.a) return null;
+    if (p.o != null && p.c != null) return [p.o, p.c];
+  }
+  return p.k === "ho" ? null : p.k === "ph" ? [8, 22] : [8, 17];
 }
 
-export function chipState(p: IndexedPlace, G: number[], H: number): { tone: ChipTone; text: string } {
-  if (G[0] === p.i) return { tone: "gd", text: "De garde · 24h/24" };
-  const r = openRange(p);
-  if (!r) return { tone: "ok", text: "Ouvert 24h/24" };
-  if (H >= r[0] && H < r[1]) return { tone: "ok", text: "Ouvert · jusqu'à " + r[1] + "h" };
-  return { tone: "no", text: "Fermé · ouvre à " + r[0] + "h" };
+export function hoursLabel(p: IndexedPlace, day?: number): string {
+  const r = openRange(p, day);
+  if (!r) return "Ouvert 24h/24";
+  if (r[1] <= r[0]) return `${r[0]}h – ${r[1]}h (+1)`;
+  return `${r[0]}h – ${r[1]}h`;
 }
 
-export const isOpen = (p: IndexedPlace, G: number[], H: number) => {
-  if (G[0] === p.i) return true;
-  const r = openRange(p);
+export function isOpenAt(p: IndexedPlace, H: number, day = dayOfWeekIso(dakarDateKey())): boolean {
+  const r = openRange(p, day);
   if (!r) return true;
-  return H >= r[0] && H < r[1];
-};
+  const [o, c] = r;
+  if (c > o) return H >= o && H < c;
+  if (H >= o || H < c) return true;
+  const yesterday = openRange(p, (day + 6) % 7);
+  return Boolean(yesterday && yesterday[1] <= yesterday[0] && H < yesterday[1]);
+}
 
-export function filterPlaces(places: IndexedPlace[], F: Filter, Q: string, G: number[]): IndexedPlace[] {
+/** Le statut d'ouverture découle uniquement des horaires, jamais du fait d'être de garde. */
+export const isOpen = (p: IndexedPlace, H: number, day?: number) => isOpenAt(p, H, day);
+
+export function chipState(p: IndexedPlace, G: (number | null)[], H: number, day?: number): { tone: ChipTone; text: string } {
+  const d = day ?? dayOfWeekIso(dakarDateKey());
+  const open = isOpenAt(p, H, d);
+  const onGarde = G[0] === p.i;
+  const r = openRange(p, d);
+  if (onGarde) {
+    if (!open) return { tone: "gd", text: "De garde · fermée" };
+    return { tone: "gd", text: r ? `De garde · ${hoursLabel(p, d)}` : "De garde · 24h/24" };
+  }
+  if (!r) return { tone: "ok", text: "Ouvert 24h/24" };
+  if (open) return { tone: "ok", text: `Ouvert · ${hoursLabel(p, d)}` };
+  return { tone: "no", text: `Fermé · ouvre à ${r[0]}h` };
+}
+
+export function filterPlaces(places: IndexedPlace[], F: Filter, Q: string, G: (number | null)[]): IndexedPlace[] {
   return places.filter(
     (p) =>
       (F === "all" || (F === "garde" ? G[0] === p.i : p.k === F)) &&

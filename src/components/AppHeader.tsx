@@ -21,7 +21,6 @@ function LogoPin() {
 
 export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProps) {
   const [query, setQuery] = useState(initialQuery);
-  const [cityPickerOpen, setCityPickerOpen] = useState(false);
 
   const submit = () => {
     const q = query.trim();
@@ -63,7 +62,7 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
                 style={{ fontSize: 24, lineHeight: 1.1, letterSpacing: "-0.5px", margin: 0 }}
               >
                 <span style={{ color: "#0A4D3A" }}>Phar</span>
-                <span style={{ color: "#14A36A" }}>Map</span>
+                <span style={{ color: "#0B7A53" }}>Map</span>
               </p>
               <p className="tw-m-0" style={{ margin: "4px 0 0", fontSize: 13, fontWeight: 500, color: "#4A5A52", lineHeight: 1.3 }}>
                 Santé près de toi
@@ -71,33 +70,24 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
             </div>
           </div>
 
-          <button
-            type="button"
-            aria-label="Choisir la ville"
-            aria-expanded={cityPickerOpen}
-            onClick={() => {
-              setCityPickerOpen((v) => !v);
-              console.log("city selector: open");
-            }}
-            className="tw-inline-flex tw-shrink-0 tw-items-center tw-bg-white tw-font-sans focus-visible:tw-outline focus-visible:tw-outline-[3px] focus-visible:tw-outline-offset-2"
+          <div
+            className="tw-inline-flex tw-shrink-0 tw-items-center tw-bg-white tw-font-sans"
             style={{
               height: 44,
               paddingLeft: 16,
               paddingRight: 16,
               borderRadius: 9999,
               gap: 8,
-              border: "none",
               boxShadow: "0 4px 12px rgba(10,77,58,.10)",
-              cursor: "pointer",
               color: "#0D1F18",
               fontSize: 14,
               fontWeight: 700,
-              outlineColor: "#0A4D3A",
             }}
+            aria-label="Ville actuelle"
           >
             <MapPin size={18} strokeWidth={2} color="#0A4D3A" aria-hidden="true" />
             <span>Tivaouane</span>
-          </button>
+          </div>
         </div>
 
         <form
@@ -126,7 +116,6 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
               background: "linear-gradient(180deg, #12A06B 0%, #0A6B49 100%)",
               cursor: "pointer",
               padding: 0,
-              outline: "none",
             }}
           >
             <Search size={20} strokeWidth={2} color="#FFFFFF" aria-hidden="true" />
@@ -152,7 +141,6 @@ export default function AppHeader({ onSearch, initialQuery = "" }: AppHeaderProp
               minWidth: 0,
               width: "100%",
               textOverflow: "ellipsis",
-              outline: "none",
             }}
           />
         </form>

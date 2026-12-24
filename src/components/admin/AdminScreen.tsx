@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties, type Rea
 import Link from "next/link";
 import type { Announcement, IndexedPlace, Kind } from "@/lib/types";
 import { KL } from "@/lib/data";
-import { useAdminAuth } from "./AdminAuth";
 import { AdminAuthPanel } from "./AdminNav";
 
 export type Tab = "vue" | "gardes" | "lieux" | "annonces";
@@ -46,7 +45,6 @@ function todayIso() {
 }
 
 export default function AdminScreen({ tab }: { tab: Tab }) {
-  const { pw } = useAdminAuth();
   const [places, setPlaces] = useState<IndexedPlace[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [gardes, setGardes] = useState<GardeRow[]>([]);
@@ -71,39 +69,38 @@ export default function AdminScreen({ tab }: { tab: Tab }) {
     return places.filter((p) => (p.n + " " + p.q + " " + KL[p.k]).toLowerCase().includes(s));
   }, [places, q]);
 
-  const authHeaders = () => ({ "Content-Type": "application/json", "x-admin-password": pw });
   const notify = (m: string) => { setMsg(m); setErr(""); window.setTimeout(() => setMsg(""), 2800); };
   const fail = (m: string) => { setErr(m); setMsg(""); window.setTimeout(() => setErr(""), 3500); };
 
-  const hasDataRef = useState({ current: false })[0] as { current: boolean };
   const load = useCallback(async () => {
-    if (!hasDataRef.current) setLoading(true);
+    setLoading(true);
     setLoadErr(null);
     try {
-      const h = { "x-admin-password": pw };
       const [p, a, g] = await Promise.all([
-        fetch("/api/places?all=1", { cache: "no-store", headers: h }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }),
-        fetch("/api/announcements?all=1", { cache: "no-store", headers: h }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }),
-        fetch("/api/gardes", { cache: "no-store", headers: h }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }),
+        fetch("/api/places?all=1", { cache: "no-store", credentials: "include" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }),
+        fetch("/api/announcements?all=1", { cache: "no-store", credentials: "include" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }),
+        fetch("/api/gardes", { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }),
       ]);
       setPlaces((p.places as IndexedPlace[]) ?? []);
       setAnnouncements((a.announcements as Announcement[]) ?? []);
       setGardes((g.gardes as GardeRow[]) ?? []);
-      hasDataRef.current = true;
     } catch {
-      if (!hasDataRef.current) setLoadErr("Impossible de charger les données.");
+      setLoadErr((prev) => prev ?? "Impossible de charger les données.");
     } finally {
       setLoading(false);
     }
-  }, [pw]);
+  }, []);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (!aForm.placeId && places[0]) setAForm((f) => ({ ...f, placeId: places[0].i })); }, [places, aForm.placeId]);
 
   async function api(path: string, init?: RequestInit) {
-    const res = await fetch(path, { ...init, headers: { ...authHeaders(), ...(init?.headers as object) } });
+    const res = await fetch(path, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers as object) }, credentials: "include", cache: "no-store" });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error((data as { error?: string }).error === "unauthorized" ? "Mot de passe admin incorrect" : ((data as { error?: string }).error || "Erreur"));
+    if (!res.ok) {
+      const code = (data as { error?: string }).error;
+      throw new Error(code === "unauthorized" ? "Connexion admin requise" : code === "forbidden" ? "Action non autorisée" : (code || "Erreur"));
+    }
     return data;
   }
 

@@ -1,6 +1,8 @@
 import {
+  type AnyPgColumn,
   bigserial,
   boolean,
+  check,
   customType,
   date,
   index,
@@ -59,7 +61,7 @@ export const places = pgTable(
     mapY: integer("map_y").notNull().default(50),
     distanceM: integer("distance_m").notNull().default(0),
     status: publishStatusEnum("status").notNull().default("published"),
-    createdBy: uuid("created_by"),
+    createdBy: uuid("created_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -67,6 +69,9 @@ export const places = pgTable(
     index("places_status_idx").on(t.status),
     index("places_kind_idx").on(t.kind),
     index("places_geom_gist").using("gist", t.geom),
+    check("places_map_x_range", sql`${t.mapX} BETWEEN 0 AND 100`),
+    check("places_map_y_range", sql`${t.mapY} BETWEEN 0 AND 100`),
+    check("places_distance_nonneg", sql`${t.distanceM} >= 0`),
   ],
 );
 
@@ -77,7 +82,7 @@ export const users = pgTable(
     phone: text("phone").notNull().unique(),
     name: text("name").notNull(),
     role: roleEnum("role").notNull().default("pharmacien"),
-    placeId: integer("place_id").references(() => places.id, { onDelete: "set null" }),
+    placeId: integer("place_id").references((): AnyPgColumn => places.id, { onDelete: "set null" }),
     active: boolean("active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -86,12 +91,27 @@ export const users = pgTable(
   (t) => [index("users_role_idx").on(t.role), index("users_place_idx").on(t.placeId)],
 );
 
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    ip: text("ip"),
+    userAgent: text("user_agent"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId), index("sessions_expires_idx").on(t.expiresAt)],
+);
+
 export const otpCodes = pgTable(
   "otp_codes",
   {
     id: uuid("id").defaultRandom().primaryKey(),
     phone: text("phone").notNull(),
     codeHash: text("code_hash").notNull(),
+    salt: text("salt").notNull(),
     channel: otpChannelEnum("channel").notNull().default("sms"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     attempts: smallint("attempts").notNull().default(0),
@@ -111,7 +131,12 @@ export const placeHours = pgTable(
     closeHour: smallint("close_hour"),
     alwaysOpen: boolean("always_open").notNull().default(false),
   },
-  (t) => [uniqueIndex("place_hours_place_day_uq").on(t.placeId, t.day)],
+  (t) => [
+    uniqueIndex("place_hours_place_day_uq").on(t.placeId, t.day),
+    check("place_hours_day_range", sql`${t.day} BETWEEN 0 AND 6`),
+    check("place_hours_open_range", sql`${t.openHour} IS NULL OR ${t.openHour} BETWEEN 0 AND 23`),
+    check("place_hours_close_range", sql`${t.closeHour} IS NULL OR ${t.closeHour} BETWEEN 0 AND 24`),
+  ],
 );
 
 export const placePhotos = pgTable(
@@ -135,7 +160,7 @@ export const dutySchedule = pgTable(
     placeId: integer("place_id").notNull().references(() => places.id, { onDelete: "restrict" }),
     status: dutyStatusEnum("status").notNull().default("draft"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
-    publishedBy: uuid("published_by"),
+    publishedBy: uuid("published_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -151,23 +176,23 @@ export const dutyPublications = pgTable("duty_publications", {
   periodStart: date("period_start").notNull(),
   periodEnd: date("period_end").notNull(),
   publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
-  publishedBy: uuid("published_by"),
+  publishedBy: uuid("published_by").references(() => users.id, { onDelete: "set null" }),
   snapshot: jsonb("snapshot").notNull(),
-});
+}, (t) => [check("duty_publications_period", sql`${t.periodStart} <= ${t.periodEnd}`)]);
 
 export const changeRequests = pgTable(
   "change_requests",
   {
     id: serial("id").primaryKey(),
     placeId: integer("place_id").notNull().references(() => places.id, { onDelete: "cascade" }),
-    requestedBy: uuid("requested_by").notNull(),
+    requestedBy: uuid("requested_by").notNull().references(() => users.id, { onDelete: "cascade" }),
     kind: requestKindEnum("kind").notNull(),
     dutyDate: date("duty_date"),
     targetPlaceId: integer("target_place_id").references(() => places.id, { onDelete: "set null" }),
     before: jsonb("before"),
     after: jsonb("after"),
     status: requestStatusEnum("status").notNull().default("pending"),
-    reviewedBy: uuid("reviewed_by"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
     reviewNote: text("review_note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
@@ -196,6 +221,8 @@ export const announcements = pgTable(
   (t) => [
     index("announcements_status_dates_idx").on(t.status, t.startsAt, t.endsAt),
     index("announcements_sort_idx").on(t.sortOrder),
+    check("announcements_color1_hex", sql`${t.color1} ~ '^#[0-9a-fA-F]{6}$'`),
+    check("announcements_color2_hex", sql`${t.color2} ~ '^#[0-9a-fA-F]{6}$'`),
   ],
 );
 
@@ -247,7 +274,7 @@ export const auditLog = pgTable(
   "audit_log",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
-    userId: uuid("user_id"),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     action: text("action").notNull(),
     tableName: text("table_name").notNull(),
     recordId: text("record_id"),
@@ -261,10 +288,13 @@ export const auditLog = pgTable(
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),
-  updatedBy: uuid("updated_by"),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export type PlaceKind = (typeof placeKindEnum.enumValues)[number];
+export type AnnouncementIcon = (typeof announcementIconEnum.enumValues)[number];
+export type AnnouncementStatus = (typeof announcementStatusEnum.enumValues)[number];
 export type User = typeof users.$inferSelect;
 export type Place = typeof places.$inferSelect;
 export type DutyRow = typeof dutySchedule.$inferSelect;

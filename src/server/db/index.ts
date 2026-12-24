@@ -1,17 +1,20 @@
-import { neon } from "@neondatabase/serverless";
-import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
+import { neonConfig, Pool } from "@neondatabase/serverless";
+import { drizzle, type NeonDatabase } from "drizzle-orm/neon-serverless";
 import * as schema from "./schema";
 
-type Db = NeonHttpDatabase<typeof schema>;
+type Db = NeonDatabase<typeof schema>;
 
-let client: Db | null = null;
+const globalForDb = globalThis as unknown as { pharmapPool?: Pool; pharmapDb?: Db };
 
 export function getDb(): Db {
-  if (client) return client;
+  if (globalForDb.pharmapDb) return globalForDb.pharmapDb;
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL est requis pour accéder à la base.");
-  client = drizzle(neon(url), { schema });
-  return client;
+  neonConfig.webSocketConstructor = globalThis.WebSocket as unknown as typeof WebSocket;
+  const pool = globalForDb.pharmapPool ?? new Pool({ connectionString: url, max: 5 });
+  globalForDb.pharmapPool = pool;
+  globalForDb.pharmapDb = drizzle(pool, { schema });
+  return globalForDb.pharmapDb;
 }
 
 export { schema };

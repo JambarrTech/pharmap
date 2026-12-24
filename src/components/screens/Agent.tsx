@@ -39,12 +39,12 @@ export default function Agent({ visit }: { visit: number }) {
             <div>
               <h1>Awa</h1>
               <div className="mu s14" style={{ marginTop: 2 }}>
-                Assistante sant? de PharMap à Tivaouane
+                Assistante santé de PharMap à Tivaouane
               </div>
             </div>
           </div>
           <div className="mu s13" style={{ marginTop: 12 }}>
-            DéREM : réponses d’exemple.
+            Démo : réponses d’exemple.
           </div>
         </div>
         <div id="msgs" aria-live="polite">

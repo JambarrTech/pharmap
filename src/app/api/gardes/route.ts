@@ -1,55 +1,78 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
-import { requireAdmin } from "@/lib/auth";
-import { audit } from "@/lib/audit";
+import { and, asc, eq, gte, lt } from "drizzle-orm";
+import { getDb, schema } from "@/server/db";
+import { auditValues } from "@/lib/audit";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { addDaysIso, dakarDateKey } from "@/lib/time";
+import { intIn } from "@/lib/validate";
+import { requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
-
-function startOfTodayUtc() {
-  const now = new Date();
-  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-}
+const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET() {
-  const base = startOfTodayUtc();
-  const end = new Date(base.getTime() + 7 * 86400000);
-  const gardes = await prisma.garde.findMany({ where: { date: { gte: base, lt: end } }, orderBy: { date: "asc" }, include: { place: true } });
-  const byDate = new Map(gardes.map((g) => [g.date.toISOString().slice(0, 10), g]));
-  const out = [];
-  for (let i = 0; i < 7; i++) {
-    const date = new Date(base.getTime() + i * 86400000);
-    const key = date.toISOString().slice(0, 10);
-    const g = byDate.get(key);
-    out.push({ date: key, placeId: g?.placeId ?? null, placeName: g?.place?.name ?? null });
-  }
-  return NextResponse.json({ gardes: out });
+  const db = getDb();
+  const base = dakarDateKey();
+  const end = addDaysIso(base, 7);
+  const rows = await db
+    .select({ date: schema.dutySchedule.date, placeId: schema.dutySchedule.placeId, placeName: schema.places.name })
+    .from(schema.dutySchedule)
+    .innerJoin(schema.places, eq(schema.dutySchedule.placeId, schema.places.id))
+    .where(and(eq(schema.dutySchedule.status, "published"), eq(schema.places.status, "published"), gte(schema.dutySchedule.date, base), lt(schema.dutySchedule.date, end)))
+    .orderBy(asc(schema.dutySchedule.date));
+  const byDate = new Map(rows.map((r) => [r.date, r]));
+  const out = Array.from({ length: 7 }, (_, i) => {
+    const date = addDaysIso(base, i);
+    const g = byDate.get(date);
+    return { date, placeId: g?.placeId ?? null, placeName: g?.placeName ?? null };
+  });
+  return NextResponse.json({ gardes: out, serverDate: base }, { headers: NO_STORE });
 }
 
 export async function PUT(req: Request) {
-  const auth = requireAdmin(req);
-  if (auth) return auth;
-  const body = await req.json().catch(() => null) as { dayIndex?: number; placeId?: number; adminPassword?: string } | null;
-  if (!body || typeof body.dayIndex !== "number" || typeof body.placeId !== "number") {
-    return NextResponse.json({ error: "dayIndex and placeId required" }, { status: 400 });
+  const guard = await requireRole(req, "duty:write", { type: "duty" });
+  if (guard.response) return guard.response;
+  const lim = rateLimit(`duty-write:${clientIp(req)}`, 30, 60_000);
+  if (!lim.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(lim.retryAfter) } });
+
+  const body = await req.json().catch(() => null) as { dayIndex?: unknown; placeId?: unknown } | null;
+  if (!body || !intIn(body.dayIndex, 0, 6) || !intIn(body.placeId, 1, 1_000_000)) {
+    return NextResponse.json({ error: "dayIndex (0-6) et placeId requis" }, { status: 400, headers: NO_STORE });
   }
-  // Compat: ancien client envoyait le mot de passe dans le body.
-  const expected = process.env.ADMIN_PASSWORD;
-  if (expected) {
-    const given = req.headers.get("x-admin-password") || body.adminPassword || "";
-    if (given !== expected) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-  const base = startOfTodayUtc();
-  const date = new Date(base.getTime() + body.dayIndex * 86400000);
-  const place = await prisma.place.findUnique({ where: { id: body.placeId } });
-  if (!place || place.kind !== "PHARMACY") {
-    return NextResponse.json({ error: "invalid pharmacy" }, { status: 400 });
-  }
-  const before = await prisma.garde.findUnique({ where: { date } });
-  const garde = await prisma.garde.upsert({
-    where: { date },
-    update: { placeId: body.placeId },
-    create: { date, placeId: body.placeId },
+  const db = getDb();
+  const [place] = await db
+    .select({ id: schema.places.id })
+    .from(schema.places)
+    .where(and(eq(schema.places.id, body.placeId), eq(schema.places.kind, "ph"), eq(schema.places.status, "published")))
+    .limit(1);
+  if (!place) return NextResponse.json({ error: "invalid pharmacy" }, { status: 400, headers: NO_STORE });
+
+  const date = addDaysIso(dakarDateKey(), body.dayIndex);
+  const result = await db.transaction(async (tx) => {
+    const [before] = await tx
+      .select()
+      .from(schema.dutySchedule)
+      .where(and(eq(schema.dutySchedule.date, date), eq(schema.dutySchedule.status, "published")))
+      .limit(1);
+    const row = before
+      ? (await tx.update(schema.dutySchedule).set({ placeId: body.placeId as number, updatedAt: new Date() }).where(eq(schema.dutySchedule.id, before.id)).returning())[0]
+      : (await tx.insert(schema.dutySchedule).values({ date, placeId: body.placeId as number, status: "published", publishedAt: new Date(), publishedBy: guard.user.id }).returning())[0];
+    await tx.insert(schema.auditLog).values(
+      auditValues({
+        action: before ? "update" : "create",
+        tableName: "duty_schedule",
+        recordId: row.id,
+        before: before ?? null,
+        after: row,
+        userId: guard.user.id,
+        ip: clientIp(req),
+      }),
+    );
+    return row;
   });
-  await audit({ action: before ? "update" : "create", tableName: "Garde", recordId: garde.id, before, after: garde });
-  return NextResponse.json({ ok: true, garde: { date: garde.date.toISOString().slice(0, 10), placeId: garde.placeId } });
+  return NextResponse.json({ ok: true, garde: { date: result.date, placeId: result.placeId } }, { headers: NO_STORE });
+}
+
+export async function HEAD() {
+  return new NextResponse(null, { status: 204, headers: NO_STORE });
 }

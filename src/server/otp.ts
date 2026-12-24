@@ -1,4 +1,4 @@
-import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { getDb, schema } from "./db";
 import { getOtpSender, type OtpSender } from "./otp-sender";
@@ -21,13 +21,23 @@ export function generateOtp(): string {
   return String(randomInt(0, 1_000_000)).padStart(6, "0");
 }
 
-export function hashOtp(phone: string, code: string): string {
-  const secret = process.env.AUTH_SECRET ?? process.env.OTP_SECRET ?? "dev-only-secret";
-  return createHmac("sha256", secret).update(`${phone}:${code}`).digest("hex");
+function otpSecret(): string {
+  const secret = process.env.AUTH_SECRET ?? process.env.OTP_SECRET;
+  if (!secret || secret.length < 32) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("AUTH_SECRET (≥ 32 caractères) est obligatoire en production.");
+    }
+    return "dev-only-secret-not-for-production";
+  }
+  return secret;
 }
 
-export function otpMatches(phone: string, code: string, storedHash: string): boolean {
-  const a = Buffer.from(hashOtp(phone, code));
+export function hashOtp(phone: string, code: string, salt = ""): string {
+  return createHmac("sha256", otpSecret()).update(`${salt}:${phone}:${code}`).digest("hex");
+}
+
+export function otpMatches(phone: string, code: string, storedHash: string, salt = ""): boolean {
+  const a = Buffer.from(hashOtp(phone, code, salt));
   const b = Buffer.from(storedHash);
   return a.length === b.length && timingSafeEqual(a, b);
 }
@@ -41,19 +51,13 @@ export async function requestOtp({
   channel?: OtpChannel;
   sender?: OtpSender;
 }): Promise<{ phone: string; expiresAt: Date }> {
-  const phone = normalizePhone(rawPhone);
-  const db = getDb();
-
-  const [last] = await db
-    .select()
-    .from(schema.otpCodes)
-    .where(and(eq(schema.otpCodes.phone, phone), isNull(schema.otpCodes.consumedAt)))
-    .orderBy(desc(schema.otpCodes.createdAt))
-    .limit(1);
-  if (last && Date.now() - last.createdAt.getTime() < COOLDOWN_MS) {
-    throw new Error("Trop de demandes. Réessaie dans une minute.");
+  let phone: string;
+  try {
+    phone = normalizePhone(rawPhone);
+  } catch {
+    throw new Error("Code indisponible pour ce numéro.");
   }
-
+  const db = getDb();
   const [{ count }] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(schema.otpCodes)
@@ -61,33 +65,58 @@ export async function requestOtp({
   if (count >= MAX_PER_HOUR) throw new Error("Trop de codes demandés. Réessaie plus tard.");
 
   const code = generateOtp();
+  const salt = randomBytes(16).toString("hex");
   const expiresAt = new Date(Date.now() + TTL_MS);
-  await db.insert(schema.otpCodes).values({ phone, codeHash: hashOtp(phone, code), channel, expiresAt });
+
+  const inserted = await db.execute(sql`
+    INSERT INTO "otp_codes" ("phone", "code_hash", "salt", "channel", "expires_at")
+    SELECT ${phone}, ${hashOtp(phone, code, salt)}, ${salt}, ${channel}, ${expiresAt}
+    WHERE NOT EXISTS (
+      SELECT 1 FROM "otp_codes"
+      WHERE "phone" = ${phone} AND "consumed_at" IS NULL AND "created_at" > NOW() - (${COOLDOWN_MS} * INTERVAL '1 millisecond')
+    )
+    AND (
+      SELECT count(*) FROM "otp_codes"
+      WHERE "phone" = ${phone} AND "created_at" > NOW() - INTERVAL '1 hour'
+    ) < ${MAX_PER_HOUR}
+    RETURNING "id"
+  `);
+  if (!inserted.rows.length) {
+    throw new Error("Trop de demandes. Réessaie dans une minute.");
+  }
   await sender.send(phone, code, "login");
   return { phone, expiresAt };
 }
 
 export async function verifyOtp(rawPhone: string, code: string): Promise<boolean> {
-  const phone = normalizePhone(rawPhone);
+  let phone: string;
+  try {
+    phone = normalizePhone(rawPhone);
+  } catch {
+    return false;
+  }
   const db = getDb();
   const [row] = await db
     .select()
     .from(schema.otpCodes)
-    .where(and(eq(schema.otpCodes.phone, phone), isNull(schema.otpCodes.consumedAt)))
+    .where(and(eq(schema.otpCodes.phone, phone), isNull(schema.otpCodes.consumedAt), gt(schema.otpCodes.expiresAt, new Date())))
     .orderBy(desc(schema.otpCodes.createdAt))
     .limit(1);
   if (!row) return false;
 
-  if (row.expiresAt.getTime() < Date.now() || row.attempts >= MAX_ATTEMPTS) {
-    await db.update(schema.otpCodes).set({ consumedAt: new Date() }).where(eq(schema.otpCodes.id, row.id));
-    return false;
-  }
+  const [attempt] = await db
+    .update(schema.otpCodes)
+    .set({ attempts: sql`${schema.otpCodes.attempts} + 1` })
+    .where(and(eq(schema.otpCodes.id, row.id), isNull(schema.otpCodes.consumedAt), sql`${schema.otpCodes.attempts} < ${MAX_ATTEMPTS}`))
+    .returning();
 
-  if (!otpMatches(phone, code, row.codeHash)) {
-    await db.update(schema.otpCodes).set({ attempts: row.attempts + 1 }).where(eq(schema.otpCodes.id, row.id));
-    return false;
+  if (!attempt) return false;
+  const matches = otpMatches(phone, code, attempt.codeHash, attempt.salt);
+  if (matches || attempt.attempts + 1 >= MAX_ATTEMPTS) {
+    await db
+      .update(schema.otpCodes)
+      .set({ consumedAt: new Date() })
+      .where(eq(schema.otpCodes.id, attempt.id));
   }
-
-  await db.update(schema.otpCodes).set({ consumedAt: new Date() }).where(eq(schema.otpCodes.id, row.id));
-  return true;
+  return matches;
 }

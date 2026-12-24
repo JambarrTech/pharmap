@@ -1,3 +1,4 @@
+CREATE EXTENSION IF NOT EXISTS postgis;--> statement-breakpoint
 CREATE TYPE "public"."analytics_event" AS ENUM('screen_view', 'call_click', 'route_click', 'whatsapp_share', 'search', 'search_no_result', 'awa_question');--> statement-breakpoint
 CREATE TYPE "public"."announcement_icon" AS ENUM('shield', 'flask', 'drop');--> statement-breakpoint
 CREATE TYPE "public"."announcement_status" AS ENUM('draft', 'scheduled', 'active', 'expired');--> statement-breakpoint
