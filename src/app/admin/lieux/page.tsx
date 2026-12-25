@@ -1,5 +1,5 @@
-import AdminScreen from "@/components/admin/AdminScreen";
+import AdminLieux from "@/components/admin/AdminLieux";
 
 export default function AdminLieuxPage() {
-  return <AdminScreen tab="lieux" />;
+  return <AdminLieux />;
 }

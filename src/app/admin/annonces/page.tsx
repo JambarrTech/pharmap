@@ -1,5 +1,5 @@
-import AdminScreen from "@/components/admin/AdminScreen";
+import AdminAnnonces from "@/components/admin/AdminAnnonces";
 
 export default function AdminAnnoncesPage() {
-  return <AdminScreen tab="annonces" />;
+  return <AdminAnnonces />;
 }

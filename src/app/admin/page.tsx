@@ -1,5 +1,5 @@
-import AdminScreen from "@/components/admin/AdminScreen";
+import AdminOverview from "@/components/admin/AdminOverview";
 
 export default function AdminOverviewPage() {
-  return <AdminScreen tab="vue" />;
+  return <AdminOverview />;
 }

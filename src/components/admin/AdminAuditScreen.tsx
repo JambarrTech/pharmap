@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { RefreshCw, ScrollText, Search } from "lucide-react";
+import { AlertBox, EmptyState, PageHead } from "./admin-ui";
 
 type Entry = {
   id: number;
@@ -18,6 +20,13 @@ const TABLES = ["Place", "Announcement", "Garde"];
 function pretty(v: unknown) {
   if (v == null) return "—";
   return JSON.stringify(v, null, 2);
+}
+
+function actionTone(action: string) {
+  if (action.includes("delete") || action.includes("deactivate") || action.includes("expire")) return "no";
+  if (action.includes("create") || action.includes("publish")) return "ok";
+  if (action.includes("update")) return "info";
+  return "muted";
 }
 
 export default function AdminAuditScreen() {
@@ -55,58 +64,76 @@ export default function AdminAuditScreen() {
 
   return (
     <>
-      <div style={S.top}>
-        <div>
-          <h1 style={S.h1}>Journal d’audit</h1>
-          <p style={S.sub}>Toutes les écritures admin, en lecture seule.</p>
-        </div>
-        <button type="button" style={S.btn} onClick={() => void load()} disabled={loading}>{loading ? "Chargement…" : "Actualiser"}</button>
-      </div>
+      <PageHead
+        title="Journal d’audit"
+        subtitle="Toutes les écritures administrateur, en lecture seule et infalsifiables."
+        actions={
+          <button type="button" className="adm-btn" onClick={() => void load()} disabled={loading}>
+            <RefreshCw size={16} aria-hidden="true" />
+            <span>{loading ? "Chargement…" : "Actualiser"}</span>
+          </button>
+        }
+      />
 
-      <form onSubmit={submit} style={S.filters}>
-        <select value={table} onChange={(e) => setTable(e.target.value)} style={S.input} aria-label="Filtrer par table">
-          <option value="">Toutes les tables</option>
-          {TABLES.map((t) => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Action, table ou identifiant…" style={S.input} aria-label="Rechercher dans le journal" />
-        <button type="submit" style={{ ...S.btn, background: "#0B7A53", color: "#fff", borderColor: "#0B7A53" }}>Filtrer</button>
+      <form className="adm-card" onSubmit={submit} style={{ marginBottom: 18 }}>
+        <div className="adm-filter-bar" style={{ marginBottom: 0 }}>
+          <select className="adm-select" value={table} onChange={(e) => setTable(e.target.value)} aria-label="Filtrer par table">
+            <option value="">Toutes les tables</option>
+            {TABLES.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+          <div className="adm-search-inline">
+            <Search size={17} aria-hidden="true" />
+            <input className="adm-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Action, table ou identifiant…" aria-label="Rechercher dans le journal" />
+          </div>
+          <button type="submit" className="adm-btn adm-btn-primary">Filtrer</button>
+          {(applied.table || applied.q) && (
+            <button type="button" className="adm-btn" onClick={() => { setTable(""); setQ(""); setApplied({ table: "", q: "" }); }}>Réinitialiser</button>
+          )}
+        </div>
       </form>
 
-      {err && <div role="alert" style={S.alert}>{err}</div>}
+      {err && <AlertBox tone="no">{err}</AlertBox>}
 
-      <div style={S.card}>
-        {entries.length ? (
-          <div style={{ overflowX: "auto" }}>
-            <table style={S.table}>
+      <section className="adm-card">
+        <div className="adm-card-head">
+          <h2 className="adm-card-title"><ScrollText size={18} aria-hidden="true" /> Évènements</h2>
+          <span className="adm-badge muted plain">{entries.length} entrée(s)</span>
+        </div>
+
+        {loading && !entries.length ? (
+          <div className="adm-stack" style={{ gap: 10 }}>{Array.from({ length: 6 }, (_, i) => <div key={i} className="adm-skeleton" style={{ height: 52 }} />)}</div>
+        ) : entries.length ? (
+          <div className="adm-table-wrap">
+            <table className="adm-table">
               <thead>
                 <tr>
-                  <th style={S.th}>Date</th>
-                  <th style={S.th}>Action</th>
-                  <th style={S.th}>Table</th>
-                  <th style={S.th}>Enregistrement</th>
-                  <th style={S.th}>Utilisateur</th>
-                  <th style={S.th}>Avant / après</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                  <th>Table</th>
+                  <th>Enregistrement</th>
+                  <th>Utilisateur</th>
+                  <th>Avant / après</th>
                 </tr>
               </thead>
               <tbody>
                 {entries.map((e) => (
                   <tr key={e.id}>
-                    <td style={{ ...S.td, whiteSpace: "nowrap" }}>{new Date(e.createdAt).toLocaleString("fr-FR")}</td>
-                    <td style={S.td}><span style={S.badge}>{e.action}</span></td>
-                    <td style={S.td}>{e.tableName}</td>
-                    <td style={S.td}>{e.recordId ?? "—"}</td>
-                    <td style={S.td}>{e.userId ?? "admin (mot de passe)"}</td>
-                    <td style={S.td}>
+                    <td style={{ whiteSpace: "nowrap" }}>{new Date(e.createdAt).toLocaleString("fr-FR")}</td>
+                    <td><span className={"adm-badge " + actionTone(e.action)}>{e.action}</span></td>
+                    <td>{e.tableName}</td>
+                    <td className="adm-mono">{e.recordId ?? "—"}</td>
+                    <td>{e.userId ?? "admin (mot de passe)"}</td>
+                    <td style={{ minWidth: 220 }}>
                       <details>
-                        <summary style={{ cursor: "pointer", color: "#0B7A53", fontWeight: 700 }}>Voir</summary>
-                        <div style={{ display: "grid", gap: 8, marginTop: 8, minWidth: 240 }}>
+                        <summary style={{ cursor: "pointer", color: "var(--adm-primary)", fontWeight: 800 }}>Voir les détails</summary>
+                        <div className="adm-stack" style={{ gap: 8, marginTop: 8 }}>
                           <div>
-                            <div style={S.diffLabel}>Avant</div>
-                            <pre style={S.pre}>{pretty(e.before)}</pre>
+                            <div className="adm-nav-label" style={{ color: "var(--adm-muted)", padding: 0 }}>Avant</div>
+                            <pre className="adm-pre">{pretty(e.before)}</pre>
                           </div>
                           <div>
-                            <div style={S.diffLabel}>Après</div>
-                            <pre style={S.pre}>{pretty(e.after)}</pre>
+                            <div className="adm-nav-label" style={{ color: "var(--adm-muted)", padding: 0 }}>Après</div>
+                            <pre className="adm-pre">{pretty(e.after)}</pre>
                           </div>
                         </div>
                       </details>
@@ -117,29 +144,11 @@ export default function AdminAuditScreen() {
             </table>
           </div>
         ) : (
-          <div style={S.empty}>{loading ? "Chargement…" : "Aucune entrée pour ces filtres."}</div>
+          <EmptyState title="Aucune entrée pour ces filtres" text="Essayez une autre table ou une autre recherche." />
         )}
-      </div>
-      <p style={S.note}>Le journal est append-only : aucune route de modification ou de suppression n’existe.</p>
+      </section>
+
+      <p className="adm-subtitle" style={{ marginTop: 14 }}>Le journal est append-only : aucune route de modification ou de suppression n’existe.</p>
     </>
   );
 }
-
-const S: Record<string, React.CSSProperties> = {
-  top: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, marginBottom: 18, flexWrap: "wrap" },
-  h1: { margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: "-.8px" },
-  sub: { margin: "4px 0 0", color: "#5B6B63", fontSize: 14 },
-  filters: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 },
-  input: { height: 44, padding: "0 12px", borderRadius: 12, border: "1px solid #E4ECE8", background: "#fff", font: "inherit", fontSize: 14, color: "#0D1F18", minWidth: 180, flex: "1 1 200px", boxSizing: "border-box" },
-  btn: { height: 44, padding: "0 16px", borderRadius: 12, border: "1px solid #E4ECE8", background: "#fff", color: "#0A4D3A", fontWeight: 700, cursor: "pointer", font: "inherit" },
-  card: { background: "#fff", border: "1px solid #E4ECE8", borderRadius: 20, padding: 8, boxShadow: "0 3px 0 #D3E0D9,0 10px 14px -8px rgba(10,77,58,.12)" },
-  table: { width: "100%", borderCollapse: "collapse", fontSize: 13 },
-  th: { textAlign: "left", padding: "12px 10px", borderBottom: "1px solid #E4ECE8", color: "#5B6B63", fontSize: 12, fontWeight: 800, whiteSpace: "nowrap" },
-  td: { padding: "12px 10px", borderBottom: "1px solid #E4ECE8", verticalAlign: "top" },
-  badge: { display: "inline-flex", padding: "4px 9px", borderRadius: 999, background: "#EAF6F0", color: "#0A4D3A", fontWeight: 700, fontSize: 12 },
-  diffLabel: { fontSize: 11, fontWeight: 800, color: "#5B6B63", textTransform: "uppercase", letterSpacing: ".5px", marginBottom: 4 },
-  pre: { margin: 0, padding: 10, background: "#F5F8F6", borderRadius: 10, fontSize: 11, lineHeight: 1.5, maxHeight: 220, overflow: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word" },
-  empty: { color: "#5B6B63", fontSize: 13, padding: 16 },
-  alert: { background: "#FDEBE7", color: "#A02614", borderRadius: 14, padding: "12px 14px", fontSize: 13, fontWeight: 600, marginBottom: 16 },
-  note: { marginTop: 12, color: "#5B6B63", fontSize: 12 },
-};

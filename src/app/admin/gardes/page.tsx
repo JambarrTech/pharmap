@@ -1,5 +1,5 @@
-import AdminScreen from "@/components/admin/AdminScreen";
+import AdminGardes from "@/components/admin/AdminGardes";
 
 export default function AdminGardesPage() {
-  return <AdminScreen tab="gardes" />;
+  return <AdminGardes />;
 }

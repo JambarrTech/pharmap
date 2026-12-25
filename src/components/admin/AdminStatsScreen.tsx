@@ -12,6 +12,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Activity, BarChart3, CalendarDays, Megaphone, RefreshCw, ShieldAlert, Users } from "lucide-react";
+import { AlertBox, EmptyState, PageHead } from "./admin-ui";
 
 type Row = { type: string; count: number };
 type Named = { name: string; count: number };
@@ -48,14 +50,6 @@ const LABELS: Record<string, string> = {
 
 const label = (t: string) => LABELS[t] ?? t;
 
-function Card({ children }: { children: React.ReactNode }) {
-  return <div style={S.card}>{children}</div>;
-}
-
-function Empty({ children }: { children: React.ReactNode }) {
-  return <div style={S.empty}>{children}</div>;
-}
-
 export default function AdminStatsScreen() {
   const [data, setData] = useState<Stats | null>(null);
   const [err, setErr] = useState("");
@@ -81,128 +75,135 @@ export default function AdminStatsScreen() {
   const activity = (data?.events7 ?? []).map((r) => ({ ...r, name: label(r.type) }));
   const daily = (data?.daily ?? []).map((d) => ({ ...d, label: d.day.slice(5) }));
 
+  const stats = data ? [
+    { label: "Lieux publiés", value: String(data.places), sub: `${data.pharmacies} pharmacies`, icon: Activity, tone: "green" },
+    { label: "Garde aujourd’hui", value: data.todayGarde ?? "—", small: Boolean(data.todayGarde), sub: data.todayGarde ? "Assurée" : "Aucune garde définie", icon: CalendarDays, tone: "blue" },
+    { label: "Jours sans garde", value: String(data.missingDays), sub: "sur les 7 prochains jours", icon: ShieldAlert, tone: "amber" },
+    { label: "Demandes en attente", value: String(data.pendingRequests), sub: "à valider", icon: Users, tone: "violet" },
+    { label: "Annonces actives", value: String(data.announcements), sub: "dans le carrousel", icon: Megaphone, tone: "green" },
+  ] as const : [];
+
   return (
     <>
-      <div style={S.top}>
-        <div>
-          <h1 style={S.h1}>Statistiques</h1>
-          <p style={S.sub}>Activité anonyme sur 7 et 30 jours.</p>
-        </div>
-        <button type="button" style={S.btn} onClick={() => void load()} disabled={loading}>{loading ? "Chargement…" : "Actualiser"}</button>
-      </div>
+      <PageHead
+        title="Statistiques"
+        subtitle="Activité anonyme sur 7 et 30 jours, requêtes et couverture des gardes."
+        actions={
+          <button type="button" className="adm-btn" onClick={() => void load()} disabled={loading}>
+            <RefreshCw size={16} aria-hidden="true" />
+            <span>{loading ? "Chargement…" : "Actualiser"}</span>
+          </button>
+        }
+      />
 
-      {err && <div role="alert" style={S.alert}>{err}</div>}
+      {err && <AlertBox tone="no">{err}</AlertBox>}
 
       {data && (
         <>
-          <div style={S.stats}>
-            <Card><div style={S.statLabel}>Lieux publiés</div><div style={S.statValue}>{data.places}</div><div style={S.statSub}>{data.pharmacies} pharmacies</div></Card>
-            <Card><div style={S.statLabel}>Garde aujourd’hui</div><div style={S.statValue}>{data.todayGarde ?? "—"}</div><div style={S.statSub}>{data.todayGarde ? "Assurée" : "Aucune garde définie"}</div></Card>
-            <Card><div style={S.statLabel}>Jours sans garde</div><div style={{ ...S.statValue, color: data.missingDays ? "#B82E1B" : "#0B7A53" }}>{data.missingDays}</div><div style={S.statSub}>sur les 7 prochains jours</div></Card>
-            <Card><div style={S.statLabel}>Demandes en attente</div><div style={S.statValue}>{data.pendingRequests}</div><div style={S.statSub}>à valider</div></Card>
-            <Card><div style={S.statLabel}>Annonces actives</div><div style={S.statValue}>{data.announcements}</div><div style={S.statSub}>dans le carrousel</div></Card>
-          </div>
+          <section className="adm-grid adm-grid-4" style={{ marginBottom: 18 }} aria-label="Indicateurs">
+            {stats.map((s) => {
+              const Icon = s.icon;
+              return (
+                <div key={s.label} className="adm-stat">
+                  <div className="adm-stat-top"><span className={"adm-stat-icon " + s.tone}><Icon size={20} aria-hidden="true" /></span></div>
+                  <div className="adm-stat-label">{s.label}</div>
+                  <div className={"adm-stat-value" + ("small" in s && s.small ? " small" : "")}>{s.value}</div>
+                  <div className="adm-stat-sub">{s.sub}</div>
+                </div>
+              );
+            })}
+          </section>
 
-          <div style={{ ...S.alert, ...(data.missingDays ? S.alertRed : S.alertOk) }}>
+          <AlertBox tone={data.missingDays ? "no" : "ok"}>
             {data.missingDays
               ? `Attention : ${data.missingDays} jour(s) sans garde sur les 7 prochains jours.`
               : "Les 7 prochains jours sont couverts."}{" "}
             Dernière publication : {data.lastPublication ? new Date(data.lastPublication).toLocaleString("fr-FR") : "aucune"}.
-          </div>
+          </AlertBox>
 
-          <div style={S.grid2}>
-            <Card>
-              <h2 style={S.h2}>Activité sur 7 jours</h2>
+          <div className="adm-grid adm-grid-2" style={{ alignItems: "start" }}>
+            <section className="adm-card">
+              <div className="adm-card-head">
+                <h2 className="adm-card-title"><BarChart3 size={18} aria-hidden="true" /> Activité sur 7 jours</h2>
+              </div>
               {activity.length ? (
                 <div style={{ width: "100%", height: 280 }}>
                   <ResponsiveContainer>
                     <BarChart data={activity} margin={{ top: 8, right: 8, left: -18, bottom: 8 }}>
-                      <CartesianGrid stroke="#E4ECE8" vertical={false} />
-                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#5B6B63" }} interval={0} angle={-18} textAnchor="end" height={54} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5B6B63" }} />
-                      <Tooltip />
-                      <Bar dataKey="count" name="Évènements" fill="#0B7A53" radius={[8, 8, 0, 0]} />
+                      <CartesianGrid stroke="#E2EAE7" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748B" }} interval={0} angle={-18} textAnchor="end" height={54} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748B" }} />
+                      <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #E2EAE7", fontFamily: "inherit", fontSize: 12 }} />
+                      <Bar dataKey="count" name="Évènements" fill="#087F5B" radius={[8, 8, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-              ) : <Empty>Aucun évènement enregistré sur 7 jours.</Empty>}
-            </Card>
+              ) : <EmptyState title="Aucun évènement sur 7 jours" />}
+            </section>
 
-            <Card>
-              <h2 style={S.h2}>Volume quotidien sur 30 jours</h2>
+            <section className="adm-card">
+              <div className="adm-card-head">
+                <h2 className="adm-card-title"><Activity size={18} aria-hidden="true" /> Volume quotidien sur 30 jours</h2>
+              </div>
               {daily.length ? (
                 <div style={{ width: "100%", height: 280 }}>
                   <ResponsiveContainer>
                     <LineChart data={daily} margin={{ top: 8, right: 8, left: -18, bottom: 8 }}>
-                      <CartesianGrid stroke="#E4ECE8" vertical={false} />
-                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#5B6B63" }} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#5B6B63" }} />
-                      <Tooltip />
-                      <Line type="monotone" dataKey="count" name="Évènements" stroke="#0A4D3A" strokeWidth={3} dot={false} />
+                      <CartesianGrid stroke="#E2EAE7" vertical={false} />
+                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#64748B" }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748B" }} />
+                      <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #E2EAE7", fontFamily: "inherit", fontSize: 12 }} />
+                      <Line type="monotone" dataKey="count" name="Évènements" stroke="#064E3B" strokeWidth={3} dot={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
-              ) : <Empty>Aucun évènement sur 30 jours.</Empty>}
-            </Card>
+              ) : <EmptyState title="Aucun évènement sur 30 jours" />}
+            </section>
 
-            <Card>
-              <h2 style={S.h2}>Lieux les plus consultés</h2>
+            <section className="adm-card">
+              <div className="adm-card-head">
+                <h2 className="adm-card-title">Lieux les plus consultés</h2>
+              </div>
               {data.topPlaces.length ? (
                 <div style={{ width: "100%", height: 260 }}>
                   <ResponsiveContainer>
                     <BarChart data={data.topPlaces} layout="vertical" margin={{ top: 8, right: 16, left: 8, bottom: 8 }}>
-                      <CartesianGrid stroke="#E4ECE8" horizontal={false} />
-                      <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#5B6B63" }} />
-                      <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 11, fill: "#5B6B63" }} />
-                      <Tooltip />
-                      <Bar dataKey="count" name="Clics" fill="#14A36A" radius={[0, 8, 8, 0]} />
+                      <CartesianGrid stroke="#E2EAE7" horizontal={false} />
+                      <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#64748B" }} />
+                      <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 11, fill: "#64748B" }} />
+                      <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #E2EAE7", fontFamily: "inherit", fontSize: 12 }} />
+                      <Bar dataKey="count" name="Clics" fill="#0D956B" radius={[0, 8, 8, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-              ) : <Empty>Aucun clic Appeler/Itinéraire enregistré.</Empty>}
-            </Card>
+              ) : <EmptyState title="Aucun clic Appeler/Itinéraire enregistré" />}
+            </section>
 
-            <Card>
-              <h2 style={S.h2}>Recherches</h2>
-              <h3 style={S.h3}>Les plus fréquentes</h3>
-              {data.topSearches.length ? data.topSearches.map((r) => (
-                <div key={r.query} style={S.listRow}><span>{r.query}</span><b>{r.count}</b></div>
-              )) : <Empty>Aucune recherche enregistrée.</Empty>}
-              <h3 style={S.h3}>Sans résultat</h3>
-              {data.noResult.length ? data.noResult.map((r) => (
-                <div key={r.query} style={S.listRow}><span style={{ color: "#A02614" }}>{r.query}</span><b>{r.count}</b></div>
-              )) : <Empty>Aucune recherche sans résultat.</Empty>}
-            </Card>
+            <section className="adm-card">
+              <div className="adm-card-head"><h2 className="adm-card-title">Recherches</h2></div>
+              <div className="adm-nav-label" style={{ color: "var(--adm-muted)", padding: 0 }}>Les plus fréquentes</div>
+              {data.topSearches.length ? (
+                <div className="adm-list">
+                  {data.topSearches.map((r) => <div key={r.query} className="adm-list-item"><span className="adm-item-title">{r.query}</span><span className="adm-badge ok plain">{r.count}</span></div>)}
+                </div>
+              ) : <EmptyState title="Aucune recherche enregistrée" />}
+
+              <div className="adm-nav-label" style={{ color: "var(--adm-muted)", padding: 0, marginTop: 20 }}>Sans résultat</div>
+              {data.noResult.length ? (
+                <div className="adm-list">
+                  {data.noResult.map((r) => <div key={r.query} className="adm-list-item"><span className="adm-item-title" style={{ color: "var(--adm-danger)" }}>{r.query}</span><span className="adm-badge no plain">{r.count}</span></div>)}
+                </div>
+              ) : <EmptyState title="Aucune recherche sans résultat" />}
+            </section>
           </div>
 
-          <div style={S.footer}>
+          <p className="adm-subtitle" style={{ marginTop: 18 }}>
             {data.awaQuestions} question(s) Awa · {data.auditCount} entrée(s) d’audit · généré le {new Date(data.generatedAt).toLocaleString("fr-FR")}
-          </div>
+          </p>
         </>
       )}
 
-      {!data && !err && <Empty>Chargement des statistiques…</Empty>}
+      {!data && !err && <div className="adm-card"><EmptyState title="Chargement des statistiques…" /></div>}
     </>
   );
 }
-
-const S: Record<string, React.CSSProperties> = {
-  top: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, marginBottom: 18, flexWrap: "wrap" },
-  h1: { margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: "-.8px" },
-  sub: { margin: "4px 0 0", color: "#5B6B63", fontSize: 14 },
-  h2: { margin: "0 0 14px", fontSize: 17, fontWeight: 800, letterSpacing: "-.2px" },
-  h3: { margin: "18px 0 8px", fontSize: 13, fontWeight: 800, color: "#5B6B63" },
-  btn: { height: 44, padding: "0 16px", borderRadius: 12, border: "1px solid #E4ECE8", background: "#fff", color: "#0A4D3A", fontWeight: 700, cursor: "pointer", font: "inherit" },
-  card: { background: "#fff", border: "1px solid #E4ECE8", borderRadius: 20, padding: 16, boxShadow: "0 3px 0 #D3E0D9,0 10px 14px -8px rgba(10,77,58,.12)" },
-  stats: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12, marginBottom: 16 },
-  statLabel: { fontSize: 13, fontWeight: 700, color: "#5B6B63" },
-  statValue: { fontSize: 28, fontWeight: 800, marginTop: 8, lineHeight: 1.1, wordBreak: "break-word" },
-  statSub: { fontSize: 12, color: "#5B6B63", marginTop: 6 },
-  grid2: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16, alignItems: "start" },
-  alert: { borderRadius: 14, padding: "12px 14px", fontSize: 13, fontWeight: 600, marginBottom: 16, lineHeight: 1.5 },
-  alertRed: { background: "#FDEBE7", color: "#A02614" },
-  alertOk: { background: "#DDF3E8", color: "#0A5A3D" },
-  empty: { color: "#5B6B63", fontSize: 13, padding: "10px 0" },
-  listRow: { display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 0", borderBottom: "1px solid #E4ECE8", fontSize: 14 },
-  footer: { marginTop: 16, color: "#5B6B63", fontSize: 12 },
-};
