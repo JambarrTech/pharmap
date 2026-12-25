@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Manrope } from "next/font/google";
 import RegisterSW from "@/components/RegisterSW";
 import "./globals.css";
@@ -34,7 +35,8 @@ export const viewport: Viewport = {
   themeColor: "#0A4D3A",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="fr" className={manrope.variable}>
       <head>
@@ -44,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://a.tile.openstreetmap.org" />
         <link rel="preconnect" href="https://b.tile.openstreetmap.org" />
         <link rel="preconnect" href="https://c.tile.openstreetmap.org" />
-        <script src="/onboard-init.js" />
+        <script src="/onboard-init.js" nonce={nonce} />
       </head>
       <body>
         {children}

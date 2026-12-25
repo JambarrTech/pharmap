@@ -1,21 +1,28 @@
 import { NextResponse } from "next/server";
 import { auditValues } from "@/lib/audit";
 import { clientIp } from "@/lib/ratelimit";
+import { isRecord, readJsonBody, strLen } from "@/lib/validate";
 import { getDb, schema } from "@/server/db";
 import { adminPasswordConfigured, constantTimeEqual, createSession, ensureSuperAdminUser, loginRateLimit, setSessionCookie } from "@/server/session";
+import { assertSameOrigin } from "@/server/request-security";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function POST(req: Request) {
-  const limited = loginRateLimit(req);
+  const originErr = assertSameOrigin(req);
+  if (originErr) return originErr;
+  const limited = await loginRateLimit(req);
   if (limited) return limited;
   if (!adminPasswordConfigured()) {
-    return NextResponse.json({ error: "ADMIN_PASSWORD non configuré (8 caractères minimum)." }, { status: 503, headers: NO_STORE });
+    return NextResponse.json({ error: "ADMIN_PASSWORD non configurǸ (8 caract��res minimum)." }, { status: 503, headers: NO_STORE });
   }
-  const body = await req.json().catch(() => null) as { password?: unknown } | null;
-  const password = typeof body?.password === "string" ? body.password : "";
-  if (!password || !constantTimeEqual(password, process.env.ADMIN_PASSWORD!)) {
+  const body = await readJsonBody(req, 512);
+  if (!isRecord(body) || !strLen(body.password, 1, 256)) {
+    return NextResponse.json({ error: "Mot de passe incorrect." }, { status: 401, headers: NO_STORE });
+  }
+  const password = body.password as string;
+  if (!constantTimeEqual(password, process.env.ADMIN_PASSWORD!)) {
     return NextResponse.json({ error: "Mot de passe incorrect." }, { status: 401, headers: NO_STORE });
   }
   try {

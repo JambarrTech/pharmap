@@ -113,8 +113,8 @@ export async function requireRole(req: Request, action: AdminAction, resource: R
   return { user };
 }
 
-export function loginRateLimit(req: Request): NextResponse | null {
-  const check = rateLimit(`login:${clientIp(req)}`, 10, 15 * 60 * 1000);
+export async function loginRateLimit(req: Request): Promise<NextResponse | null> {
+  const check = await rateLimit(`login:${clientIp(req)}`, 10, 15 * 60 * 1000);
   if (!check.ok) {
     return NextResponse.json(
       { error: "Trop de tentatives. Réessaie plus tard." },

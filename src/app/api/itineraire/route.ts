@@ -1,6 +1,10 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const NO_STORE = { "Cache-Control": "no-store" };
 
 function haversineM(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6371000;
@@ -26,18 +30,20 @@ function parse(v: string | null) {
 }
 
 export async function GET(req: NextRequest) {
+  const lim = await rateLimit(`itineraire:${clientIp(req)}`, 60, 60_000);
+  if (!lim.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(lim.retryAfter) } });
   const sp = req.nextUrl.searchParams;
   const from = parse(sp.get("from"));
   const to = parse(sp.get("to"));
   const mode: Mode = sp.get("mode") === "car" ? "car" : "foot";
 
   if (!from || !to) {
-    return NextResponse.json({ error: "Coordonnées invalides" }, { status: 400 });
+    return NextResponse.json({ error: "Coordonn�es invalides" }, { status: 400, headers: NO_STORE });
   }
 
   const cacheKey = [mode, from.lat.toFixed(4), from.lng.toFixed(4), to.lat.toFixed(4), to.lng.toFixed(4)].join("|");
   const hit = cache.get(cacheKey);
-  if (hit && Date.now() - hit.at < TTL) return NextResponse.json(hit.data);
+  if (hit && Date.now() - hit.at < TTL) return NextResponse.json(hit.data, { headers: NO_STORE });
 
   let res: Response;
   try {
@@ -48,7 +54,7 @@ export async function GET(req: NextRequest) {
       cache: "no-store",
     });
   } catch {
-    return NextResponse.json({ error: "Trajet indisponible" }, { status: 504 });
+    return NextResponse.json({ error: "Trajet indisponible" }, { status: 504, headers: NO_STORE });
   }
 
   if (!res.ok) {
@@ -58,7 +64,7 @@ export async function GET(req: NextRequest) {
       if (body?.code === "NoRoute") return NextResponse.json({ error: "Aucun trajet routier trouvé entre votre position et ce lieu." }, { status: 404 });
       return NextResponse.json({ error: "Aucun trajet trouvé" }, { status: 404 });
     }
-    return NextResponse.json({ error: "Trajet indisponible", upstream: res.status }, { status: 502 });
+    return NextResponse.json({ error: "Trajet indisponible" }, { status: 502, headers: NO_STORE });
   }
 
   const json = await res.json();
@@ -104,5 +110,6 @@ export async function GET(req: NextRequest) {
 
   if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
   cache.set(cacheKey, { at: Date.now(), data });
-  return NextResponse.json(data);
+  return NextResponse.json(data, { headers: NO_STORE });
 }
+

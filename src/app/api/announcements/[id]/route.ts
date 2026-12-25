@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { auditValues } from "@/lib/audit";
 import { announcementToUi } from "@/lib/format";
 import { clientIp } from "@/lib/ratelimit";
-import { isAnnouncementIcon, isHexColor, isRecord, intIn, parseId, strLen } from "@/lib/validate";
+import { isAnnouncementIcon, isHexColor, isRecord, intIn, parseId, readJsonBody, strLen } from "@/lib/validate";
+import { assertSameOrigin } from "@/server/request-security";
 import { requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (n == null) return NextResponse.json({ error: "invalid id" }, { status: 400, headers: NO_STORE });
   const guard = await requireRole(req, "announcement:write", { type: "announcement" });
   if (guard.response) return guard.response;
-  const body = await req.json().catch(() => null);
+  const body = await readJsonBody(req);
   if (!isRecord(body)) return NextResponse.json({ error: "invalid body" }, { status: 400, headers: NO_STORE });
 
   const update: Partial<typeof schema.announcements.$inferInsert> = { updatedAt: new Date() };
@@ -99,3 +100,4 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   });
   return NextResponse.json({ ok: true }, { headers: NO_STORE });
 }
+

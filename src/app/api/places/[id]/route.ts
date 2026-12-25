@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { auditValues } from "@/lib/audit";
@@ -6,7 +6,8 @@ import { placeToUi } from "@/lib/format";
 import { clientIp } from "@/lib/ratelimit";
 import { geomPoint, getHoursMaps, placeFields } from "@/lib/queries";
 import { dakarDateKey, dayOfWeekIso } from "@/lib/time";
-import { isRecord, parseId } from "@/lib/validate";
+import { isRecord, parseId, readJsonBody } from "@/lib/validate";
+import { assertSameOrigin } from "@/server/request-security";
 import { requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
@@ -30,12 +31,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const originErr = assertSameOrigin(req);
+  if (originErr) return originErr;
   const { id } = await params;
   const n = parseId(id);
   if (n == null) return NextResponse.json({ error: "invalid id" }, { status: 400, headers: NO_STORE });
   const guard = await requireRole(req, "place:write", { type: "place", placeId: n });
   if (guard.response) return guard.response;
-  const body = await req.json().catch(() => null);
+  const body = await readJsonBody(req);
   if (!isRecord(body)) return NextResponse.json({ error: "invalid body" }, { status: 400, headers: NO_STORE });
 
   const db = getDb();
@@ -132,6 +135,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const originErr = assertSameOrigin(req);
+  if (originErr) return originErr;
   const { id } = await params;
   const n = parseId(id);
   if (n == null) return NextResponse.json({ error: "invalid id" }, { status: 400, headers: NO_STORE });

@@ -6,6 +6,7 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { getHoursMaps, placeFields } from "@/lib/queries";
 import { dakarDateKey, dakarHour, dayOfWeekIso } from "@/lib/time";
 import { isRecord, numIn, readJsonBody, strLen } from "@/lib/validate";
+import { assertSameOrigin } from "@/server/request-security";
 import { isOpen, maps, placeDistance, sortByProximity, tel, type LatLng } from "@/lib/utils";
 import type { BotReply, IndexedPlace } from "@/lib/types";
 
@@ -81,7 +82,9 @@ function reply(q: string, places: IndexedPlace[], G0: number | null, H: number, 
 }
 
 export async function POST(req: Request) {
-  const lim = rateLimit(`chat:${clientIp(req)}`, 30, 60_000);
+  const originErr = assertSameOrigin(req);
+  if (originErr) return originErr;
+  const lim = await rateLimit(`chat:${clientIp(req)}`, 30, 60_000);
   if (!lim.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(lim.retryAfter) } });
   const body = await readJsonBody(req, 2048);
   if (!isRecord(body) || !strLen(body.message, 1, 500)) {

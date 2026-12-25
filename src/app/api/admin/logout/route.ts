@@ -2,12 +2,15 @@ import { NextResponse } from "next/server";
 import { auditValues } from "@/lib/audit";
 import { clientIp } from "@/lib/ratelimit";
 import { getDb, schema } from "@/server/db";
+import { assertSameOrigin } from "@/server/request-security";
 import { getAuth, revokeSession, SESSION_COOKIE } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function POST(req: Request) {
+  const originErr = assertSameOrigin(req);
+  if (originErr) return originErr;
   const user = await getAuth(req);
   if (user) {
     try {

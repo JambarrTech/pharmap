@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { and, asc, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { auditValues } from "@/lib/audit";
 import { announcementToUi } from "@/lib/format";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { isAnnouncementIcon, isHexColor, isRecord, intIn, readJsonBody, strLen } from "@/lib/validate";
+import { assertSameOrigin } from "@/server/request-security";
 import { requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const guard = await requireRole(req, "announcement:write", { type: "announcement" });
   if (guard.response) return guard.response;
-  const lim = rateLimit(`announcements-write:${clientIp(req)}`, 30, 60_000);
+  const lim = await rateLimit(`announcements-write:${clientIp(req)}`, 30, 60_000);
   if (!lim.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(lim.retryAfter) } });
 
   const body = await readJsonBody(req);
@@ -87,3 +88,4 @@ export async function POST(req: Request) {
 export async function HEAD() {
   return new NextResponse(null, { status: 204, headers: NO_STORE });
 }
+
