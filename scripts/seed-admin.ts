@@ -55,7 +55,6 @@ async function main() {
     await tx.delete(schema.emergencyNumbers);
     await tx.delete(schema.sessions);
     await tx.delete(schema.users);
-    await tx.delete(schema.otpCodes);
     await tx.delete(schema.settings);
     await tx.delete(schema.places);
 

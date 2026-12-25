@@ -1,0 +1,214 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { useAdminAuth } from "./AdminAuth";
+
+function BrandMark({ size = 44 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="pmg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#10A56F" />
+          <stop offset="100%" stopColor="#064E3B" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="44" height="44" rx="14" fill="url(#pmg)" />
+      <path d="M24 14v20M14 24h20" stroke="#ECFDF5" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M24 20c2.8 0 5 2.2 5 5s-2.2 5-5 5-5-2.2-5-5 2.2-5 5-5Z" fill="#A7F3D0" fillOpacity=".35" />
+    </svg>
+  );
+}
+
+function friendlyError(message: string) {
+  const m = message.toLowerCase();
+  if (m.includes("incorrect")) return "Mot de passe incorrect. Vérifiez votre saisie puis réessayez.";
+  if (m.includes("non configur")) return "La connexion administrateur n’est pas encore configurée. Contactez le responsable technique.";
+  if (m.includes("trop de tentatives") || m.includes("too many") || m.includes("rate")) return "Trop de tentatives. Veuillez patienter quelques instants avant de réessayer.";
+  if (m.includes("service") || m.includes("indisponible")) return "Le service est momentanément indisponible. Réessayez dans un instant.";
+  return message || "Une erreur est survenue. Veuillez réessayer.";
+}
+
+export default function AdminLogin() {
+  const { login } = useAdminAuth();
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    if (!password) {
+      setError("Veuillez saisir le mot de passe administrateur.");
+      return;
+    }
+    setError("");
+    setLoading(true);
+    try {
+      await login(password);
+      setPassword("");
+    } catch (err) {
+      setError(friendlyError(err instanceof Error ? err.message : "Erreur de connexion."));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="admin-login">
+      <div className="admin-login-bg" aria-hidden="true">
+        <span className="admin-login-orb admin-login-orb-a" />
+        <span className="admin-login-orb admin-login-orb-b" />
+        <span className="admin-login-grid" />
+      </div>
+
+      <div className="admin-login-shell">
+        <section className="admin-login-hero" aria-label="Présentation PHARMAP">
+          <div className="admin-login-brand">
+            <BrandMark />
+            <div>
+              <div className="admin-login-brand-name">PHARMAP</div>
+              <div className="admin-login-brand-tag">Santé • Gestion • Confiance</div>
+            </div>
+          </div>
+
+          <p className="admin-login-kicker">Espace d’administration</p>
+          <h1 className="admin-login-title">
+            Bienvenue dans votre
+            <span> espace d&apos;administration</span>
+          </h1>
+          <p className="admin-login-lead">
+            Gérez efficacement les gardes pharmaceutiques, les établissements de santé et les annonces depuis un espace centralisé.
+          </p>
+
+          <div className="admin-login-features">
+            <div className="admin-login-feature">
+              <span className="admin-login-feature-dot" aria-hidden="true" />
+              <span>Gardes planifiées et publiées en toute clarté</span>
+            </div>
+            <div className="admin-login-feature">
+              <span className="admin-login-feature-dot" aria-hidden="true" />
+              <span>Établissements et informations de santé à jour</span>
+            </div>
+            <div className="admin-login-feature">
+              <span className="admin-login-feature-dot" aria-hidden="true" />
+              <span>Annonces officielles diffusées en confiance</span>
+            </div>
+          </div>
+
+          <div className="admin-login-illustration" aria-hidden="true">
+            <svg viewBox="0 0 420 320" className="admin-login-illus-svg" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#D1FAE5" stopOpacity=".9" />
+                  <stop offset="100%" stopColor="#A7F3D0" stopOpacity=".25" />
+                </linearGradient>
+                <linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#10A56F" />
+                  <stop offset="100%" stopColor="#064E3B" />
+                </linearGradient>
+              </defs>
+              <circle cx="320" cy="90" r="110" fill="url(#lg1)" />
+              <circle cx="95" cy="245" r="70" fill="#D1FAE5" fillOpacity=".45" />
+              <rect x="132" y="72" width="156" height="196" rx="24" fill="#FFFFFF" fillOpacity=".72" stroke="#D1FAE5" />
+              <rect x="152" y="96" width="116" height="10" rx="5" fill="#D1FAE5" />
+              <rect x="152" y="118" width="76" height="10" rx="5" fill="#ECFDF5" />
+              <rect x="152" y="150" width="116" height="38" rx="12" fill="#F0FDF9" stroke="#D1FAE5" />
+              <rect x="152" y="198" width="116" height="38" rx="12" fill="#F0FDF9" stroke="#D1FAE5" />
+              <circle cx="172" cy="169" r="10" fill="#D1FAE5" />
+              <path d="M172 164v10M167 169h10" stroke="#087F5B" strokeWidth="1.8" strokeLinecap="round" />
+              <circle cx="172" cy="217" r="10" fill="#D1FAE5" />
+              <path d="M168 217h8" stroke="#087F5B" strokeWidth="1.8" strokeLinecap="round" />
+              <g transform="translate(272 170)">
+                <path d="M34 0v68M0 34h68" stroke="url(#lg2)" strokeWidth="14" strokeLinecap="round" />
+                <path d="M34 0v68M0 34h68" stroke="#ECFDF5" strokeWidth="3" strokeLinecap="round" strokeOpacity=".35" />
+              </g>
+              <g transform="translate(58 92)" fill="none" stroke="#087F5B" strokeOpacity=".35">
+                <circle cx="22" cy="22" r="20" />
+                <path d="M22 10v24M10 22h24" strokeLinecap="round" />
+              </g>
+              <path d="M332 250c18-18 46-18 64 0-18 18-46 18-64 0Z" fill="#A7F3D0" fillOpacity=".55" />
+              <path d="M346 242c10-20 34-30 56-24-6 24-28 40-52 38" fill="#6BCB9A" fillOpacity=".35" />
+            </svg>
+          </div>
+        </section>
+
+        <section className="admin-login-panel" aria-label="Formulaire de connexion">
+          <div className="admin-login-card">
+            <div className="admin-login-card-top">
+              <div className="admin-login-card-badge">
+                <ShieldCheck size={16} aria-hidden="true" />
+                <span>Accès sécurisé</span>
+              </div>
+              <div className="admin-login-mobile-brand">
+                <BrandMark size={40} />
+                <div>
+                  <div className="admin-login-brand-name">PHARMAP</div>
+                  <div className="admin-login-brand-tag">Santé • Gestion • Confiance</div>
+                </div>
+              </div>
+              <h2 className="admin-login-card-title">Connexion administrateur</h2>
+              <p className="admin-login-card-sub">Accédez à votre espace de gestion PHARMAP.</p>
+            </div>
+
+            <form className="admin-login-form" onSubmit={onSubmit} noValidate>
+              <label className="admin-login-label" htmlFor="admin-password">Mot de passe administrateur</label>
+              <div className={"admin-login-input-wrap" + (error ? " has-error" : "")}>
+                <span className="admin-login-input-icon" aria-hidden="true">
+                  <Lock size={18} />
+                </span>
+                <input
+                  id="admin-password"
+                  name="password"
+                  type={show ? "text" : "password"}
+                  className="admin-login-input"
+                  value={password}
+                  onChange={(e) => { setPassword(e.target.value); if (error) setError(""); }}
+                  placeholder="Saisissez votre mot de passe"
+                  autoComplete="current-password"
+                  autoFocus
+                  disabled={loading}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "admin-login-error" : "admin-login-security"}
+                />
+                <button
+                  type="button"
+                  className="admin-login-toggle"
+                  onClick={() => setShow((v) => !v)}
+                  aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  aria-pressed={show}
+                  disabled={loading}
+                >
+                  {show ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>
+              </div>
+
+              {error && (
+                <p className="admin-login-error" id="admin-login-error" role="alert" aria-live="polite">
+                  {error}
+                </p>
+              )}
+
+              <button type="submit" className="admin-login-submit" disabled={loading}>
+                {loading ? (
+                  <>
+                    <span className="admin-login-spinner" aria-hidden="true" />
+                    Connexion en cours…
+                  </>
+                ) : (
+                  "Se connecter"
+                )}
+              </button>
+            </form>
+
+            <p className="admin-login-security" id="admin-login-security">
+              <ShieldCheck size={15} aria-hidden="true" />
+              <span>Accès réservé aux administrateurs autorisés.</span>
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

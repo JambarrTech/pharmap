@@ -34,7 +34,6 @@ export const requestKindEnum = pgEnum("request_kind", ["hours", "phone", "servic
 export const requestStatusEnum = pgEnum("request_status", ["pending", "approved", "rejected"]);
 export const announcementIconEnum = pgEnum("announcement_icon", ["shield", "flask", "drop"]);
 export const announcementStatusEnum = pgEnum("announcement_status", ["draft", "scheduled", "active", "expired"]);
-export const otpChannelEnum = pgEnum("otp_channel", ["sms", "whatsapp"]);
 export const awaRoleEnum = pgEnum("awa_role", ["user", "assistant"]);
 export const analyticsEventEnum = pgEnum("analytics_event", [
   "screen_view",
@@ -103,22 +102,6 @@ export const sessions = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("sessions_user_idx").on(t.userId), index("sessions_expires_idx").on(t.expiresAt)],
-);
-
-export const otpCodes = pgTable(
-  "otp_codes",
-  {
-    id: uuid("id").defaultRandom().primaryKey(),
-    phone: text("phone").notNull(),
-    codeHash: text("code_hash").notNull(),
-    salt: text("salt").notNull(),
-    channel: otpChannelEnum("channel").notNull().default("sms"),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    attempts: smallint("attempts").notNull().default(0),
-    consumedAt: timestamp("consumed_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [index("otp_codes_phone_created_idx").on(t.phone, t.createdAt)],
 );
 
 export const placeHours = pgTable(
