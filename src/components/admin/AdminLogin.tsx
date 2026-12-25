@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useAdminAuth } from "./AdminAuth";
 import BrandMark from "./BrandMark";
 
 function friendlyError(message: string) {
   const m = message.toLowerCase();
-  if (m.includes("incorrect")) return "Mot de passe incorrect. Vérifiez votre saisie puis réessayez.";
+  if (m.includes("incorrect")) return "Identifiant ou mot de passe incorrect. Vérifiez votre saisie puis réessayez.";
   if (m.includes("non configur")) return "La connexion administrateur n’est pas encore configurée. Contactez le responsable technique.";
   if (m.includes("trop de tentatives") || m.includes("too many") || m.includes("rate")) return "Trop de tentatives. Veuillez patienter quelques instants avant de réessayer.";
   if (m.includes("service") || m.includes("indisponible")) return "Le service est momentanément indisponible. Réessayez dans un instant.";
@@ -16,6 +16,7 @@ function friendlyError(message: string) {
 
 export default function AdminLogin() {
   const { login } = useAdminAuth();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,14 +25,15 @@ export default function AdminLogin() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (loading) return;
-    if (!password) {
-      setError("Veuillez saisir le mot de passe administrateur.");
+    if (!email.trim() || !password) {
+      setError("Veuillez saisir votre identifiant et votre mot de passe administrateur.");
       return;
     }
     setError("");
     setLoading(true);
     try {
-      await login(password);
+      await login(email, password);
+      setEmail("");
       setPassword("");
     } catch (err) {
       setError(friendlyError(err instanceof Error ? err.message : "Erreur de connexion."));
@@ -138,6 +140,27 @@ export default function AdminLogin() {
             </div>
 
             <form className="admin-login-form" onSubmit={onSubmit} noValidate>
+              <label className="admin-login-label" htmlFor="admin-email">Identifiant (email)</label>
+              <div className={"admin-login-input-wrap" + (error ? " has-error" : "")}>
+                <span className="admin-login-input-icon" aria-hidden="true">
+                  <Mail size={18} />
+                </span>
+                <input
+                  id="admin-email"
+                  name="email"
+                  type="email"
+                  className="admin-login-input"
+                  value={email}
+                  onChange={(e) => { setEmail(e.target.value); if (error) setError(""); }}
+                  placeholder="admin@pharmap.sn"
+                  autoComplete="username"
+                  autoFocus
+                  disabled={loading}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "admin-login-error" : "admin-login-security"}
+                />
+              </div>
+
               <label className="admin-login-label" htmlFor="admin-password">Mot de passe administrateur</label>
               <div className={"admin-login-input-wrap" + (error ? " has-error" : "")}>
                 <span className="admin-login-input-icon" aria-hidden="true">

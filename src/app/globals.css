@@ -552,7 +552,7 @@ html[data-onboard="pending"] .app-shell{visibility:hidden}
 .admin-login-mobile-brand{display:none;align-items:center;gap:12px;margin-bottom:20px}
 .admin-login-card-title{margin:0;font-size:30px;line-height:1.2;letter-spacing:-.02em;color:#12382B}
 .admin-login-card-sub{margin:10px 0 0;font-size:15px;line-height:1.7;color:#5F726B}
-.admin-login-form{display:flex;flex-direction:column;gap:10px}
+.admin-login-form{display:flex;flex-direction:column;gap:10px}.admin-login-form .admin-login-label:not(:first-child){margin-top:6px}
 .admin-login-label{font-size:14px;font-weight:700;color:#244238}
 .admin-login-input-wrap{position:relative;display:flex;align-items:center}
 .admin-login-input-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#6A827A;display:flex;pointer-events:none}

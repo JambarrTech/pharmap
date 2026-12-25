@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 type AdminAuthValue = {
   authed: boolean | null;
   role: string | null;
-  login: (password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -32,11 +32,11 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (password: string) => {
+  const login = useCallback(async (email: string, password: string) => {
     const res = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ email, password }),
       cache: "no-store",
     });
     const d = await res.json().catch(() => ({}));

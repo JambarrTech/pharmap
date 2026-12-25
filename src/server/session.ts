@@ -22,6 +22,10 @@ export function adminPasswordConfigured(): boolean {
   return typeof process.env.ADMIN_PASSWORD === "string" && process.env.ADMIN_PASSWORD.length >= 8;
 }
 
+export function adminEmailConfigured(): boolean {
+  return typeof process.env.ADMIN_EMAIL === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.ADMIN_EMAIL.trim());
+}
+
 export async function ensureSuperAdminUser(): Promise<AuthUser> {
   const db = getDb();
   const [existing] = await db
