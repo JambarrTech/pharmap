@@ -58,11 +58,6 @@ export function parseId(v: string): number | null {
   return Number.isSafeInteger(n) && n > 0 ? n : null;
 }
 
-export function isLatLng(v: unknown): boolean {
-  if (!isRecord(v)) return false;
-  return numIn(v.lat, -90, 90) && numIn(v.lng, -180, 180);
-}
-
 export function escapeLike(v: string): string {
   return v.replace(/[\\%_]/g, (m) => `\\${m}`);
 }

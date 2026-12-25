@@ -42,7 +42,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     const d = await res.json().catch(() => ({}));
     if (!res.ok) {
       setAuthed(false);
-      throw new Error(d.error || "Mot de passe incorrect");
+      throw new Error(d.error || "Identifiant ou mot de passe incorrect.");
     }
     setAuthed(true);
     setRole(d.user?.role ?? "super_admin");

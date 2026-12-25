@@ -35,12 +35,13 @@ export async function ensureSuperAdminUser(): Promise<AuthUser> {
     .limit(1);
   if (existing) return toAuthUser(existing);
 
-  const phone = process.env.SEED_ADMIN_PHONE || "221770000000";
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!email) throw new Error("ADMIN_EMAIL non configuré.");
   await db
     .insert(schema.users)
-    .values({ phone, name: "Super admin", role: "super_admin", active: true })
+    .values({ phone: email, name: "Super admin", role: "super_admin", active: true })
     .onConflictDoNothing({ target: schema.users.phone });
-  const [created] = await db.select().from(schema.users).where(eq(schema.users.phone, phone)).limit(1);
+  const [created] = await db.select().from(schema.users).where(eq(schema.users.phone, email)).limit(1);
   if (!created) throw new Error("Impossible d'initialiser le compte super_admin.");
   return toAuthUser(created);
 }

@@ -1,5 +1,5 @@
 import { loadEnvConfig } from "@next/env";
-import { and, eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { getDb, schema } from "../src/server/db";
 import { dakarDateKey, addDaysIso } from "../src/lib/time";
 
@@ -132,15 +132,15 @@ async function main() {
       { key: "awa", value: { welcome: "Bonjour, je suis Awa.", suggestions: ["Pharmacie de garde", "Ouvert maintenant", "Le plus proche", "Numéros d'urgence"], emergencyKeywords: ["urgence", "1515", "accident"] } },
     ]);
 
-    const adminPhone = process.env.SEED_ADMIN_PHONE || "221770000000";
+    const adminEmail = (process.env.ADMIN_EMAIL || "admin@pharmap.sn").trim().toLowerCase();
     await tx.insert(schema.users).values({
-      phone: adminPhone,
+      phone: adminEmail,
       name: "Super admin",
       role: "super_admin",
       active: true,
     });
 
-    console.log("Seed terminé :", { places: created.length, gardes: GARDE_NAMES.length, annonces: ANNOUNCEMENTS.length, adminPhone });
+    console.log("Seed terminé :", { places: created.length, gardes: GARDE_NAMES.length, annonces: ANNOUNCEMENTS.length, adminEmail });
   });
 }
 
