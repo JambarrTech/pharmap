@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CalendarDays, RefreshCw } from "lucide-react";
 import { dakarDateKey, dayLabelIso } from "@/lib/time";
@@ -17,15 +18,21 @@ function dayParts(iso: string) {
 
 export default function AdminGardes() {
   const { places, gardes, busy, loading, error, refresh, saveGarde } = useAdminData();
+  const searchParams = useSearchParams();
   const [status, setStatus] = useState("");
+  const [q, setQ] = useState(searchParams.get("q") ?? "");
+  useEffect(() => { setQ(searchParams.get("q") ?? ""); }, [searchParams]);
 
   const pharmacies = useMemo(() => places.filter((p) => p.k === "ph" && p.active !== false), [places]);
   const missing = gardes.filter((g) => !g.placeName).length;
   const rows = useMemo(() => {
-    if (status === "ok") return gardes.filter((g) => g.placeName);
-    if (status === "no") return gardes.filter((g) => !g.placeName);
-    return gardes;
-  }, [gardes, status]);
+    const s = q.trim().toLowerCase();
+    return gardes.filter((g) => {
+      if (status === "ok" && !g.placeName) return false;
+      if (status === "no" && g.placeName) return false;
+      return !s || (g.date + " " + (g.placeName ?? "")).toLowerCase().includes(s);
+    });
+  }, [gardes, status, q]);
 
   return (
     <>
@@ -34,6 +41,7 @@ export default function AdminGardes() {
         subtitle="Assignez une pharmacie de garde pour chacun des 7 prochains jours (heure de Dakar)."
         actions={
           <>
+            <input className="adm-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrer par date ou pharmacie…" aria-label="Filtrer les gardes" style={{ width: 260, height: 42 }} />
             <select className="adm-select" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filtrer par statut" style={{ width: "auto", minWidth: 170, height: 42 }}>
               <option value="">Tous les statuts</option>
               <option value="ok">Définies</option>

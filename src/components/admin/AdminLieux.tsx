@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AlertTriangle, MapPin, Pencil, Plus, RefreshCw, RotateCcw, Search, X } from "lucide-react";
 import { KL } from "@/lib/data";
 import type { IndexedPlace, Kind } from "@/lib/types";
@@ -9,9 +10,11 @@ import { AlertBox, EmptyState, Field, PageHead } from "./admin-ui";
 
 export default function AdminLieux() {
   const { places, busy, loading, error, refresh, savePlace, togglePlace, archivePlace } = useAdminData();
+  const searchParams = useSearchParams();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<PlaceForm>(emptyPlace);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(searchParams.get("q") ?? "");
+  useEffect(() => { setQ(searchParams.get("q") ?? ""); }, [searchParams]);
   const [kind, setKind] = useState("");
   const [status, setStatus] = useState("");
   const [localError, setLocalError] = useState("");

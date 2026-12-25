@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   AlertTriangle,
@@ -27,13 +27,16 @@ function AdminDashboardShell({ children }: { children: ReactNode }) {
   const { places, announcements, gardes, loading, error, refresh, toast, dismissToast } = useAdminData();
   const { role, logout } = useAdminAuth();
   const path = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const rootRef = useRef<HTMLDivElement>(null);
 
   const [drawer, setDrawer] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => searchParams.get("q") ?? "");
   const [searchOpen, setSearchOpen] = useState(false);
+  const searchTimer = useRef<number | null>(null);
 
   useEffect(() => {
     setDrawer(false);
@@ -41,6 +44,26 @@ function AdminDashboardShell({ children }: { children: ReactNode }) {
     setProfileOpen(false);
     setSearchOpen(false);
   }, [path]);
+
+  useEffect(() => {
+    setSearch(searchParams.get("q") ?? "");
+  }, [path, searchParams]);
+
+  const pushSearch = (next: string) => {
+    if (searchTimer.current != null) window.clearTimeout(searchTimer.current);
+    const sp = new URLSearchParams(searchParams.toString());
+    if (next.trim()) sp.set("q", next.trim());
+    else sp.delete("q");
+    const qs = sp.toString();
+    router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
+  };
+
+  const onSearchChange = (value: string) => {
+    setSearch(value);
+    setSearchOpen(true);
+    if (searchTimer.current != null) window.clearTimeout(searchTimer.current);
+    searchTimer.current = window.setTimeout(() => pushSearch(value), 250);
+  };
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -137,8 +160,9 @@ function AdminDashboardShell({ children }: { children: ReactNode }) {
               <input
                 type="search"
                 value={search}
-                onChange={(e) => { setSearch(e.target.value); setSearchOpen(true); }}
+                onChange={(e) => onSearchChange(e.target.value)}
                 onFocus={() => setSearchOpen(true)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); pushSearch(search); setSearchOpen(false); } }}
                 placeholder="Rechercher…"
                 aria-label="Recherche rapide"
               />
@@ -166,8 +190,9 @@ function AdminDashboardShell({ children }: { children: ReactNode }) {
               <input
                 type="search"
                 value={search}
-                onChange={(e) => { setSearch(e.target.value); setSearchOpen(true); }}
+                onChange={(e) => onSearchChange(e.target.value)}
                 onFocus={() => setSearchOpen(true)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); pushSearch(search); setSearchOpen(false); } }}
                 placeholder="Rechercher un lieu, une annonce, une page…"
                 aria-label="Recherche globale"
               />

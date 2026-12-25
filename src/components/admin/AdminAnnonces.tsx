@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AlertTriangle, Megaphone, Pencil, Plus, RefreshCw, RotateCcw, Search, X } from "lucide-react";
 import type { Announcement } from "@/lib/types";
 import { emptyAnnouncement, useAdminData, type AnnouncementForm } from "./AdminData";
@@ -14,9 +15,11 @@ const ICON_LABELS: Record<Announcement["icon"], string> = {
 
 export default function AdminAnnonces() {
   const { places, announcements, busy, loading, error, refresh, saveAnnouncement, toggleAnnouncement, archiveAnnouncement } = useAdminData();
+  const searchParams = useSearchParams();
   const [editingA, setEditingA] = useState<number | null>(null);
   const [aForm, setAForm] = useState<AnnouncementForm>(emptyAnnouncement);
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(searchParams.get("q") ?? "");
+  useEffect(() => { setQ(searchParams.get("q") ?? ""); }, [searchParams]);
   const [status, setStatus] = useState("");
   const [localError, setLocalError] = useState("");
   const [confirm, setConfirm] = useState<Announcement | null>(null);
