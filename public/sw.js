@@ -1,5 +1,5 @@
 ﻿/* PharMap - service worker : coquille statique en secours hors-ligne. */
-const V = "pharmap-v6";
+const V = "pharmap-v7";
 const SHELL = [
   "/",
   "/offline",

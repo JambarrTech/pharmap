@@ -10,38 +10,38 @@ import { trackEvent } from "@/lib/events";
 import { hoursLabel } from "@/lib/utils";
 
 export default function Gardes() {
-  const { places, G, D, dt, go, openF, loading, error, refresh } = useApp();
+  const { places, G, D, dt, go, loading, error, refresh } = useApp();
   const p = G[0] != null ? places.find((x) => x.i === G[0]) : undefined;
   const long = useLongLoading(loading);
   const show = useSkeletonGate(loading);
   const txt =
     "PharMap - Pharmacies de garde de la semaine\n" +
-    G.map((id, i) => dt(i) + " : " + (id != null ? (places.find((x) => x.i === id)?.n ?? "?") : "aucune garde publi?e")).join("\n");
+    G.map((id, i) => dt(i) + " : " + (id != null ? (places.find((x) => x.i === id)?.n ?? "?") : "aucune garde publiée")).join("\n");
 
   if ((show || loading) && !places.length) return <GardesSkeleton onRetry={refresh} long={long} />;
-  if (!places.length) return <><h1>Gardes</h1><div className="sk-slow" role="alert" style={{ marginTop: 20 }}><span>{error ?? "Les gardes ne sont pas disponibles pour le moment."}</span><button type="button" onClick={() => void refresh()}>R?essayer</button></div></>;
+  if (!places.length) return <><h1>Gardes</h1><div className="sk-slow" role="alert" style={{ marginTop: 20 }}><span>{error ?? "Les gardes ne sont pas disponibles pour le moment."}</span><button type="button" onClick={() => void refresh()}>Réessayer</button></div></>;
 
   return (
     <>
       <h1>Gardes</h1>
       <OfflineBanner />
       <div className="mu s14" style={{ margin: "4px 0 0" }}>
-        Les 7 prochains jours ? Tivaouane
+        Les 7 prochains jours à Tivaouane
       </div>
       <div className="hero" style={{ marginTop: 20 }}>
         <span className="lab dot-pulse">De garde aujourd&apos;hui</span>
         {p ? (
           <>
             <h2>{p.n}</h2>
-            <p>{`${p.q} ? ${hoursLabel(p)}`}</p>
+            <p>{`${p.q} · ${hoursLabel(p)}`}</p>
             <ActionButtons p={p} />
           </>
         ) : (
           <>
-            <h2>Aucune garde publi?e</h2>
-            <p>Aucune garde n&apos;a ?t? publi?e pour aujourd&apos;hui. Consulte le planning ci-dessous ou appelle le 15.</p>
+            <h2>Aucune garde publiée</h2>
+            <p>Aucune garde n&apos;a été publiée pour aujourd&apos;hui. Consulte le planning ci-dessous ou appelle le 15.</p>
             <div className="btns">
-              <button type="button" className="btn s" onClick={() => go("urgences")}>Num?ros d&apos;urgence</button>
+              <button type="button" className="btn s" onClick={() => go("urgences")}>Numéros d&apos;urgence</button>
             </div>
           </>
         )}
@@ -51,22 +51,23 @@ export default function Gardes() {
         {G.slice(1).map((id, i) => {
           const x = id != null ? places.find((z) => z.i === id) : undefined;
           const Dd = D(i + 1);
+          const shortDay = dt(i + 1).split(" ")[0].slice(0, 3) + ".";
           return (
             <div key={i} className="day anim-enter" style={{ "--i": Math.min(i - 1, 6) } as CSSProperties}>
-              <div className="dc">
-                <b>{dt(i + 1)}</b>
-                <span>{Dd.getDate() + "/" + (Dd.getMonth() + 1)}</span>
+              <div className="dt">
+                <b>{Dd.getDate()}</b>
+                <span>{shortDay}</span>
               </div>
-              <div className="di">
+              <div className="t">
                 {x ? (
                   <>
                     <b>{x.n}</b>
-                    <span>{x.q}</span>
+                    <span>{`${x.q} · ${Dd.getDate()}/${Dd.getMonth() + 1}`}</span>
                   </>
                 ) : (
                   <>
-                    <b>Aucune garde publi?e</b>
-                    <span>?</span>
+                    <b>Aucune garde publiée</b>
+                    <span>{`${Dd.getDate()}/${Dd.getMonth() + 1}`}</span>
                   </>
                 )}
               </div>
