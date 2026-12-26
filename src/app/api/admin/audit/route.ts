@@ -2,12 +2,15 @@ import { NextResponse } from "next/server";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { escapeLike } from "@/lib/validate";
+import { guardRead } from "@/server/mutation-guard";
 import { requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET(req: Request) {
+  const limited = await guardRead(req, "admin-audit", 60);
+  if (limited) return limited;
   const guard = await requireRole(req, "audit:read", { type: "audit" });
   if (guard.response) return guard.response;
   const { searchParams } = new URL(req.url);

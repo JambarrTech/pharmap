@@ -1,44 +1,67 @@
 ﻿# PharMap (PWA)
 
-Pharmacies de garde, centres de santÃ©, hÃ´pital et numÃ©ros dâ€™urgence Ã  Tivaouane.
-Conversion fidÃ¨le de `pharmap-maquette-3d-v24.html` en **Next.js 15 (App Router) + React 19 + TypeScript + Tailwind**.
+Pharmacies de garde, centres de santé, hôpital et numéros d’urgence à Tivaouane.
 
-## DÃ©marrer
+## Démarrer
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+cp .env.example .env.local
+npm run db:admin:migrate   # applique les migrations Drizzle (Neon/Postgres + PostGIS)
+npm run db:admin:seed      # données initiales
+npm run dev                # http://localhost:3000
 npm run typecheck
-npm run build && npm start   # version de production (le service worker nâ€™est actif quâ€™ici)
+npm test
+npm run build && npm start # production (le service worker n’est actif qu’ici)
 ```
-
-Pour tester lâ€™installation / le hors-ligne : `npm run build && npm start`, puis ouvrir lâ€™app sur mobile (ou Chrome > Installer).
 
 ## Organisation
 
 ```
 src/
   app/
-    layout.tsx        police Manrope (next/font), mÃ©tadonnÃ©es PWA, enregistrement du service worker
-    page.tsx
-    globals.css       CSS de la maquette recopiÃ© tel quel (lignes 9 Ã  294 du fichier source)
+    layout.tsx             police Manrope, métadonnées PWA, nonce CSP, onboard-init.js
+    globals.css            jetons de design (:root), styles de l’application
+    admin-design.css       styles de l’administration (réutilise les jetons :root)
+    api/                   bootstrap, places, gardes, annonces, chat, events, itineraire, admin/*
+    admin/                 tablette d’administration
   components/
-    PharMapApp.tsx    Ã©tat global + navigation (Ã©quivalent de go() / openF() de la maquette)
-    AppContext.tsx    contexte partagÃ© par les Ã©crans
-    NavBar.tsx
-    screens/          Home, MapScreen, Gardes, Urgences, Fiche, Admin, Agent (Awa)
-    ui/               icÃ´nes/illustrations SVG, pastille de statut, boutons Appeler/ItinÃ©raire, fond de carte
+    PharMapApp.tsx         état global, cache local, synchronisation, géolocalisation
+    Onboarding.tsx         introduction (fr / wo)
+    admin/                 AdminShell, AdminAuth, AdminNav, écrans CRUD et Utilisateurs
   lib/
-    data.ts           lieux, annonces, suggestions (donnÃ©es dâ€™exemple de la maquette)
-    utils.ts          liens tel:/maps, statut Ouvert/FermÃ©, filtre de la carte, rÃ©ponses dâ€™Awa
-    types.ts
-public/
-  manifest.webmanifest, sw.js, icons/
+    bootstrap.ts           agrégation des données publiques (cache tag « bootstrap »)
+    ratelimit.ts           clientIp (TRUST_PROXY) + rateLimit (Upstash fail-closed)
+    i18n/fr.ts, wo.ts      textes d’introduction
+  server/
+    db/schema.ts           schéma Drizzle (PostGIS, 15 tables)
+    session.ts             sessions opaques, hachage SHA-256 du token, cookie HttpOnly
+    password.ts            hachage scrypt, vérification timing-safe
+    authz.ts               RBAC (super_admin / moderateur / pharmacien)
+    request-security.ts    vérification d’origine (CSRF)
+    mutation-guard.ts      CSRF + rate limit + revalidateTag("bootstrap")
 ```
 
-## Choix Ã  connaÃ®tre
+## Configuration
 
-- **CSS** : le CSS de la maquette est conservÃ© tel quel (il contient ~15 blocs qui se surchargent ; le rÃ©Ã©crire en classes utilitaires aurait fait dÃ©river le rendu). Tailwind est installÃ© et branchÃ© sur les mÃªmes couleurs, avec `preflight` dÃ©sactivÃ© et le prÃ©fixe `tw-` (ex. `tw-flex tw-text-pm-green`) pour les futurs Ã©crans, sans conflit avec les classes existantes.
-- **Carte** : le fond SVG stylisÃ© de la maquette est repris tel quel ; les Ã©pingles sont positionnÃ©es en % (`x`, `y` dans `data.ts`). Le passage Ã  MapLibre (vraies coordonnÃ©es) est la prochaine Ã©tape.
-- **DonnÃ©es** : tout est encore en dur dans `src/lib/data.ts`. Les textes Â« Maquette : â€¦ Â» et Â« DÃ©monstration : â€¦ Â» sont ceux de la maquette, Ã  retirer quand le backend sera branchÃ©.
-- **Awa** : les rÃ©ponses par mots-clÃ©s sont dans `reply()` (`src/lib/utils.ts`), prÃªtes Ã  Ãªtre remplacÃ©es par un appel serveur.
+Voir `.env.example`. Variables principales :
+
+- `DATABASE_URL` : Neon/Postgres avec extension PostGIS.
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD` : bootstrap du premier `super_admin` (>= 8 caractères). Le mot de passe est haché (scrypt) dans `users.password_hash` ; la comparaison en clair n’est utilisée que pour la migration du compte initial.
+- `TRUST_PROXY=1` : à activer **uniquement** derrière un proxy de confiance (Vercel/Cloudflare) pour lire `x-forwarded-for`. Sinon `clientIp` renvoie `"local"`.
+- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` : rate limiting distribué ; toute erreur Upstash bloque la requête (fail-closed).
+
+## Sécurité
+
+- Nonce CSP par requête (`src/middleware.ts`), en-têtes HSTS/`no-store` (`next.config.ts`), service worker sans cache des routes API.
+- Toutes les mutations passent par `guardMutation` (origine + rate limit) ; les lectures sensibles par `guardRead`.
+- RBAC appliqué côté serveur : un `pharmacien` ne peut modifier que son lieu et jamais les champs privilégiés (`kind`, coordonnées, `active`, `status`).
+- Toute écriture admin invalide le cache public via `revalidateTag("bootstrap")`.
+- Comptes gérés dans `/admin/utilisateurs` (réservé `super_admin`) ; la désactivation révoque les sessions et le dernier `super_admin` ne peut pas être retiré.
+
+## Choix techniques
+
+- **CSS** : `:root` dans `globals.css` est la source unique de jetons ; les couleurs Tailwind (`tw-`, `preflight: false`) et l’admin les référencent. `:focus-visible` est conservé pour l’accessibilité.
+- **Carte** : fond stylisé + coordonnées PostGIS / Leaflet pour l’itinéraire.
+- **Cache** : `/api/bootstrap` est mis en cache 60 s et revalidé sur mutation ; le client sonde toutes les 5 minutes, au retour du focus (min. 60 s) et au retour en ligne.
+- **Langue** : français par défaut, wolof (`wo`) détecté via `navigator.language` ou `localStorage.pharmap:lang`, avec `<html lang>` aligné par `onboard-init.js`.

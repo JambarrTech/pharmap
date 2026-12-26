@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { and, count, eq, gte, lt, max, sql } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { addDaysIso, dakarDateKey } from "@/lib/time";
+import { guardRead } from "@/server/mutation-guard";
 import { requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,8 @@ type DayRow = { day: string; count: number };
 type SearchRow = { query: string; count: number };
 
 export async function GET(req: Request) {
+  const limited = await guardRead(req, "admin-stats", 60);
+  if (limited) return limited;
   const guard = await requireRole(req, "analytics:read", { type: "analytics" });
   if (guard.response) return guard.response;
   const db = getDb();

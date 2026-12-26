@@ -2,15 +2,15 @@ import { NextResponse } from "next/server";
 import { auditValues } from "@/lib/audit";
 import { clientIp } from "@/lib/ratelimit";
 import { getDb, schema } from "@/server/db";
-import { assertSameOrigin } from "@/server/request-security";
+import { guardMutation } from "@/server/mutation-guard";
 import { getAuth, revokeSession, SESSION_COOKIE } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function POST(req: Request) {
-  const originErr = assertSameOrigin(req);
-  if (originErr) return originErr;
+  const limited = await guardMutation(req, "admin-logout", 30);
+  if (limited) return limited;
   const user = await getAuth(req);
   if (user) {
     try {

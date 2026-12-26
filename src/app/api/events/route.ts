@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb, schema } from "@/server/db";
-import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { intIn, isRecord, readJsonBody } from "@/lib/validate";
-import { assertSameOrigin } from "@/server/request-security";
+import { guardMutation } from "@/server/mutation-guard";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -18,10 +17,8 @@ const TYPES = new Set([
 ]);
 
 export async function POST(req: Request) {
-  const originErr = assertSameOrigin(req);
-  if (originErr) return originErr;
-  const lim = await rateLimit(`events:${clientIp(req)}`, 60, 60_000);
-  if (!lim.ok) return new NextResponse(null, { status: 429, headers: { ...NO_STORE, "Retry-After": String(lim.retryAfter) } });
+  const limited = await guardMutation(req, "events", 60);
+  if (limited) return new NextResponse(null, { status: 429, headers: { ...NO_STORE, "Retry-After": limited.headers.get("Retry-After") ?? "30" } });
   const body = await readJsonBody(req, 4096);
   if (!isRecord(body) || typeof body.type !== "string" || !TYPES.has(body.type)) {
     return NextResponse.json({ error: "invalid type" }, { status: 400, headers: NO_STORE });

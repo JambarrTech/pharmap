@@ -1,8 +1,9 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { can, type AdminAction, type AuthUser, type Resource } from "./authz";
 import { getDb, schema } from "./db";
+import { hashPassword } from "./password";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 
 export const SESSION_COOKIE = "pharmap_session";
@@ -33,17 +34,32 @@ export async function ensureSuperAdminUser(): Promise<AuthUser> {
     .from(schema.users)
     .where(and(eq(schema.users.role, "super_admin"), eq(schema.users.active, true)))
     .limit(1);
-  if (existing) return toAuthUser(existing);
+  const password = process.env.ADMIN_PASSWORD;
+  if (existing) {
+    if (!existing.passwordHash && password && password.length >= 8) {
+      const hash = await hashPassword(password);
+      await db.update(schema.users).set({ passwordHash: hash, updatedAt: new Date() }).where(eq(schema.users.id, existing.id));
+    }
+    return toAuthUser(existing);
+  }
 
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  if (!email) throw new Error("ADMIN_EMAIL non configuré.");
+  if (!email || !password || password.length < 8) throw new Error("ADMIN_EMAIL / ADMIN_PASSWORD non configurés.");
+  const hash = await hashPassword(password);
   await db
     .insert(schema.users)
-    .values({ phone: email, name: "Super admin", role: "super_admin", active: true })
+    .values({ phone: email, name: "Super admin", passwordHash: hash, role: "super_admin", active: true })
     .onConflictDoNothing({ target: schema.users.phone });
   const [created] = await db.select().from(schema.users).where(eq(schema.users.phone, email)).limit(1);
-  if (!created) throw new Error("Impossible d'initialiser le compte super_admin.");
+  if (!created || created.role !== "super_admin") throw new Error("Impossible d'initialiser le compte super_admin.");
+  if (!created.passwordHash) {
+    await db.update(schema.users).set({ passwordHash: hash, updatedAt: new Date() }).where(eq(schema.users.id, created.id));
+  }
   return toAuthUser(created);
+}
+
+export async function purgeExpiredSessions(): Promise<void> {
+  await getDb().delete(schema.sessions).where(sql`${schema.sessions.expiresAt} <= NOW()`);
 }
 
 export function toAuthUser(u: typeof schema.users.$inferSelect): AuthUser {
@@ -118,12 +134,15 @@ export async function requireRole(req: Request, action: AdminAction, resource: R
   return { user };
 }
 
-export async function loginRateLimit(req: Request): Promise<NextResponse | null> {
-  const check = await rateLimit(`login:${clientIp(req)}`, 10, 15 * 60 * 1000);
-  if (!check.ok) {
+export async function loginRateLimit(req: Request, identifier?: string): Promise<NextResponse | null> {
+  const keys = [`login-ip:${clientIp(req)}`];
+  if (identifier) keys.push(`login-account:${hashToken(identifier.trim().toLowerCase())}`);
+  const results = await Promise.all(keys.map((k) => rateLimit(k, 10, 15 * 60 * 1000)));
+  const blocked = results.find((r) => !r.ok);
+  if (blocked) {
     return NextResponse.json(
       { error: "Trop de tentatives. Réessaie plus tard." },
-      { status: 429, headers: { "Retry-After": String(check.retryAfter), "Cache-Control": "no-store" } },
+      { status: 429, headers: { "Retry-After": String(blocked.retryAfter), "Cache-Control": "no-store" } },
     );
   }
   return null;

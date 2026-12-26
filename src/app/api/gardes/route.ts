@@ -2,16 +2,18 @@ import { NextResponse } from "next/server";
 import { and, asc, eq, gte, lt } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { auditValues } from "@/lib/audit";
-import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { clientIp } from "@/lib/ratelimit";
 import { addDaysIso, dakarDateKey } from "@/lib/time";
 import { intIn, isRecord, readJsonBody } from "@/lib/validate";
-import { assertSameOrigin } from "@/server/request-security";
+import { guardMutation, guardRead, invalidatePublicCache } from "@/server/mutation-guard";
 import { requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
-export async function GET() {
+export async function GET(req: Request) {
+  const limited = await guardRead(req, "gardes-read");
+  if (limited) return limited;
   const db = getDb();
   const base = dakarDateKey();
   const end = addDaysIso(base, 7);
@@ -31,12 +33,10 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
-  const originErr = assertSameOrigin(req);
-  if (originErr) return originErr;
+  const limited = await guardMutation(req, "duty-write");
+  if (limited) return limited;
   const guard = await requireRole(req, "duty:write", { type: "duty" });
   if (guard.response) return guard.response;
-  const lim = await rateLimit(`duty-write:${clientIp(req)}`, 30, 60_000);
-  if (!lim.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(lim.retryAfter) } });
 
   const body = await readJsonBody(req, 512);
   if (!isRecord(body) || !intIn(body.dayIndex, 0, 6) || !intIn(body.placeId, 1, 1_000_000)) {
@@ -73,6 +73,7 @@ export async function PUT(req: Request) {
     );
     return row;
   });
+  invalidatePublicCache();
   return NextResponse.json({ ok: true, garde: { date: result.date, placeId: result.placeId } }, { headers: NO_STORE });
 }
 

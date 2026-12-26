@@ -80,6 +80,7 @@ export const users = pgTable(
     id: uuid("id").defaultRandom().primaryKey(),
     phone: text("phone").notNull().unique(),
     name: text("name").notNull(),
+    passwordHash: text("password_hash"),
     role: roleEnum("role").notNull().default("pharmacien"),
     placeId: integer("place_id").references((): AnyPgColumn => places.id, { onDelete: "set null" }),
     active: boolean("active").notNull().default(true),

@@ -7,13 +7,17 @@ import { clientIp } from "@/lib/ratelimit";
 import { geomPoint, getHoursMaps, placeFields } from "@/lib/queries";
 import { dakarDateKey, dayOfWeekIso } from "@/lib/time";
 import { isRecord, parseId, readJsonBody } from "@/lib/validate";
-import { assertSameOrigin } from "@/server/request-security";
-import { requireRole } from "@/server/session";
+import { can } from "@/server/authz";
+import { guardMutation, guardRead, invalidatePublicCache } from "@/server/mutation-guard";
+import { getAuth, requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
+const PRIVILEGED_FIELDS = ["kind", "mapX", "mapY", "distanceM", "lat", "lng", "active", "status"] as const;
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const limited = await guardRead(req, "places-read");
+  if (limited) return limited;
   const { id } = await params;
   const n = parseId(id);
   if (n == null) return NextResponse.json({ error: "invalid id" }, { status: 400, headers: NO_STORE });
@@ -31,15 +35,21 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const originErr = assertSameOrigin(req);
-  if (originErr) return originErr;
+  const limited = await guardMutation(req, "places-write");
+  if (limited) return limited;
   const { id } = await params;
   const n = parseId(id);
   if (n == null) return NextResponse.json({ error: "invalid id" }, { status: 400, headers: NO_STORE });
-  const guard = await requireRole(req, "place:write", { type: "place", placeId: n });
-  if (guard.response) return guard.response;
+  const user = await getAuth(req);
+  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: NO_STORE });
+  const canWrite = can(user, "place:write", { type: "place", placeId: n });
+  const ownOnly = !canWrite && can(user, "place:update_own", { type: "place", placeId: n });
+  if (!canWrite && !ownOnly) return NextResponse.json({ error: "forbidden" }, { status: 403, headers: NO_STORE });
   const body = await readJsonBody(req);
   if (!isRecord(body)) return NextResponse.json({ error: "invalid body" }, { status: 400, headers: NO_STORE });
+  if (ownOnly && PRIVILEGED_FIELDS.some((f) => body[f] !== undefined)) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403, headers: NO_STORE });
+  }
 
   const db = getDb();
   const [before] = await db.select(placeFields).from(schema.places).where(eq(schema.places.id, n)).limit(1);
@@ -126,17 +136,18 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       }
     }
     await tx.insert(schema.auditLog).values(
-      auditValues({ action: "update", tableName: "place", recordId: n, before, after: updated, userId: guard.user.id, ip: clientIp(req) }),
+      auditValues({ action: "update", tableName: "place", recordId: n, before, after: updated, userId: user.id, ip: clientIp(req) }),
     );
     return updated;
   });
   const maps = await getHoursMaps(n);
+  invalidatePublicCache();
   return NextResponse.json({ place: placeToUi(row, maps.get(n) ?? {}, dayOfWeekIso(dakarDateKey())) }, { headers: NO_STORE });
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const originErr = assertSameOrigin(req);
-  if (originErr) return originErr;
+  const limited = await guardMutation(req, "places-write");
+  if (limited) return limited;
   const { id } = await params;
   const n = parseId(id);
   if (n == null) return NextResponse.json({ error: "invalid id" }, { status: 400, headers: NO_STORE });
@@ -155,5 +166,6 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       auditValues({ action: "deactivate", tableName: "place", recordId: n, before, after: updated, userId: guard.user.id, ip: clientIp(req) }),
     );
   });
+  invalidatePublicCache();
   return NextResponse.json({ ok: true }, { headers: NO_STORE });
 }

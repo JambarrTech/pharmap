@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 
 type AdminAuthValue = {
   authed: boolean | null;
+  id: string | null;
   role: string | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -13,6 +14,7 @@ const AdminAuthContext = createContext<AdminAuthValue | null>(null);
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [authed, setAuthed] = useState<boolean | null>(null);
+  const [id, setId] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
@@ -22,6 +24,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       .then((d) => {
         if (!active) return;
         setAuthed(Boolean(d?.authenticated));
+        setId(d?.id ?? null);
         setRole(d?.role ?? null);
       })
       .catch(() => {
@@ -45,16 +48,18 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       throw new Error(d.error || "Identifiant ou mot de passe incorrect.");
     }
     setAuthed(true);
+    setId(d.user?.id ?? null);
     setRole(d.user?.role ?? "super_admin");
   }, []);
 
   const logout = useCallback(async () => {
     await fetch("/api/admin/logout", { method: "POST", cache: "no-store" }).catch(() => undefined);
     setAuthed(false);
+    setId(null);
     setRole(null);
   }, []);
 
-  return <AdminAuthContext.Provider value={{ authed, role, login, logout }}>{children}</AdminAuthContext.Provider>;
+  return <AdminAuthContext.Provider value={{ authed, id, role, login, logout }}>{children}</AdminAuthContext.Provider>;
 }
 
 export function useAdminAuth(): AdminAuthValue {

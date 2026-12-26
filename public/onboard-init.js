@@ -1,1 +1,1 @@
-try{document.documentElement.dataset.onboard=localStorage.getItem("pharmap:onboarding:v1")?"done":"pending"}catch(e){document.documentElement.dataset.onboard="done"}
+try{var p=localStorage.getItem("pharmap:lang");document.documentElement.lang=p==="wo"||(!p&&/^wo/i.test(navigator.language||""))?"wo":"fr";document.documentElement.dataset.onboard=localStorage.getItem("pharmap:onboarding:v1")?"done":"pending"}catch(e){document.documentElement.lang="fr";document.documentElement.dataset.onboard="done"}

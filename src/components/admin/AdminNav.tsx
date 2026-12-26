@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, CalendarDays, LayoutDashboard, LogOut, MapPin, Megaphone, ScrollText, LifeBuoy } from "lucide-react";
+import { BarChart3, CalendarDays, LayoutDashboard, LogOut, MapPin, Megaphone, ScrollText, LifeBuoy, Users } from "lucide-react";
 import { useAdminAuth } from "./AdminAuth";
 
 export const ADMIN_LINKS = [
@@ -18,13 +18,21 @@ export function isActive(path: string, href: string) {
   return href === "/admin" ? path === href : path.startsWith(href);
 }
 
+export function getAdminLinks(role: string | null) {
+  return role === "super_admin"
+    ? [...ADMIN_LINKS, { href: "/admin/utilisateurs", label: "Utilisateurs", Icon: Users }]
+    : [...ADMIN_LINKS];
+}
+
 export function AdminNavList({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
+  const { role } = useAdminAuth();
+  const links = getAdminLinks(role);
   return (
     <>
       <div className="adm-nav-label">Menu principal</div>
       <nav className="adm-nav" aria-label="Navigation de l’administration">
-        {ADMIN_LINKS.map(({ href, label, Icon }) => {
+        {links.map(({ href, label, Icon }) => {
           const active = isActive(path, href);
           return (
             <Link

@@ -3,16 +3,22 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ONBOARDING_KEY, ONBOARDING_SKIP, ONBOARDING_SLIDES, onboardingSlideLabel } from "@/lib/onboarding";
+import { getOnboardingCopy, ONBOARDING_KEY, type OnboardingCopy } from "@/lib/onboarding";
 
 export default function Onboarding({ onDone }: { onDone: () => void }) {
   const router = useRouter();
-  const total = ONBOARDING_SLIDES.length;
+  const [copy, setCopy] = useState<OnboardingCopy>(() => getOnboardingCopy("fr"));
+  const slides = copy.slides;
+  const total = slides.length;
   const trackRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
   const [index, setIndex] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    setCopy(getOnboardingCopy(document.documentElement.lang || navigator.language));
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -22,7 +28,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
     return () => mq.removeEventListener("change", apply);
   }, []);
 
-  const announce = onboardingSlideLabel(index + 1, total, ONBOARDING_SLIDES[index].titre.join(" "));
+  const announce = copy.slideLabel(index + 1, total, slides[index]?.titre.join(" ") ?? "");
 
   const syncIndex = useCallback(() => {
     const track = trackRef.current;
@@ -105,11 +111,11 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
         tabIndex={index === total - 1 ? -1 : 0}
         aria-hidden={index === total - 1}
       >
-        {ONBOARDING_SKIP}
+        {copy.skip}
       </button>
 
       <div className="ob-track" ref={trackRef} onScroll={onScroll} aria-label="Écrans d'introduction">
-        {ONBOARDING_SLIDES.map((s, i) => {
+        {slides.map((s, i) => {
           const active = i === index;
           return (
             <section
@@ -144,7 +150,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
                 </h2>
                 <p className="ob-text">{s.texte.join(" ")}</p>
                 <div className="ob-dots" aria-hidden="true">
-                  {ONBOARDING_SLIDES.map((_, di) => (
+                  {slides.map((_, di) => (
                     <span key={di} className={"ob-dot" + (di === index ? " on" : "")} />
                   ))}
                 </div>

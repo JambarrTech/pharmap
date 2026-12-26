@@ -1,22 +1,4 @@
 .adm-root {
-  --adm-primary: #087F5B;
-  --adm-primary-dark: #064E3B;
-  --adm-primary-soft: #0D956B;
-  --adm-mint: #D1FAE5;
-  --adm-bg: #F4F8F7;
-  --adm-surface: #FFFFFF;
-  --adm-text: #142B2A;
-  --adm-muted: #64748B;
-  --adm-border: #E2EAE7;
-  --adm-danger: #DC4545;
-  --adm-blue: #3B82F6;
-  --adm-violet: #8B5CF6;
-  --adm-amber: #D97706;
-  --adm-radius: 18px;
-  --adm-radius-lg: 22px;
-  --adm-shadow: 0 2px 12px rgba(15, 23, 42, .045), 0 1px 2px rgba(15, 23, 42, .03);
-  --adm-shadow-lg: 0 18px 44px rgba(6, 78, 59, .14);
-  --adm-font: var(--font-manrope, Manrope), Inter, system-ui, Arial, sans-serif;
   color: var(--adm-text);
   font-family: var(--adm-font);
 }
@@ -24,7 +6,7 @@
 .adm-root *, .adm-root *::before, .adm-root *::after { box-sizing: border-box; }
 .adm-root button, .adm-root input, .adm-root select, .adm-root textarea { font-family: inherit; }
 .adm-root a { color: inherit; text-decoration: none; }
-.adm-root :focus-visible { outline: 3px solid var(--adm-primary); outline-offset: 2px; }
+.adm-root :focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
 .adm-layout {
   position: fixed !important;

@@ -3,17 +3,19 @@ import { asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { auditValues } from "@/lib/audit";
 import { placeToUi } from "@/lib/format";
-import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { clientIp } from "@/lib/ratelimit";
 import { geomPoint, getHoursMaps, placeFields } from "@/lib/queries";
 import { dakarDateKey, dayOfWeekIso } from "@/lib/time";
 import { isKind, isPhone, isRecord, intIn, numIn, readJsonBody, strLen } from "@/lib/validate";
-import { assertSameOrigin } from "@/server/request-security";
+import { guardMutation, guardRead, invalidatePublicCache } from "@/server/mutation-guard";
 import { requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET(req: Request) {
+  const limited = await guardRead(req, "places-read");
+  if (limited) return limited;
   const { searchParams } = new URL(req.url);
   const all = searchParams.get("all") === "1";
   if (all) {
@@ -120,12 +122,10 @@ function parsePlace(body: unknown, partial: boolean): Partial<PlaceInput> | null
 }
 
 export async function POST(req: Request) {
-  const originErr = assertSameOrigin(req);
-  if (originErr) return originErr;
+  const limited = await guardMutation(req, "places-write");
+  if (limited) return limited;
   const guard = await requireRole(req, "place:write", { type: "place" });
   if (guard.response) return guard.response;
-  const lim = await rateLimit(`places-write:${clientIp(req)}`, 30, 60_000);
-  if (!lim.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(lim.retryAfter) } });
 
   const data = parsePlace(await readJsonBody(req), false);
   if (!data) return NextResponse.json({ error: "invalid body" }, { status: 400, headers: NO_STORE });
@@ -163,5 +163,6 @@ export async function POST(req: Request) {
     );
     return row;
   });
+  invalidatePublicCache();
   return NextResponse.json({ place: placeToUi(created, {}, day) }, { status: 201, headers: NO_STORE });
 }

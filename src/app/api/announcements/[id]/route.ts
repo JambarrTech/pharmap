@@ -5,13 +5,15 @@ import { auditValues } from "@/lib/audit";
 import { announcementToUi } from "@/lib/format";
 import { clientIp } from "@/lib/ratelimit";
 import { isAnnouncementIcon, isHexColor, isRecord, intIn, parseId, readJsonBody, strLen } from "@/lib/validate";
-import { assertSameOrigin } from "@/server/request-security";
+import { guardMutation, invalidatePublicCache } from "@/server/mutation-guard";
 import { requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const limited = await guardMutation(req, "announcements-write");
+  if (limited) return limited;
   const { id } = await params;
   const n = parseId(id);
   if (n == null) return NextResponse.json({ error: "invalid id" }, { status: 400, headers: NO_STORE });
@@ -76,10 +78,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     );
     return a;
   });
+  invalidatePublicCache();
   return NextResponse.json({ announcement: announcementToUi(row) }, { headers: NO_STORE });
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const limited = await guardMutation(req, "announcements-write");
+  if (limited) return limited;
   const { id } = await params;
   const n = parseId(id);
   if (n == null) return NextResponse.json({ error: "invalid id" }, { status: 400, headers: NO_STORE });
@@ -98,6 +103,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       auditValues({ action: "deactivate", tableName: "announcement", recordId: n, before, after: a, userId: guard.user.id, ip: clientIp(req) }),
     );
   });
+  invalidatePublicCache();
   return NextResponse.json({ ok: true }, { headers: NO_STORE });
 }
 

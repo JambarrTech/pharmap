@@ -19,7 +19,7 @@ import {
 import { KL } from "@/lib/data";
 import { AdminAuthProvider, useAdminAuth } from "./AdminAuth";
 import { AdminDataProvider, useAdminData } from "./AdminData";
-import { ADMIN_LINKS, AdminNavList, AdminSidebarFoot } from "./AdminNav";
+import { AdminNavList, AdminSidebarFoot, getAdminLinks } from "./AdminNav";
 import AdminLogin from "./AdminLogin";
 import BrandMark from "./BrandMark";
 
@@ -94,11 +94,11 @@ function AdminDashboardShell({ children }: { children: ReactNode }) {
     const q = search.trim().toLowerCase();
     if (!q) return { links: [], places: [], announcements: [] };
     return {
-      links: ADMIN_LINKS.filter((l) => l.label.toLowerCase().includes(q)).slice(0, 4),
+      links: getAdminLinks(role).filter((l) => l.label.toLowerCase().includes(q)).slice(0, 4),
       places: places.filter((p) => (p.n + " " + p.q + " " + KL[p.k]).toLowerCase().includes(q)).slice(0, 4),
       announcements: announcements.filter((a) => (a.t + " " + a.tag).toLowerCase().includes(q)).slice(0, 4),
     };
-  }, [search, places, announcements]);
+  }, [search, places, announcements, role]);
   const hasResults = searchResults.links.length + searchResults.places.length + searchResults.announcements.length > 0;
 
   const renderResults = (inDrawer: boolean) => (

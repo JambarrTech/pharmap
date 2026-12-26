@@ -1,5 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
-import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { guardRead } from "@/server/mutation-guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,8 +30,8 @@ function parse(v: string | null) {
 }
 
 export async function GET(req: NextRequest) {
-  const lim = await rateLimit(`itineraire:${clientIp(req)}`, 60, 60_000);
-  if (!lim.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(lim.retryAfter) } });
+  const limited = await guardRead(req, "itineraire", 60);
+  if (limited) return limited;
   const sp = req.nextUrl.searchParams;
   const from = parse(sp.get("from"));
   const to = parse(sp.get("to"));

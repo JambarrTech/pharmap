@@ -23,10 +23,22 @@ redis.call('PEXPIRE', key, window)
 return {1, 0}
 `;
 
+const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+const IPV6 = /^[0-9a-fA-F:]{2,45}$/;
+function isIp(v: string): boolean {
+  return IPV4.test(v) || (IPV6.test(v) && v.includes(":"));
+}
+
 export function clientIp(req: Request): string {
+  if (process.env.TRUST_PROXY !== "1") return "local";
   const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim().slice(0, 64);
-  return req.headers.get("x-real-ip")?.trim().slice(0, 64) || "local";
+  if (fwd) {
+    const first = fwd.split(",")[0].trim();
+    if (isIp(first)) return first.slice(0, 64);
+  }
+  const real = req.headers.get("x-real-ip")?.trim() ?? "";
+  if (isIp(real)) return real.slice(0, 64);
+  return "unknown";
 }
 
 function memoryRateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
@@ -82,7 +94,7 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
     try {
       return await upstashRateLimit(url, token, key, limit, windowMs);
     } catch {
-      return memoryRateLimit(key, limit, windowMs);
+      return { ok: false, retryAfter: 30 };
     }
   }
   return memoryRateLimit(key, limit, windowMs);

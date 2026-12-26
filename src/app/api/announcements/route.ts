@@ -3,15 +3,17 @@ import { and, asc, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { auditValues } from "@/lib/audit";
 import { announcementToUi } from "@/lib/format";
-import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { clientIp } from "@/lib/ratelimit";
 import { isAnnouncementIcon, isHexColor, isRecord, intIn, readJsonBody, strLen } from "@/lib/validate";
-import { assertSameOrigin } from "@/server/request-security";
+import { guardMutation, guardRead, invalidatePublicCache } from "@/server/mutation-guard";
 import { requireRole } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET(req: Request) {
+  const limited = await guardRead(req, "announcements-read");
+  if (limited) return limited;
   const { searchParams } = new URL(req.url);
   const all = searchParams.get("all") === "1";
   if (all) {
@@ -37,10 +39,10 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const limited = await guardMutation(req, "announcements-write");
+  if (limited) return limited;
   const guard = await requireRole(req, "announcement:write", { type: "announcement" });
   if (guard.response) return guard.response;
-  const lim = await rateLimit(`announcements-write:${clientIp(req)}`, 30, 60_000);
-  if (!lim.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { ...NO_STORE, "Retry-After": String(lim.retryAfter) } });
 
   const body = await readJsonBody(req);
   if (!isRecord(body) || !intIn(body.placeId, 1, 1_000_000) || !strLen(body.tag, 1, 60) || !strLen(body.title, 2, 160)) {
@@ -82,6 +84,7 @@ export async function POST(req: Request) {
     );
     return a;
   });
+  invalidatePublicCache();
   return NextResponse.json({ announcement: announcementToUi(row) }, { status: 201, headers: NO_STORE });
 }
 

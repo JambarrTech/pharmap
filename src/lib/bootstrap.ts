@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { asc, eq, and, gte, lt, lte, isNull, or, sql } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { announcementToUi, buildHoursMap, placeToUi } from "@/lib/format";
@@ -13,7 +14,8 @@ export type BootstrapData = {
   emergencyNumbers: { label: string; number: string; icon: string }[];
 };
 
-export async function getBootstrap(): Promise<BootstrapData> {
+const cachedBootstrap = unstable_cache(
+  async (): Promise<BootstrapData> => {
   const db = getDb();
   const base = dakarDateKey();
   const end = addDaysIso(base, 7);
@@ -92,4 +94,11 @@ export async function getBootstrap(): Promise<BootstrapData> {
     serverDate: base,
     emergencyNumbers: emergencyRows.map((e) => ({ label: e.label, number: e.number, icon: e.icon })),
   };
+  },
+  ["public-bootstrap"],
+  { tags: ["bootstrap"], revalidate: 60 },
+);
+
+export function getBootstrap(): Promise<BootstrapData> {
+  return cachedBootstrap();
 }

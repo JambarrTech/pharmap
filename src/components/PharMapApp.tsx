@@ -96,7 +96,7 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
     reqRef.current = ctrl;
     if (!silent) setLoading((v) => v || !bootRef.current);
     try {
-      const r = await fetch("/api/bootstrap", { cache: "no-store", signal: ctrl.signal });
+      const r = await fetch("/api/bootstrap", { signal: ctrl.signal });
       if (!r.ok) throw new Error("bootstrap " + r.status);
       const data = (await r.json()) as Bootstrap;
       if (ctrl.signal.aborted) return;
@@ -131,8 +131,13 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
 
   useEffect(() => {
     if (!initialBoot) void load();
-    const id = window.setInterval(() => void load(true), 60_000);
-    const onFocus = () => void load(true);
+    const id = window.setInterval(() => void load(true), 300_000);
+    let lastFocusLoad = 0;
+    const onFocus = () => {
+      if (Date.now() - lastFocusLoad < 60_000) return;
+      lastFocusLoad = Date.now();
+      void load(true);
+    };
     const onOnline = () => void load(true);
     window.addEventListener("focus", onFocus);
     window.addEventListener("online", onOnline);
@@ -144,7 +149,7 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
     };
   }, [load, initialBoot]);
 
-  const locate = useCallback(async () => {
+  const locate = useCallback(async (precise = true) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) return null;
     return await new Promise<LatLng | null>((resolve) => {
       navigator.geolocation.getCurrentPosition(
@@ -154,20 +159,13 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
           resolve(next);
         },
         () => resolve(null),
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+        { enableHighAccuracy: precise, timeout: 10000, maximumAge: precise ? 30_000 : 120_000 },
       );
     });
   }, []);
 
   useEffect(() => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) return;
-    const id = navigator.geolocation.watchPosition(
-      (p) => setPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      () => undefined,
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 },
-    );
-    void locate();
-    return () => navigator.geolocation.clearWatch(id);
+    void locate(false);
   }, [locate]);
 
 
