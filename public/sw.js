@@ -1,5 +1,5 @@
 ﻿/* PharMap - service worker : coquille statique en secours hors-ligne. */
-const V = "pharmap-v5";
+const V = "pharmap-v6";
 const SHELL = [
   "/",
   "/offline",
@@ -49,11 +49,14 @@ self.addEventListener("fetch", (e) => {
   }
 
   if (r.mode === "navigate") {
+    if (u.pathname.startsWith("/admin")) {
+      e.respondWith(fetch(r).catch(() => caches.match("/offline")));
+      return;
+    }
     e.respondWith(
       fetch(r)
         .then((res) => {
-          const copy = res.clone();
-          e.waitUntil(caches.open(V).then((c) => c.put(r, copy)));
+          put(r, res);
           return res;
         })
         .catch(async () => (await caches.match(r)) || (await caches.match("/offline")) || (await caches.match("/"))),
@@ -63,14 +66,12 @@ self.addEventListener("fetch", (e) => {
 
   if (u.pathname.startsWith("/_next/static/")) {
     e.respondWith(
-      caches.match(r).then((m) =>
-        m ||
-        fetch(r).then((res) => {
-          const copy = res.clone();
-          e.waitUntil(caches.open(V).then((c) => c.put(r, copy)));
+      fetch(r)
+        .then((res) => {
+          put(r, res);
           return res;
-        }),
-      ),
+        })
+        .catch(() => caches.match(r)),
     );
     return;
   }
