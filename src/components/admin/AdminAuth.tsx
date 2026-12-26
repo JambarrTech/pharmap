@@ -45,7 +45,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     const d = await res.json().catch(() => ({}));
     if (!res.ok) {
       setAuthed(false);
-      throw new Error(d.error || "Identifiant ou mot de passe incorrect.");
+      throw new Error(d.error || `Service indisponible (${res.status}). Réessayez dans un instant.`);
     }
     setAuthed(true);
     setId(d.user?.id ?? null);

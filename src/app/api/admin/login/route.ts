@@ -33,7 +33,13 @@ export async function POST(req: Request) {
   if (limited) return limited;
 
   const db = getDb();
-  const [row] = await db.select().from(schema.users).where(eq(schema.users.phone, email)).limit(1);
+  let row: typeof schema.users.$inferSelect | undefined;
+  try {
+    [row] = await db.select().from(schema.users).where(eq(schema.users.phone, email)).limit(1);
+  } catch (e) {
+    console.error("admin login lookup", e);
+    return NextResponse.json({ error: "service_unavailable" }, { status: 503, headers: NO_STORE });
+  }
   const envMatches =
     adminEmailConfigured() &&
     adminPasswordConfigured() &&
