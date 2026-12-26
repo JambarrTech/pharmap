@@ -38,7 +38,7 @@ export default function Home() {
       <>
         <div style={{ margin: "-26px -20px 0" }}><AppHeader onSearch={handleSearch} /></div>
         <div className="sk-slow" role="alert" style={{ marginTop: 20 }}>
-          <span>{error ?? "Les données ne sont pas disponibles pour le moment."}</span>
+          <span>{error ?? "Les donn?es ne sont pas disponibles pour le moment."}</span>
           <button type="button" onClick={() => void refresh()}>Réessayer</button>
         </div>
       </>

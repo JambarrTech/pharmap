@@ -10,6 +10,7 @@ export interface AppContextValue {
   G: (number | null)[];
   H: number;
   pos: LatLng | null;
+  locate: () => Promise<LatLng | null>;
   loading: boolean;
   error: string | null;
   offline: boolean;

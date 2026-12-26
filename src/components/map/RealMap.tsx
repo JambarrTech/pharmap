@@ -12,7 +12,7 @@ import { KC, KD } from "@/lib/data";
 
 type Props = {
   places: IndexedPlace[];
-  selected: number;
+  selected: number | null;
   onSelect: (id: number) => void;
   userPos: LatLng | null;
   itin: Itineraire | null;
@@ -20,6 +20,7 @@ type Props = {
   tilesReady: boolean;
   showPins: boolean;
   tileRetry: number;
+  recenterNonce: number;
   onTilesLoad: () => void;
   onTilesError: () => void;
 };
@@ -42,15 +43,28 @@ function pinIcon(color: string, edge: string, selected: boolean, index: number) 
   });
 }
 
-function Recenter({ selected, places, locked }: { selected: number; places: IndexedPlace[]; locked: boolean }) {
+function Recenter({ selected, places, locked, recenterNonce, userPos }: { selected: number | null; places: IndexedPlace[]; locked: boolean; recenterNonce: number; userPos: LatLng | null }) {
   const map = useMap();
   useEffect(() => {
     if (locked) return;
-    const p = places.find((x) => x.i === selected);
+    const p = selected != null ? places.find((x) => x.i === selected) : null;
     if (p?.lat != null && p?.lng != null) {
       map.panTo([p.lat, p.lng], { animate: true });
+      return;
+    }
+    const visible = places.filter((x) => x.lat != null && x.lng != null) as (IndexedPlace & { lat: number; lng: number })[];
+    if (visible.length > 1) {
+      const bounds = L.latLngBounds(visible.map((x) => [x.lat, x.lng] as [number, number]));
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16, animate: true });
+    } else if (visible.length === 1) {
+      map.panTo([visible[0].lat, visible[0].lng], { animate: true });
     }
   }, [selected, places, map, locked]);
+
+  useEffect(() => {
+    if (recenterNonce === 0 || !userPos) return;
+    map.panTo([userPos.lat, userPos.lng], { animate: true });
+  }, [recenterNonce, userPos, map]);
   return null;
 }
 
@@ -63,12 +77,12 @@ function InvalidateSize() {
   return null;
 }
 
-export default function RealMap({ places, selected, onSelect, userPos, itin, depart, tilesReady, showPins, tileRetry, onTilesLoad, onTilesError }: Props) {
+export default function RealMap({ places, selected, onSelect, userPos, itin, depart, tilesReady, showPins, tileRetry, recenterNonce, onTilesLoad, onTilesError }: Props) {
   const visible = places.filter((p) => p.lat != null && p.lng != null) as (IndexedPlace & { lat: number; lng: number })[];
 
   return (
     <MapContainer
-      center={CENTER}
+      center={userPos ? [userPos.lat, userPos.lng] : CENTER}
       zoom={15}
       scrollWheelZoom={true}
       zoomControl={false}
@@ -82,7 +96,7 @@ export default function RealMap({ places, selected, onSelect, userPos, itin, dep
         eventHandlers={{ load: onTilesLoad, tileerror: onTilesError }}
       />
       <InvalidateSize />
-      <Recenter selected={selected} places={places} locked={!!itin} />
+      <Recenter selected={selected} places={places} locked={!!itin} recenterNonce={recenterNonce} userPos={userPos} />
       <ItineraireLayer itin={itin} depart={depart} />
       {userPos && (
         <>

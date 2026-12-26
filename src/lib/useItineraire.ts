@@ -31,7 +31,7 @@ export function useItineraire() {
     }
   }, []);
 
-  const lancer = useCallback((d: LatLng) => { dest.current = d; return calculer(d, mode); }, [calculer, mode]);
+  const lancer = useCallback((d: LatLng, from?: LatLng | null) => { dest.current = d; return calculer(d, mode, from ?? depart); }, [calculer, mode, depart]);
   const changerMode = useCallback((m: Mode) => { setMode(m); if (dest.current) calculer(dest.current, m, depart); }, [calculer, depart]);
   const reessayer = useCallback(() => { if (dest.current) calculer(dest.current, mode); }, [calculer, mode]);
   const actualiser = useCallback((from: LatLng) => { if (dest.current) return calculer(dest.current, mode, from); }, [calculer, mode]);

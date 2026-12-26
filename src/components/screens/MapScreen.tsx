@@ -1,6 +1,4 @@
-"use client";
-
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+﻿import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import dynamic from "next/dynamic";
 import { useApp } from "../AppContext";
 import OfflineBanner from "../OfflineBanner";
@@ -8,23 +6,23 @@ import { MapSkeleton } from "../ScreenSkeletons";
 import ActionButtons from "../ui/ActionButtons";
 import Chip from "../ui/Chip";
 import ItineraryPanel from "../ItineraryPanel";
-import MapBackground from "../ui/MapBackground";
-import { Icon, PATH_SEARCH } from "../ui/icons";
 import { FILTER_CHIPS, KL } from "@/lib/data";
 import { distanceMeters, filterPlaces } from "@/lib/utils";
 import { useItineraire } from "@/lib/useItineraire";
+import type { IndexedPlace } from "@/lib/types";
+import type { LatLng } from "@/lib/utils";
 
 function fmtDist(m: number): string {
   if (m < 1000) return Math.round(m) + " m";
   return (m / 1000).toFixed(1).replace(".", ",") + " km";
 }
 
-const RealMap = dynamic(() => import("./MapView"), { ssr: false, loading: () => <MapSkeleton /> });
+const RealMap = dynamic(() => import("../map/RealMap"), { ssr: false, loading: () => <MapSkeleton /> });
 
 type SheetProps = {
-  p: any;
-  pos: any;
-  openF: (id: number, from: any) => void;
+  p: IndexedPlace;
+  pos: LatLng | null;
+  openF: (id: number, from: "carte") => void;
   onDirections: () => void;
 };
 
@@ -49,25 +47,28 @@ function Sheet({ p, pos, openF, onDirections }: SheetProps) {
 }
 
 export default function MapScreen() {
-  const { places, F, Q, S, G, pos, setF, setQ, setS, openF } = useApp();
+  const { places, F, Q, S, G, pos, locate, setF, setQ, setS, openF, notify } = useApp();
   const [text, setText] = useState(Q);
+  const [locating, setLocating] = useState(false);
+  const [recenterNonce, setRecenterNonce] = useState(0);
   const L = filterPlaces(places, F, Q, G);
-  const sel = L.some((p) => p.i === S) ? S : L.length ? L[0].i : S;
+  const sel = L.some((p) => p.i === S) ? S : L.length ? L[0].i : null;
   const it = useItineraire();
   const { fermer } = it;
+
+  useEffect(() => { setText(Q); }, [Q]);
   useEffect(() => {
-    if (sel !== S) setS(sel);
+    if (sel != null && sel !== S) setS(sel);
   }, [sel, S, setS]);
-  useEffect(() => {
-    fermer();
-  }, [S, fermer]);
+  useEffect(() => { fermer(); }, [S, fermer]);
 
   const onSearch = (e: ChangeEvent<HTMLInputElement>) => {
-    setText(e.target.value);
-    setQ(e.target.value.trim().toLowerCase());
+    const v = e.target.value;
+    setText(v);
+    setQ(v.trim().toLowerCase());
   };
 
-  const p = places.find((x) => x.i === sel) ?? L[0];
+  const p = sel != null ? (places.find((x) => x.i === sel) ?? L[0] ?? null) : null;
 
   const lastRouteFrom = useRef<import("@/lib/itineraire").LatLng | null>(null);
   useEffect(() => {
@@ -125,9 +126,19 @@ export default function MapScreen() {
   const canRoute = p?.lat != null && p?.lng != null;
   const chromeReady = tilesReady || tilesFailed;
 
+  const onLocate = async () => {
+    setLocating(true);
+    try {
+      const next = await locate();
+      if (next) setRecenterNonce((n) => n + 1);
+      else notify("Active la position pour voir les lieux proches.");
+    } finally {
+      setLocating(false);
+    }
+  };
+
   return (
     <>
-      <MapBackground />
       <div className={"sk-map-veil" + (chromeReady ? " off" : "")} aria-hidden="true" />
       <RealMap
         places={L}
@@ -137,40 +148,35 @@ export default function MapScreen() {
         itin={it.itin}
         depart={it.depart}
         tilesReady={tilesReady}
-        showPins={tilesReady}
+        showPins={chromeReady}
         tileRetry={tileRetry}
+        recenterNonce={recenterNonce}
         onTilesLoad={onTilesLoad}
         onTilesError={onTilesError}
       />
       {!chromeReady && <MapSkeleton veil={false} sheetOnly />}
-      {tilesFailed && (
+      {tilesFailed && !tilesReady && (
         <div id="map-error" role="alert">
           <p>La carte ne se charge pas. Vérifie ta connexion.</p>
-          <button type="button" onClick={retryTiles}>
-            Réessayer
-          </button>
+          <button type="button" onClick={retryTiles}>Réessayer</button>
         </div>
       )}
       {chromeReady && (
       <div id="mtop">
-        <label className="search">
-          <span className="sbtn">
-            <Icon color="#fff" size={18} strokeWidth={2} roundJoin={false}>
-              {PATH_SEARCH}
-            </Icon>
-          </span>
-          <input id="mq" type="text" aria-label="Rechercher sur la carte" placeholder="Rechercher sur la carte" value={text} onChange={onSearch} />
-        </label>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <label className="search" style={{ flex: 1, minWidth: 0 }}>
+            <span className="sbtn" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            </span>
+            <input id="mq" type="text" aria-label="Rechercher sur la carte" placeholder="Rechercher sur la carte" value={text} onChange={onSearch} />
+          </label>
+          <button type="button" className={"map-fab" + (pos ? " on" : "")} onClick={() => void onLocate()} aria-label="Me localiser" aria-busy={locating || undefined} title="Me localiser">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </button>
+        </div>
         <div className="chips">
           {FILTER_CHIPS.map(([val, label]) => (
-            <button
-              key={val}
-              type="button"
-              className={"chipf" + (F === val ? " on" : "")}
-              aria-pressed={F === val}
-              disabled={!chromeReady}
-              onClick={() => setF(val)}
-            >
+            <button key={val} type="button" className={"chipf" + (F === val ? " on" : "")} aria-pressed={F === val} disabled={!chromeReady} onClick={() => setF(val)}>
               {label}
             </button>
           ))}
@@ -179,31 +185,19 @@ export default function MapScreen() {
       )}
       {chromeReady && <OfflineBanner />}
 
+      {!p && chromeReady && (
+        <div id="sheet" className="anim-sheet" role="status">
+          <div className="hd"><h2>Aucun lieu trouvé</h2></div>
+          <div className="meta">Essaie un autre nom, quartier ou filtre.</div>
+        </div>
+      )}
+
       {p && it.etat === "repos" && (
-        <Sheet
-          key={p.i}
-          p={p}
-          pos={pos}
-          openF={openF}
-          onDirections={() => {
-            if (p.lat != null && p.lng != null) it.lancer([p.lat, p.lng]);
-          }}
-        />
+        <Sheet key={p.i} p={p} pos={pos} openF={openF} onDirections={() => { if (canRoute && p.lat != null && p.lng != null) it.lancer([p.lat, p.lng], pos ? [pos.lat,pos.lng] : null); }} />
       )}
 
       {p && it.etat !== "repos" && (
-        <ItineraryPanel
-          key={p.i}
-          nom={p.n}
-          etat={it.etat}
-          mode={it.mode}
-          itin={it.itin}
-          erreur={it.erreur}
-          destination={it.destination}
-          onMode={it.changerMode}
-          onRetry={it.reessayer}
-          onClose={it.fermer}
-        />
+        <ItineraryPanel key={p.i} nom={p.n} etat={it.etat} mode={it.mode} itin={it.itin} erreur={it.erreur} destination={it.destination} onMode={it.changerMode} onRetry={it.reessayer} onClose={it.fermer} />
       )}
     </>
   );

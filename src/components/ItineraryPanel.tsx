@@ -44,8 +44,8 @@ export default function ItineraryPanel({ nom, etat, mode, itin, erreur, destinat
 
       {etat === "chargement" && (
         <div role="status" aria-busy="true">
-          <span className="tw-sr-only">Calcul du trajet…</span>
-          <p className="route-msg">Calcul du trajet…</p>
+          <span className="tw-sr-only">Calcul du trajet?</span>
+          <p className="route-msg">Calcul du trajet?</p>
           <Skeleton style={{ width: "58%", height: 22, marginTop: 16 }} />
         </div>
       )}

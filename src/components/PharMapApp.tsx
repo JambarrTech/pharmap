@@ -144,6 +144,21 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
     };
   }, [load, initialBoot]);
 
+  const locate = useCallback(async () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) return null;
+    return await new Promise<LatLng | null>((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (p) => {
+          const next = { lat: p.coords.latitude, lng: p.coords.longitude };
+          setPos(next);
+          resolve(next);
+        },
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+      );
+    });
+  }, []);
+
   useEffect(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) return;
     const id = navigator.geolocation.watchPosition(
@@ -151,16 +166,20 @@ export default function PharMapApp({ initialBoot = null }: { initialBoot?: Boots
       () => undefined,
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 },
     );
+    void locate();
     return () => navigator.geolocation.clearWatch(id);
-  }, []);
+  }, [locate]);
 
-  return <Shell hour={hour} boot={boot} pos={pos} refresh={() => load()} loading={loading} error={error} offline={offline} cachedAt={cachedAt} />;
+
+
+  return <Shell hour={hour} boot={boot} pos={pos} locate={locate} refresh={() => load()} loading={loading} error={error} offline={offline} cachedAt={cachedAt} />;
 }
 
 function Shell({
   hour,
   boot,
   pos,
+  locate,
   refresh,
   loading,
   error,
@@ -170,6 +189,7 @@ function Shell({
   hour: number;
   boot: Bootstrap | null;
   pos: LatLng | null;
+  locate: () => Promise<LatLng | null>;
   refresh: () => Promise<void>;
   loading: boolean;
   error: string | null;
@@ -214,6 +234,17 @@ function Shell({
     },
     [go],
   );
+
+  useEffect(() => {
+    const onSearch = (e: Event) => {
+      const q = String((e as CustomEvent<string>).detail ?? "").trim().toLowerCase();
+      setQ(q);
+      setF("all");
+      go("carte");
+    };
+    window.addEventListener("pharmap:search", onSearch);
+    return () => window.removeEventListener("pharmap:search", onSearch);
+  }, [go]);
 
   const toast = useCallback((m: string) => {
     setToastText(m);
@@ -260,6 +291,7 @@ function Shell({
       G,
       H,
       pos,
+      locate,
       loading,
       error,
       offline,
@@ -281,7 +313,7 @@ function Shell({
       messages,
       send,
     }),
-    [places, announcements, G, H, base, pos, refresh, loading, error, offline, cachedAt, toast, hour, F, Q, S, prev, ficheId, go, openF, messages, send],
+    [places, announcements, G, H, base, pos, locate, refresh, loading, error, offline, cachedAt, toast, F, Q, S, prev, ficheId, go, openF, messages, send],
   );
 
   const tab = tabOf(screen === "fiche" ? prev : screen);
