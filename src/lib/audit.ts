@@ -1,3 +1,4 @@
+import { sendAdminAlert } from "@/server/email-alerts";
 import { getDb, schema } from "@/server/db";
 
 export type AuditInput = {
@@ -26,5 +27,11 @@ export async function audit(input: AuditInput): Promise<void> {
     await getDb().insert(schema.auditLog).values(auditValues(input));
   } catch (e) {
     console.error("audit_log", e);
+    return;
+  }
+  try {
+    await sendAdminAlert(input);
+  } catch (e) {
+    console.error("admin_email_alert", e);
   }
 }

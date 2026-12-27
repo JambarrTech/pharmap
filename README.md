@@ -34,9 +34,11 @@ src/
     ratelimit.ts           clientIp (TRUST_PROXY) + rateLimit (Upstash fail-closed)
     i18n/fr.ts, wo.ts      textes d’introduction
   server/
-    db/schema.ts           schéma Drizzle (PostGIS, 15 tables)
+    db/schema.ts           schéma Drizzle (PostGIS, 16 tables)
     session.ts             sessions opaques, hachage SHA-256 du token, cookie HttpOnly
     password.ts            hachage scrypt, vérification timing-safe
+    otp.ts                 code OTP 12 chiffres, HMAC et validation
+    email-alerts.ts        alertes admin et OTP via Resend (jambarrtech@gmail.com)
     authz.ts               RBAC (super_admin / moderateur / pharmacien)
     request-security.ts    vérification d’origine (CSRF)
     mutation-guard.ts      CSRF + rate limit + revalidateTag("bootstrap")
@@ -50,6 +52,8 @@ Voir `.env.example`. Variables principales :
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD` : bootstrap du premier `super_admin` (>= 8 caractères). Le mot de passe est haché (scrypt) dans `users.password_hash` ; la comparaison en clair n’est utilisée que pour la migration du compte initial.
 - `TRUST_PROXY=1` : à activer **uniquement** derrière un proxy de confiance (Vercel/Cloudflare) pour lire `x-forwarded-for`. Sinon `clientIp` renvoie `"local"`.
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` : rate limiting distribué ; toute erreur Upstash bloque la requête (fail-closed).
+- `RESEND_API_KEY` : active les alertes mail et la 2FA par code OTP à 12 chiffres (destinataire `ALERT_EMAIL`, par défaut `jambarrtech@gmail.com`). Sans clé, la connexion reste à mot de passe seul et les alertes sont ignorées.
+- `ALERT_FROM` : expéditeur vérifié dans Resend (`onboarding@resend.dev` par défaut). `OTP_SECRET` : clé HMAC des codes OTP (par défaut `ADMIN_PASSWORD` / `DATABASE_URL`).
 
 ## Sécurité
 
@@ -58,6 +62,8 @@ Voir `.env.example`. Variables principales :
 - RBAC appliqué côté serveur : un `pharmacien` ne peut modifier que son lieu et jamais les champs privilégiés (`kind`, coordonnées, `active`, `status`).
 - Toute écriture admin invalide le cache public via `revalidateTag("bootstrap")`.
 - Comptes gérés dans `/admin/utilisateurs` (réservé `super_admin`) ; la désactivation révoque les sessions et le dernier `super_admin` ne peut pas être retiré.
+- Double authentification : après un mot de passe valide, un code OTP à 12 chiffres (HMAC, 5 min, usage unique, 5 essais max) est envoyé à `jambarrtech@gmail.com` et au compte connecté via `/api/admin/verify-otp` avant création de session.
+- Alertes mail vers `jambarrtech@gmail.com` sur tout échec de connexion et toute mutation admin (journal d’audit), avec rédaction des secrets.
 
 ## Choix techniques
 

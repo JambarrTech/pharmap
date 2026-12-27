@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
-import { auditValues } from "@/lib/audit";
+import { audit } from "@/lib/audit";
 import { clientIp } from "@/lib/ratelimit";
 import { isRecord, readJsonBody, strLen } from "@/lib/validate";
 import { getDb, schema } from "@/server/db";
@@ -70,8 +70,6 @@ export async function POST(req: Request) {
     .insert(schema.users)
     .values({ phone: email, name: (body.name as string).trim(), passwordHash, role: role as typeof schema.users.$inferInsert.role, placeId, active: true })
     .returning(USER_FIELDS);
-  await db.insert(schema.auditLog).values(
-    auditValues({ action: "create_user", tableName: "user", recordId: created.id, after: created, userId: guard.user.id, ip: clientIp(req) }),
-  );
+  await audit({ action: "create_user", tableName: "user", recordId: created.id, after: created, userId: guard.user.id, ip: clientIp(req) });
   return NextResponse.json({ user: created }, { status: 201, headers: NO_STORE });
 }

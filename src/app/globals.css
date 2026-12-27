@@ -580,6 +580,9 @@ html[data-onboard="pending"] .app-shell{visibility:hidden}
 .admin-login-submit:hover{filter:brightness(1.03);box-shadow:0 10px 22px rgba(8,127,91,.28)}
 .admin-login-submit:active{transform:translateY(1px)}
 .admin-login-submit:disabled{opacity:.82;cursor:not-allowed;transform:none}
+.admin-login-back{margin-top:12px;width:100%;height:40px;border:0;border-radius:12px;background:transparent;color:#087F5B;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.admin-login-back:hover{background:#F0F7F4}
+.admin-login-back:disabled{opacity:.6;cursor:not-allowed}
 .admin-login-spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:adminSpin .8s linear infinite}
 .admin-login-security{margin:22px 0 0;padding-top:18px;border-top:1px solid #E9EFED;display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.6;color:#5F726B}
 .admin-login-security svg{flex:none;margin-top:2px;color:#087F5B}

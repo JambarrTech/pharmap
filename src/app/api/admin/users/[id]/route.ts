@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { and, count, eq, ne } from "drizzle-orm";
-import { auditValues } from "@/lib/audit";
+import { audit } from "@/lib/audit";
 import { clientIp } from "@/lib/ratelimit";
 import { isRecord, readJsonBody, strLen } from "@/lib/validate";
 import { getDb, schema } from "@/server/db";
@@ -85,8 +85,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     await db.delete(schema.sessions).where(eq(schema.sessions.userId, n));
   }
   const { passwordHash: _ignored, ...beforeSafe } = before;
-  await db.insert(schema.auditLog).values(
-    auditValues({ action: "update_user", tableName: "user", recordId: n, before: beforeSafe, after: updated, userId: guard.user.id, ip: clientIp(req) }),
-  );
+  await audit({ action: "update_user", tableName: "user", recordId: n, before: beforeSafe, after: updated, userId: guard.user.id, ip: clientIp(req) });
   return NextResponse.json({ user: updated }, { headers: NO_STORE });
 }

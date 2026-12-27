@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useAdminAuth } from "./AdminAuth";
 import BrandMark from "./BrandMark";
 
@@ -11,16 +11,19 @@ function friendlyError(message: string) {
   if (m.includes("non configur")) return "La connexion administrateur n’est pas encore configurée. Contactez le responsable technique.";
   if (m.includes("trop de tentatives") || m.includes("too many") || m.includes("rate")) return "Trop de tentatives. Veuillez patienter quelques instants avant de réessayer.";
   if (m.includes("service") || m.includes("indisponible")) return "Le service est momentanément indisponible. Réessayez dans un instant.";
+  if (m.includes("code") || m.includes("expir")) return "Code de confirmation invalide ou expiré. Veuillez réessayer.";
   return message || "Une erreur est survenue. Veuillez réessayer.";
 }
 
 export default function AdminLogin() {
-  const { login } = useAdminAuth();
+  const { login, verifyOtp } = useAdminAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [challenge, setChallenge] = useState<{ id: string; alertEmail: string } | null>(null);
+  const [otp, setOtp] = useState("");
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -32,11 +35,37 @@ export default function AdminLogin() {
     setError("");
     setLoading(true);
     try {
-      await login(email, password);
-      setEmail("");
+      const result = await login(email, password);
       setPassword("");
+      if (result.mfa) {
+        setChallenge({ id: result.challengeId, alertEmail: result.alertEmail });
+        setOtp("");
+      } else {
+        setEmail("");
+      }
     } catch (err) {
       setError(friendlyError(err instanceof Error ? err.message : "Erreur de connexion."));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onVerify = async (e: FormEvent) => {
+    e.preventDefault();
+    if (loading || !challenge) return;
+    if (!/^\d{12}$/.test(otp)) {
+      setError("Saisissez le code de confirmation à 12 chiffres.");
+      return;
+    }
+    setError("");
+    setLoading(true);
+    try {
+      await verifyOtp(challenge.id, otp);
+      setChallenge(null);
+      setOtp("");
+      setEmail("");
+    } catch (err) {
+      setError(friendlyError(err instanceof Error ? err.message : "Code invalide."));
     } finally {
       setLoading(false);
     }
@@ -135,10 +164,64 @@ export default function AdminLogin() {
                   <div className="admin-login-brand-tag">Santé • Gestion • Confiance</div>
                 </div>
               </div>
-              <h2 className="admin-login-card-title">Connexion administrateur</h2>
-              <p className="admin-login-card-sub">Accédez à votre espace de gestion PHARMAP.</p>
+              <h2 className="admin-login-card-title">{challenge ? "Vérification en deux étapes" : "Connexion administrateur"}</h2>
+              <p className="admin-login-card-sub">
+                {challenge ? `Saisissez le code à 12 chiffres envoyé à ${challenge.alertEmail}.` : "Accédez à votre espace de gestion PHARMAP."}
+              </p>
             </div>
 
+            {challenge ? (
+            <form className="admin-login-form" onSubmit={onVerify} noValidate>
+              <label className="admin-login-label" htmlFor="admin-otp">Code de confirmation (12 chiffres)</label>
+              <div className={"admin-login-input-wrap" + (error ? " has-error" : "")}>
+                <span className="admin-login-input-icon" aria-hidden="true">
+                  <KeyRound size={18} />
+                </span>
+                <input
+                  id="admin-otp"
+                  name="otp"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]{12}"
+                  maxLength={12}
+                  className="admin-login-input"
+                  value={otp}
+                  onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "").slice(0, 12)); if (error) setError(""); }}
+                  placeholder="000000000000"
+                  autoComplete="one-time-code"
+                  autoFocus
+                  disabled={loading}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "admin-login-error" : "admin-login-security"}
+                />
+              </div>
+
+              {error && (
+                <p className="admin-login-error" id="admin-login-error" role="alert" aria-live="polite">
+                  {error}
+                </p>
+              )}
+
+              <button type="submit" className="admin-login-submit" disabled={loading}>
+                {loading ? (
+                  <>
+                    <span className="admin-login-spinner" aria-hidden="true" />
+                    Vérification…
+                  </>
+                ) : (
+                  "Valider le code"
+                )}
+              </button>
+              <button
+                type="button"
+                className="admin-login-back"
+                onClick={() => { setChallenge(null); setOtp(""); setError(""); }}
+                disabled={loading}
+              >
+                Retour à la connexion
+              </button>
+            </form>
+            ) : (
             <form className="admin-login-form" onSubmit={onSubmit} noValidate>
               <label className="admin-login-label" htmlFor="admin-email">Identifiant (email)</label>
               <div className={"admin-login-input-wrap" + (error ? " has-error" : "")}>
@@ -209,6 +292,7 @@ export default function AdminLogin() {
                 )}
               </button>
             </form>
+            )}
 
             <p className="admin-login-security" id="admin-login-security">
               <ShieldCheck size={15} aria-hidden="true" />

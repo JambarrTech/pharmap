@@ -1,13 +1,14 @@
 ﻿import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
-import { auditValues } from "@/lib/audit";
+import { auditValues, type AuditInput } from "@/lib/audit";
 import { placeToUi } from "@/lib/format";
 import { clientIp } from "@/lib/ratelimit";
 import { geomPoint, getHoursMaps, placeFields } from "@/lib/queries";
 import { dakarDateKey, dayOfWeekIso } from "@/lib/time";
 import { isRecord, parseId, readJsonBody } from "@/lib/validate";
 import { can } from "@/server/authz";
+import { sendAdminAlert } from "@/server/email-alerts";
 import { guardMutation, guardRead, invalidatePublicCache } from "@/server/mutation-guard";
 import { getAuth, requireRole } from "@/server/session";
 
@@ -122,6 +123,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
   update.updatedAt = new Date();
 
+  let alert: AuditInput | null = null;
   const row = await db.transaction(async (tx) => {
     const [updated] = await tx.update(schema.places).set(update).where(eq(schema.places.id, n)).returning(placeFields);
     if (hoursChanged) {
@@ -135,11 +137,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
           });
       }
     }
-    await tx.insert(schema.auditLog).values(
-      auditValues({ action: "update", tableName: "place", recordId: n, before, after: updated, userId: user.id, ip: clientIp(req) }),
-    );
+    alert = { action: "update", tableName: "place", recordId: n, before, after: updated, userId: user.id, ip: clientIp(req) };
+    await tx.insert(schema.auditLog).values(auditValues(alert));
     return updated;
   });
+  if (alert) await sendAdminAlert(alert);
   const maps = await getHoursMaps(n);
   invalidatePublicCache();
   return NextResponse.json({ place: placeToUi(row, maps.get(n) ?? {}, dayOfWeekIso(dakarDateKey())) }, { headers: NO_STORE });
@@ -156,16 +158,17 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const db = getDb();
   const [before] = await db.select(placeFields).from(schema.places).where(eq(schema.places.id, n)).limit(1);
   if (!before) return NextResponse.json({ error: "not found" }, { status: 404, headers: NO_STORE });
+  let alert: AuditInput | null = null;
   await db.transaction(async (tx) => {
     const [updated] = await tx
       .update(schema.places)
       .set({ status: "archived", updatedAt: new Date() })
       .where(eq(schema.places.id, n))
       .returning(placeFields);
-    await tx.insert(schema.auditLog).values(
-      auditValues({ action: "deactivate", tableName: "place", recordId: n, before, after: updated, userId: guard.user.id, ip: clientIp(req) }),
-    );
+    alert = { action: "deactivate", tableName: "place", recordId: n, before, after: updated, userId: guard.user.id, ip: clientIp(req) };
+    await tx.insert(schema.auditLog).values(auditValues(alert));
   });
+  if (alert) await sendAdminAlert(alert);
   invalidatePublicCache();
   return NextResponse.json({ ok: true }, { headers: NO_STORE });
 }

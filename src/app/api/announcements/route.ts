@@ -1,10 +1,11 @@
 ﻿import { NextResponse } from "next/server";
 import { and, asc, eq, gte, isNull, lte, or } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
-import { auditValues } from "@/lib/audit";
+import { auditValues, type AuditInput } from "@/lib/audit";
 import { announcementToUi } from "@/lib/format";
 import { clientIp } from "@/lib/ratelimit";
 import { isAnnouncementIcon, isHexColor, isRecord, intIn, readJsonBody, strLen } from "@/lib/validate";
+import { sendAdminAlert } from "@/server/email-alerts";
 import { guardMutation, guardRead, invalidatePublicCache } from "@/server/mutation-guard";
 import { requireRole } from "@/server/session";
 
@@ -62,6 +63,7 @@ export async function POST(req: Request) {
   const [place] = await db.select({ id: schema.places.id }).from(schema.places).where(eq(schema.places.id, body.placeId)).limit(1);
   if (!place) return NextResponse.json({ error: "place not found" }, { status: 400, headers: NO_STORE });
 
+  let alert: AuditInput | null = null;
   const row = await db.transaction(async (tx) => {
     const [a] = await tx
       .insert(schema.announcements)
@@ -79,11 +81,11 @@ export async function POST(req: Request) {
         sortOrder: Number.isInteger(body.sortOrder) && (body.sortOrder as number) >= 0 ? (body.sortOrder as number) : 0,
       })
       .returning();
-    await tx.insert(schema.auditLog).values(
-      auditValues({ action: "create", tableName: "announcement", recordId: a.id, after: a, userId: guard.user.id, ip: clientIp(req) }),
-    );
+    alert = { action: "create", tableName: "announcement", recordId: a.id, after: a, userId: guard.user.id, ip: clientIp(req) };
+    await tx.insert(schema.auditLog).values(auditValues(alert));
     return a;
   });
+  if (alert) await sendAdminAlert(alert);
   invalidatePublicCache();
   return NextResponse.json({ announcement: announcementToUi(row) }, { status: 201, headers: NO_STORE });
 }

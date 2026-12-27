@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { auditValues } from "@/lib/audit";
+import { audit } from "@/lib/audit";
 import { clientIp } from "@/lib/ratelimit";
-import { getDb, schema } from "@/server/db";
 import { guardMutation } from "@/server/mutation-guard";
 import { getAuth, revokeSession, SESSION_COOKIE } from "@/server/session";
 
@@ -14,9 +13,7 @@ export async function POST(req: Request) {
   const user = await getAuth(req);
   if (user) {
     try {
-      await getDb().insert(schema.auditLog).values(
-        auditValues({ action: "logout", tableName: "session", userId: user.id, ip: clientIp(req) }),
-      );
+      await audit({ action: "logout", tableName: "session", userId: user.id, ip: clientIp(req) });
     } catch (e) {
       console.error("logout audit", e);
     }

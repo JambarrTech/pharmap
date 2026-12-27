@@ -1,10 +1,11 @@
 ﻿import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
-import { auditValues } from "@/lib/audit";
+import { auditValues, type AuditInput } from "@/lib/audit";
 import { announcementToUi } from "@/lib/format";
 import { clientIp } from "@/lib/ratelimit";
 import { isAnnouncementIcon, isHexColor, isRecord, intIn, parseId, readJsonBody, strLen } from "@/lib/validate";
+import { sendAdminAlert } from "@/server/email-alerts";
 import { guardMutation, invalidatePublicCache } from "@/server/mutation-guard";
 import { requireRole } from "@/server/session";
 
@@ -71,13 +72,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const [place] = await db.select({ id: schema.places.id }).from(schema.places).where(eq(schema.places.id, update.placeId)).limit(1);
     if (!place) return NextResponse.json({ error: "place not found" }, { status: 400, headers: NO_STORE });
   }
+  let alert: AuditInput | null = null;
   const row = await db.transaction(async (tx) => {
     const [a] = await tx.update(schema.announcements).set(update).where(eq(schema.announcements.id, n)).returning();
-    await tx.insert(schema.auditLog).values(
-      auditValues({ action: "update", tableName: "announcement", recordId: n, before, after: a, userId: guard.user.id, ip: clientIp(req) }),
-    );
+    alert = { action: "update", tableName: "announcement", recordId: n, before, after: a, userId: guard.user.id, ip: clientIp(req) };
+    await tx.insert(schema.auditLog).values(auditValues(alert));
     return a;
   });
+  if (alert) await sendAdminAlert(alert);
   invalidatePublicCache();
   return NextResponse.json({ announcement: announcementToUi(row) }, { headers: NO_STORE });
 }
@@ -93,16 +95,17 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const db = getDb();
   const [before] = await db.select().from(schema.announcements).where(eq(schema.announcements.id, n)).limit(1);
   if (!before) return NextResponse.json({ error: "not found" }, { status: 404, headers: NO_STORE });
+  let alert: AuditInput | null = null;
   await db.transaction(async (tx) => {
     const [a] = await tx
       .update(schema.announcements)
       .set({ status: "expired", updatedAt: new Date() })
       .where(eq(schema.announcements.id, n))
       .returning();
-    await tx.insert(schema.auditLog).values(
-      auditValues({ action: "deactivate", tableName: "announcement", recordId: n, before, after: a, userId: guard.user.id, ip: clientIp(req) }),
-    );
+    alert = { action: "deactivate", tableName: "announcement", recordId: n, before, after: a, userId: guard.user.id, ip: clientIp(req) };
+    await tx.insert(schema.auditLog).values(auditValues(alert));
   });
+  if (alert) await sendAdminAlert(alert);
   invalidatePublicCache();
   return NextResponse.json({ ok: true }, { headers: NO_STORE });
 }

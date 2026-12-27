@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
-import { auditValues } from "@/lib/audit";
+import { auditValues, type AuditInput } from "@/lib/audit";
 import { placeToUi } from "@/lib/format";
 import { clientIp } from "@/lib/ratelimit";
 import { geomPoint, getHoursMaps, placeFields } from "@/lib/queries";
 import { dakarDateKey, dayOfWeekIso } from "@/lib/time";
 import { isKind, isPhone, isRecord, intIn, numIn, readJsonBody, strLen } from "@/lib/validate";
+import { sendAdminAlert } from "@/server/email-alerts";
 import { guardMutation, guardRead, invalidatePublicCache } from "@/server/mutation-guard";
 import { requireRole } from "@/server/session";
 
@@ -132,6 +133,7 @@ export async function POST(req: Request) {
 
   const db = getDb();
   const day = dayOfWeekIso(dakarDateKey());
+  let alert: AuditInput | null = null;
   const created = await db.transaction(async (tx) => {
     const [row] = await tx
       .insert(schema.places)
@@ -158,11 +160,11 @@ export async function POST(req: Request) {
         alwaysOpen: Boolean(data.alwaysOpen),
       })),
     );
-    await tx.insert(schema.auditLog).values(
-      auditValues({ action: "create", tableName: "place", recordId: row.id, after: row, userId: guard.user.id, ip: clientIp(req) }),
-    );
+    alert = { action: "create", tableName: "place", recordId: row.id, after: row, userId: guard.user.id, ip: clientIp(req) };
+    await tx.insert(schema.auditLog).values(auditValues(alert));
     return row;
   });
+  if (alert) await sendAdminAlert(alert);
   invalidatePublicCache();
   return NextResponse.json({ place: placeToUi(created, {}, day) }, { status: 201, headers: NO_STORE });
 }

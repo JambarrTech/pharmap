@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { and, asc, eq, gte, lt } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
-import { auditValues } from "@/lib/audit";
+import { auditValues, type AuditInput } from "@/lib/audit";
 import { clientIp } from "@/lib/ratelimit";
+import { sendAdminAlert } from "@/server/email-alerts";
 import { addDaysIso, dakarDateKey } from "@/lib/time";
 import { intIn, isRecord, readJsonBody } from "@/lib/validate";
 import { guardMutation, guardRead, invalidatePublicCache } from "@/server/mutation-guard";
@@ -51,6 +52,7 @@ export async function PUT(req: Request) {
   if (!place) return NextResponse.json({ error: "invalid pharmacy" }, { status: 400, headers: NO_STORE });
 
   const date = addDaysIso(dakarDateKey(), body.dayIndex);
+  let alert: AuditInput | null = null;
   const result = await db.transaction(async (tx) => {
     const [before] = await tx
       .select()
@@ -60,19 +62,19 @@ export async function PUT(req: Request) {
     const row = before
       ? (await tx.update(schema.dutySchedule).set({ placeId: body.placeId as number, updatedAt: new Date() }).where(eq(schema.dutySchedule.id, before.id)).returning())[0]
       : (await tx.insert(schema.dutySchedule).values({ date, placeId: body.placeId as number, status: "published", publishedAt: new Date(), publishedBy: guard.user.id }).returning())[0];
-    await tx.insert(schema.auditLog).values(
-      auditValues({
-        action: before ? "update" : "create",
-        tableName: "duty_schedule",
-        recordId: row.id,
-        before: before ?? null,
-        after: row,
-        userId: guard.user.id,
-        ip: clientIp(req),
-      }),
-    );
+    alert = {
+      action: before ? "update" : "create",
+      tableName: "duty_schedule",
+      recordId: row.id,
+      before: before ?? null,
+      after: row,
+      userId: guard.user.id,
+      ip: clientIp(req),
+    };
+    await tx.insert(schema.auditLog).values(auditValues(alert));
     return row;
   });
+  if (alert) await sendAdminAlert(alert);
   invalidatePublicCache();
   return NextResponse.json({ ok: true, garde: { date: result.date, placeId: result.placeId } }, { headers: NO_STORE });
 }
