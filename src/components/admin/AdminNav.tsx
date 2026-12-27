@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { BarChart3, CalendarDays, LayoutDashboard, LogOut, MapPin, Megaphone, ScrollText, LifeBuoy, Users } from "lucide-react";
 import { useAdminAuth } from "./AdminAuth";
 
-export const ADMIN_LINKS = [
+const ADMIN_LINKS = [
   { href: "/admin", label: "Vue d’ensemble", Icon: LayoutDashboard },
   { href: "/admin/gardes", label: "Gardes", Icon: CalendarDays },
   { href: "/admin/lieux", label: "Lieux", Icon: MapPin },
@@ -14,7 +14,7 @@ export const ADMIN_LINKS = [
   { href: "/admin/audit", label: "Journal d’audit", Icon: ScrollText },
 ] as const;
 
-export function isActive(path: string, href: string) {
+function isActive(path: string, href: string) {
   return href === "/admin" ? path === href : path.startsWith(href);
 }
 

@@ -25,7 +25,7 @@ function useHour() {
   return hour;
 }
 
-export type Bootstrap = {
+type Bootstrap = {
   places: IndexedPlace[];
   announcements: Announcement[];
   gardes: (number | null)[];

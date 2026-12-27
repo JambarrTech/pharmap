@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CalendarDays, RefreshCw } from "lucide-react";
-import { dakarDateKey, dayLabelIso } from "@/lib/time";
+import { dayLabelIso } from "@/lib/time";
 import { useAdminData } from "./AdminData";
 import { AlertBox, EmptyState, PageHead } from "./admin-ui";
 

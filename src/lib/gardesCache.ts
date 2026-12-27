@@ -1,5 +1,5 @@
 import type { Announcement, IndexedPlace } from "@/lib/types";
-import { dakarDateKey, addDaysIso } from "./time";
+import { dakarDateKey } from "./time";
 
 export type Structure = IndexedPlace;
 
@@ -48,14 +48,3 @@ export function loadCache(): Cache | null {
 }
 
 export const ageJours = (t: number) => Math.floor((Date.now() - t) / 864e5);
-
-export function isStaleCache(c: Cache | null): boolean {
-  if (!c) return true;
-  if (ageJours(c.savedAt) >= CACHE_MAX_AGE_DAYS) return true;
-  const today = isoLocal();
-  return !c.gardes.some((g) => g.date === today && g.structureId != null);
-}
-
-export function gardeDatesAhead(start = isoLocal(), days = 7): string[] {
-  return Array.from({ length: days }, (_, i) => addDaysIso(start, i));
-}

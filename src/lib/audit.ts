@@ -10,8 +10,6 @@ export type AuditInput = {
   ip?: string | null;
 };
 
-export type AuditDb = Pick<ReturnType<typeof getDb>, "insert">;
-
 export function auditValues(input: AuditInput) {
   return {
     userId: input.userId ?? null,

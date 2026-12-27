@@ -1,4 +1,4 @@
-import { dakarDateKey, dayOfWeekIso, dayLabelIso } from "./time";
+import { dakarDateKey, dayOfWeekIso } from "./time";
 import type { ChipTone, Filter, IndexedPlace, ScreenId, TabId } from "./types";
 
 export const tel = (t: string) => {
@@ -50,17 +50,6 @@ export function placeDistance(p: IndexedPlace, pos: LatLng | null): { text: stri
 /** Trie des lieux du plus proche au plus loin. */
 export function sortByProximity(places: IndexedPlace[], pos: LatLng | null): IndexedPlace[] {
   return [...places].sort((a, b) => placeDistance(a, pos).m - placeDistance(b, pos).m);
-}
-
-export const addDays = (now: Date, i: number) => new Date(now.getTime() + i * 864e5);
-
-export const dayLabel = (_now: Date, i: number) => dayLabelIso(addDaysIsoFromNow(i));
-
-function addDaysIsoFromNow(i: number): string {
-  const iso = dakarDateKey();
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + i);
-  return d.toISOString().slice(0, 10);
 }
 
 /** Plage d'ouverture d'un lieu pour un jour donné (null = 24h/24). Heure de fin <= heure de début = nuit. */

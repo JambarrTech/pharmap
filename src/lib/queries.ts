@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/server/db";
 import { buildHoursMap } from "./format";
 
@@ -38,13 +38,4 @@ export async function getHoursMaps(placeId?: number) {
     m[r.day] = r.alwaysOpen || (r.openHour == null && r.closeHour == null) ? null : [r.openHour ?? 8, r.closeHour ?? 22];
   }
   return byPlace;
-}
-
-export async function getPublishedPlacesWithHours() {
-  const db = getDb();
-  const [places, maps] = await Promise.all([
-    db.select(placeFields).from(schema.places).where(eq(schema.places.status, "published")).orderBy(asc(schema.places.id)),
-    getHoursMaps(),
-  ]);
-  return { places, maps };
 }

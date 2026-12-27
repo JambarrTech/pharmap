@@ -9,7 +9,7 @@ import { Icon, KIND_PATHS, URGENCE_PATHS } from "../ui/icons";
 import { KL, URGENCE_NUMBERS } from "@/lib/data";
 
 export default function Urgences() {
-  const { places, go, openF, loading, error, refresh } = useApp();
+  const { places, go, openF, loading, refresh } = useApp();
   const long = useLongLoading(loading);
   const show = useSkeletonGate(loading);
 

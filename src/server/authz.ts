@@ -92,7 +92,3 @@ export function can(user: AuthUser, action: AdminAction, resource: Resource): bo
 export function scopePlaceId(user: AuthUser): number | null {
   return user.role === "pharmacien" ? user.placeId : null;
 }
-
-export function assertCan(user: AuthUser, action: AdminAction, resource: Resource): void {
-  if (!can(user, action, resource)) throw new Error("forbidden");
-}

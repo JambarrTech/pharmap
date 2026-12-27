@@ -278,10 +278,6 @@ export const settings = pgTable("settings", {
 
 export type PlaceKind = (typeof placeKindEnum.enumValues)[number];
 export type AnnouncementIcon = (typeof announcementIconEnum.enumValues)[number];
-export type AnnouncementStatus = (typeof announcementStatusEnum.enumValues)[number];
 export type User = typeof users.$inferSelect;
 export type Place = typeof places.$inferSelect;
-export type DutyRow = typeof dutySchedule.$inferSelect;
 export type Announcement = typeof announcements.$inferSelect;
-export type ChangeRequest = typeof changeRequests.$inferSelect;
-export type AuditEntry = typeof auditLog.$inferSelect;

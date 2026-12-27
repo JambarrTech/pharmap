@@ -45,15 +45,6 @@ export function dayLabelIso(iso: string): string {
   });
 }
 
-export function shortDayIso(iso: string): string {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("fr-FR", {
-    timeZone: "UTC",
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-}
-
 export function isoToLocalDate(iso: string): Date {
   return new Date(`${iso}T12:00:00`);
 }

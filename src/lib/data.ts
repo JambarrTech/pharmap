@@ -8,9 +8,6 @@ export const KC: Record<Kind, string> = { ph: "#0FA66B", cs: "#E8432E", ho: "#E8
 /** couleur de l'épingle (épaisseur / ombre) */
 export const KD: Record<Kind, string> = { ph: "#087A50", cs: "#B52E1C", ho: "#B52E1C" };
 
-/** horaires affichés fiche */
-export const HR: Record<Kind, string> = { ph: "8h – 22h", cs: "8h – 17h", ho: "Ouvert 24h/24" };
-
 export const SUG = ["Pharmacie de garde", "Ouvert maintenant", "Le plus proche", "Numéros d'urgence"];
 
 export const INITIAL_MESSAGES = [

@@ -30,12 +30,6 @@ export function strLen(v: unknown, min: number, max: number): v is string {
   return typeof v === "string" && v.trim().length >= min && v.trim().length <= max;
 }
 
-export function isIsoDate(v: unknown): v is string {
-  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
-  const d = new Date(`${v}T12:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
-}
-
 export function isHexColor(v: unknown): v is string {
   return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
 }
