@@ -1,39 +1,39 @@
 import { rateLimit } from "@/lib/ratelimit";
 
 export const DEFAULT_ALERT_EMAIL = "jambarrtech@gmail.com";
-const DEFAULT_FROM = "onboarding@resend.dev";
-const RESEND_URL = "https://api.resend.com/emails";
 
 export function alertRecipient(): string {
   return process.env.ALERT_EMAIL?.trim() || DEFAULT_ALERT_EMAIL;
 }
 
 export function emailAlertsEnabled(): boolean {
-  return Boolean(process.env.RESEND_API_KEY?.trim());
+  return Boolean(process.env.MAIL_RELAY_URL?.trim() && process.env.MAIL_RELAY_SECRET?.trim());
 }
 
 export async function sendEmail(to: string, subject: string, text: string): Promise<boolean> {
-  const key = process.env.RESEND_API_KEY?.trim();
-  if (!key) {
-    console.warn("email alert skipped: RESEND_API_KEY not configured");
+  const url = process.env.MAIL_RELAY_URL?.trim();
+  const secret = process.env.MAIL_RELAY_SECRET?.trim();
+  if (!url || !secret) {
+    console.warn("email alert skipped: MAIL_RELAY_URL / MAIL_RELAY_SECRET not configured");
     return false;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return false;
   try {
-    const res = await fetch(RESEND_URL, {
+    const res = await fetch(url, {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.ALERT_FROM?.trim() || DEFAULT_FROM, to: [to], subject, text }),
+      headers: { "X-Mail-Relay-Secret": secret, "Content-Type": "application/json" },
+      body: JSON.stringify({ to, subject, text }),
       signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });
     if (!res.ok) {
-      console.error("resend email failed", res.status);
+      console.error("mail relay failed", res.status);
       return false;
     }
-    return true;
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean };
+    return Boolean(data.ok);
   } catch (e) {
-    console.error("resend email error", e);
+    console.error("mail relay error", e);
     return false;
   }
 }

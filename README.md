@@ -38,7 +38,7 @@ src/
     session.ts             sessions opaques, hachage SHA-256 du token, cookie HttpOnly
     password.ts            hachage scrypt, vérification timing-safe
     otp.ts                 code OTP 12 chiffres, HMAC et validation
-    email-alerts.ts        alertes admin et OTP via Resend (jambarrtech@gmail.com)
+    email-alerts.ts        alertes admin et OTP via le relais HTTP Alwaysdata (jambarrtech@gmail.com)
     authz.ts               RBAC (super_admin / moderateur / pharmacien)
     request-security.ts    vérification d’origine (CSRF)
     mutation-guard.ts      CSRF + rate limit + revalidateTag("bootstrap")
@@ -52,8 +52,14 @@ Voir `.env.example`. Variables principales :
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD` : bootstrap du premier `super_admin` (>= 8 caractères). Le mot de passe est haché (scrypt) dans `users.password_hash` ; la comparaison en clair n’est utilisée que pour la migration du compte initial.
 - `TRUST_PROXY=1` : à activer **uniquement** derrière un proxy de confiance (Vercel/Cloudflare) pour lire `x-forwarded-for`. Sinon `clientIp` renvoie `"local"`.
 - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` : rate limiting distribué ; toute erreur Upstash bloque la requête (fail-closed).
-- `RESEND_API_KEY` : active les alertes mail et la 2FA par code OTP à 12 chiffres (destinataire `ALERT_EMAIL`, par défaut `jambarrtech@gmail.com`). Sans clé, la connexion reste à mot de passe seul et les alertes sont ignorées.
-- `ALERT_FROM` : expéditeur vérifié dans Resend (`onboarding@resend.dev` par défaut). `OTP_SECRET` : clé HMAC des codes OTP (par défaut `ADMIN_PASSWORD` / `DATABASE_URL`).
+- `MAIL_RELAY_URL`, `MAIL_RELAY_SECRET` : relais HTTPS `scripts/alwaysdata-mail-relay.php` hébergé sur Alwaysdata (Vercel ne permet pas le SMTP sortant). Active les alertes mail et la 2FA par code OTP à 12 chiffres vers `ALERT_EMAIL` (par défaut `jambarrtech@gmail.com`). Sans ces variables, la connexion reste à mot de passe seul et les alertes sont ignorées.
+- `OTP_SECRET` : clé HMAC des codes OTP (par défaut `ADMIN_PASSWORD` / `DATABASE_URL`).
+
+### Relais mail Alwaysdata
+
+1. Déposer `scripts/alwaysdata-mail-relay.php` sur l’hébergement Alwaysdata.
+2. Copier `scripts/mail-relay-config.example.php` vers `mail-relay-config.php` au même endroit (fichier ignoré par git) et renseigner `secret` (long, aléatoire) et `from` (adresse créée dans Emails > Adresses). Depuis les serveurs Alwaysdata, `mail()` envoie sans authentification SMTP.
+3. Définir `MAIL_RELAY_URL` (URL HTTPS du script) et `MAIL_RELAY_SECRET` (même `secret`) dans les variables Vercel.
 
 ## Sécurité
 
